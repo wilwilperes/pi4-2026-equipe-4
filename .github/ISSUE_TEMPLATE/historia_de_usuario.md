@@ -1,7 +1,7 @@
 ---
 name: História de Usuário (US)
 about: Template para especificação de funcionalidade com critérios de aceitação
-title: ''
+title: '[US]'
 labels: ''
 assignees: ''
 ---
