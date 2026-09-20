@@ -7,4 +7,4 @@ QA / Testes: Maria
 
 # Protótipo e Interface
 
-[Clique aqui para acessar o protótipo no Figma](https://www.figma.com/files/team/1677002293387841906/folder/648520563?fuid=1501209730945350533)
+[Clique aqui para acessar o protótipo no Figma](https://www.figma.com/team_invite/redeem/6Mv7eX0FBfZWkkKG0If86a?t=B2jOU8Ow41fmFl7r-21)
