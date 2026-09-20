@@ -1,75 +1,60 @@
-# React + TypeScript + Vite
+# Integrare Crateús · Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript (Vite). Entrega da Sprint 1: 3 telas navegáveis com **dados mockados**
+(sem backend real ainda): **Login**, **Painel financeiro** e **Registrar serviço**.
 
-Currently, two official plugins are available:
+## Rodando sem Docker
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Rodando com Docker
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+A partir da raiz do repositório:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+docker compose up --build
+```
+
+## Login de teste
+
+| E-mail | Senha | Perfil |
+|---|---|---|
+| admin@integrare.com | integrare123 | Administrador |
+| atendente@integrare.com | integrare123 | Atendente |
+| ricardo@integrare.com | integrare123 | Médico |
+| fernanda@integrare.com | integrare123 | Médico |
+
+O login, o cálculo de repasse e a listagem do painel usam dados fixos em
+`src/data/mockData.ts` — não há chamadas de API nesta entrega. A tela "Registrar
+serviço" calcula o repasse em tempo real com base nas regras mockadas, mas não
+persiste o novo serviço (isso entra quando o backend estiver definido).
+
+## Estrutura
 
 ```
+src/
+  context/AuthContext.tsx     # autenticação mockada (login/logout)
+  components/Layout.tsx       # topo + menu lateral, usado pelas telas autenticadas
+  components/ProtectedRoute.tsx
+  pages/Login.tsx
+  pages/Dashboard.tsx
+  pages/RegistrarServico.tsx
+  data/mockData.ts            # usuários, procedimentos, regras de repasse e serviços de exemplo
+  types.ts
+```
+
+## Próximos passos (fora do escopo desta entrega)
+
+- Trocar os dados mockados por chamadas reais a uma API/backend.
+- Persistir o serviço registrado.
+- Demais telas do documento de requisitos (usuários, procedimentos, regras de
+  repasse, repasses pendentes, histórico, relatório, auditoria).
+
+## Expandindo a configuração do ESLint
+
+Consulte `eslint.config.js` para as regras já habilitadas (React Hooks, React
+Refresh e TypeScript). Para regras type-aware mais estritas, veja a
+[documentação do typescript-eslint](https://typescript-eslint.io/getting-started/).
