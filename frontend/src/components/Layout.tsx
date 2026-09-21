@@ -11,6 +11,8 @@ const FUNCAO_LABEL: Record<string, string> = {
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Painel financeiro' },
   { to: '/registrar-servico', label: 'Registrar serviço' },
+  { to: '/repasses-pendentes', label: 'Repasses pendentes' },
+  { to: '/historico-servicos', label: 'Histórico de serviços' },
 ];
 
 export default function Layout({ children }: { children: ReactNode }) {
