@@ -1,0 +1,20 @@
+import { Module } from '@nestjs/common';
+import { PrismaModule } from '../../prisma/modules/prisma.module.js';
+import { ProceduresModule } from '../../procedures/modules/procedures.module.js';
+import { ProfessionalsModule } from '../../professionals/modules/professionals.module.js';
+import { AppointmentsController } from '../controllers/appointments.controller.js';
+import { AppointmentRepository } from '../repositories/appointment.repository.js';
+import { AppointmentService } from '../services/appointment.service.js';
+import { APPOINTMENT_REPOSITORY_TOKEN } from '../interfaces/appointment.repository.interface.js';
+import { APPOINTMENT_SERVICE_TOKEN } from '../interfaces/appointment.service.interface.js';
+import { UsersModule } from '../../users/modules/users.module.js';
+
+@Module({
+  imports: [PrismaModule, UsersModule, ProfessionalsModule, ProceduresModule],
+  controllers: [AppointmentsController],
+  providers: [
+    { provide: APPOINTMENT_SERVICE_TOKEN, useClass: AppointmentService },
+    { provide: APPOINTMENT_REPOSITORY_TOKEN, useClass: AppointmentRepository },
+  ],
+})
+export class AppointmentsModule {}

@@ -1,0 +1,10 @@
+import { Response } from '../../commons/response/response.js';
+import { CreateUserDto } from '../DTOs/create-user.dto.js';
+import { UserResponse } from '../DTOs/user-response.dto.js';
+
+export const ADMIN_SERVICE_TOKEN = Symbol('IAdminService');
+
+export interface IAdminService {
+  createUser(dto: CreateUserDto): Promise<Response<UserResponse>>;
+  deactivateUser(id: string): Promise<Response<UserResponse>>;
+}

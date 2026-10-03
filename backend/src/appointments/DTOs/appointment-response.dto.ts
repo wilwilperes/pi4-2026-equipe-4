@@ -1,0 +1,124 @@
+import { ApiProperty } from '@nestjs/swagger';
+import type {
+  FormaPagamento,
+  StatusRepasse,
+  TipoPaciente,
+} from '@prisma/client';
+import { formatDateBr } from '../../commons/date/date-br.js';
+import { roundCurrency } from '../../commons/currency/round-currency.js';
+
+export class AppointmentResponse {
+  @ApiProperty({ example: '507f1f77bcf86cd799439014' })
+  id: string;
+
+  @ApiProperty({ example: '10/11/2026' })
+  dataAtendimento: string;
+
+  @ApiProperty({
+    example: { id: '507f1f77bcf86cd799439012', nome: 'Dr. João Souza' },
+  })
+  professional: { id: string; nome: string };
+
+  @ApiProperty({
+    example: { id: '507f1f77bcf86cd799439013', nome: 'Eletrocardiograma' },
+  })
+  procedure: { id: string; nome: string };
+
+  @ApiProperty({ example: 'Carlos Pereira' })
+  pacienteNome: string;
+
+  @ApiProperty({ example: 'PARTICULAR' })
+  pacienteTipo: TipoPaciente;
+
+  @ApiProperty({ example: 'PIX' })
+  formaPagamento: FormaPagamento;
+
+  @ApiProperty({ example: 200.0 })
+  valorBruto: number;
+
+  @ApiProperty({ example: 10 })
+  taxaDesconto: number;
+
+  @ApiProperty({ example: 180.0 })
+  valorLiquido: number;
+
+  @ApiProperty({ example: true })
+  insumosClinica: boolean;
+
+  @ApiProperty({ example: 50 })
+  percentualAplicado: number;
+
+  @ApiProperty({ example: 90.0 })
+  valorProfissional: number;
+
+  @ApiProperty({ example: 90.0 })
+  valorClinica: number;
+
+  @ApiProperty({ example: 'PENDENTE' })
+  statusRepasse: StatusRepasse;
+
+  @ApiProperty({ example: null, nullable: true })
+  dataRepasse: string | null;
+
+  /**
+   * valorLiquido e percentualAplicado nao sao persistidos: o primeiro e
+   * recalculado do bruto e da taxa salvos, o segundo vem congelado na regra aplicada.
+   */
+  static fromAppointment(
+    appointment: {
+      id: string;
+      dataAtendimento: Date;
+      profissionalId: string;
+      procedimentoId: string;
+      procedimentoSnapshot: { nome: string };
+      pacienteSnapshot: { nome: string; tipo: TipoPaciente };
+      pagamento: {
+        forma: FormaPagamento;
+        valorBruto: number;
+        taxaDesconto: number;
+      };
+      regraAplicada: {
+        usouInsumosClinica: boolean;
+        porcentagemProfissional: number;
+      };
+      financeiroCalculado: { valorProfissional: number; valorClinica: number };
+      statusRepasse: StatusRepasse;
+      dataRepasse: Date | null;
+    },
+    professionalName: string,
+  ): AppointmentResponse {
+    const valorBruto = appointment.pagamento.valorBruto;
+    const taxaDesconto = appointment.pagamento.taxaDesconto;
+
+    const response = new AppointmentResponse();
+    response.id = appointment.id;
+    response.dataAtendimento = formatDateBr(appointment.dataAtendimento);
+    response.professional = {
+      id: appointment.profissionalId,
+      nome: professionalName,
+    };
+    response.procedure = {
+      id: appointment.procedimentoId,
+      nome: appointment.procedimentoSnapshot.nome,
+    };
+    response.pacienteNome = appointment.pacienteSnapshot.nome;
+    response.pacienteTipo = appointment.pacienteSnapshot.tipo;
+    response.formaPagamento = appointment.pagamento.forma;
+    response.valorBruto = valorBruto;
+    response.taxaDesconto = taxaDesconto;
+    response.valorLiquido = roundCurrency(
+      valorBruto - (valorBruto * taxaDesconto) / 100,
+    );
+    response.insumosClinica = appointment.regraAplicada.usouInsumosClinica;
+    response.percentualAplicado =
+      appointment.regraAplicada.porcentagemProfissional;
+    response.valorProfissional =
+      appointment.financeiroCalculado.valorProfissional;
+    response.valorClinica = appointment.financeiroCalculado.valorClinica;
+    response.statusRepasse = appointment.statusRepasse;
+    response.dataRepasse = appointment.dataRepasse
+      ? formatDateBr(appointment.dataRepasse)
+      : null;
+    return response;
+  }
+}

@@ -6,3 +6,224 @@ datasource db {
   provider = "mongodb"
   url      = env("DATABASE_URL")
 }
+
+enum Funcao {
+  ADMIN
+  ATENDENTE
+}
+
+enum TipoPaciente {
+  PARTICULAR
+  CONVENIO
+}
+
+enum FormaPagamento {
+  PIX
+  DINHEIRO
+  CARTAO_DEBITO
+  CARTAO_CREDITO
+  CONVENIO
+  BOLETO
+}
+
+enum StatusPagamento {
+  PENDENTE
+  PARCIAL
+  PAGO
+}
+
+enum StatusRepasse {
+  PENDENTE
+  PAGO
+  ESTORNADO
+}
+
+enum TipoSolicitacaoLgpd {
+  EXPORTACAO
+  CORRECAO
+  ELIMINACAO
+  ANONIMIZACAO
+}
+
+enum StatusSolicitacaoLgpd {
+  PENDENTE
+  CONCLUIDA
+  INDEFERIDA
+}
+
+enum TipoTitularLgpd {
+  USUARIO
+  PROFISSIONAL
+  PACIENTE
+}
+
+model Usuario {
+  id                  String             @id @default(auto()) @map("_id") @db.ObjectId
+  nome                String
+  email               String             @unique
+  senhaHash           String             @map("senha_hash")
+  salt                String
+  funcoes             Funcao[]
+  ativo               Boolean            @default(true)
+  anonimizado         Boolean            @default(false)
+  criadoEm            DateTime           @map("criado_em")
+  servicosRegistrados ServicoRealizado[] @relation("AtendenteRegistro")
+  solicitacoesLgpd    SolicitacaoLgpd[]  @relation("SolicitacoesUsuario")
+  logs                LogAuditoria[]
+
+  @@map("usuarios")
+}
+
+model Profissional {
+  id               String             @id @default(auto()) @map("_id") @db.ObjectId
+  nome             String
+  email            String             @unique
+  cro              String
+  especialidade    String
+  ativo            Boolean            @default(true)
+  anonimizado      Boolean            @default(false)
+  criadoEm         DateTime           @map("criado_em")
+  dadosBancarios   DadosBancarios?    @map("dados_bancarios")
+  contratos        Contrato[]
+  servicos         ServicoRealizado[]
+  solicitacoesLgpd SolicitacaoLgpd[]  @relation("SolicitacoesProfissional")
+
+  @@map("profissionais")
+}
+
+type DadosBancarios {
+  banco   String?
+  agencia String?
+  conta   String?
+  pix     String?
+}
+
+type Contrato {
+  procedimentoId              String @map("procedimento_id") @db.ObjectId
+  porcentagemPadrao           Float  @map("porcentagem_padrao")
+  porcentagemComInsumoClinica Float  @map("porcentagem_com_insumo_clinica")
+}
+
+model Procedimento {
+  id        String             @id @default(auto()) @map("_id") @db.ObjectId
+  nome      String
+  descricao String
+  valorBase Float              @map("valor_base")
+  ativo     Boolean            @default(true)
+  servicos  ServicoRealizado[]
+
+  @@map("procedimentos")
+}
+
+model Paciente {
+  id           String             @id @default(auto()) @map("_id") @db.ObjectId
+  nome         String
+  anonimizado  Boolean            @default(false)
+  criadoEm     DateTime           @map("criado_em")
+  servicos     ServicoRealizado[]
+  solicitacoes SolicitacaoLgpd[]
+
+  @@map("pacientes")
+}
+
+model ServicoRealizado {
+  id                   String              @id @default(auto()) @map("_id") @db.ObjectId
+  dataAtendimento      DateTime            @map("data_atendimento")
+  profissionalId       String              @map("profissional_id") @db.ObjectId
+  profissional         Profissional        @relation(fields: [profissionalId], references: [id], onDelete: Restrict)
+  procedimentoId       String              @map("procedimento_id") @db.ObjectId
+  procedimentoRef      Procedimento        @relation(fields: [procedimentoId], references: [id], onDelete: Restrict)
+  atendenteId          String?             @map("atendente_id") @db.ObjectId
+  atendente            Usuario?            @relation("AtendenteRegistro", fields: [atendenteId], references: [id])
+  pacienteId           String?             @map("paciente_id") @db.ObjectId
+  pacienteRef          Paciente?           @relation(fields: [pacienteId], references: [id])
+  pacienteSnapshot     PacienteInfo        @map("paciente")
+  procedimentoSnapshot ProcedimentoInfo    @map("procedimento")
+  pagamento            Pagamento
+  regraAplicada        RegraAplicada       @map("regra_aplicada")
+  financeiroCalculado  FinanceiroCalculado @map("financeiro_calculado")
+  statusRepasse        StatusRepasse       @map("status_repasse")
+  dataRepasse          DateTime?           @map("data_repasse")
+  repasseEstorno       RepasseEstorno?     @map("repasse_estorno")
+  criadoEm             DateTime            @map("criado_em")
+
+  @@index([dataAtendimento, profissionalId])
+  @@index([statusRepasse])
+  @@map("servicos_realizados")
+}
+
+type PacienteInfo {
+  nome String
+  tipo TipoPaciente
+}
+
+type ProcedimentoInfo {
+  procedimentoId String @map("procedimento_id") @db.ObjectId
+  nome           String
+}
+
+type Pagamento {
+  forma         FormaPagamento
+  valorBruto    Float           @map("valor_bruto")
+  taxaDesconto  Float           @map("taxa_desconto")
+  status        StatusPagamento @map("status_pagamento_paciente")
+  valorPago     Float?          @map("valor_pago")
+  dataPagamento DateTime?       @map("data_pagamento")
+  parcelas      Parcela[]
+}
+
+type Parcela {
+  numero         Int             @map("numero")
+  valor          Float
+  dataVencimento DateTime        @map("data_vencimento")
+  dataPagamento  DateTime?       @map("data_pagamento")
+  status         StatusPagamento
+}
+
+type RegraAplicada {
+  usouInsumosClinica      Boolean @map("usou_insumos_clinica")
+  porcentagemProfissional Float   @map("porcentagem_profissional")
+}
+
+type FinanceiroCalculado {
+  valorProfissional Float @map("valor_profissional")
+  valorClinica      Float @map("valor_clinica")
+}
+
+type RepasseEstorno {
+  motivo         String   @map("motivo")
+  estornadoPorId String   @map("estornado_por_id") @db.ObjectId
+  dataHora       DateTime @map("data_hora")
+}
+
+model SolicitacaoLgpd {
+  id             String                @id @default(auto()) @map("_id") @db.ObjectId
+  tipoTitular    TipoTitularLgpd       @map("tipo_titular")
+  usuarioId      String?               @map("usuario_id") @db.ObjectId
+  usuario        Usuario?              @relation("SolicitacoesUsuario", fields: [usuarioId], references: [id])
+  profissionalId String?               @map("profissional_id") @db.ObjectId
+  profissional   Profissional?         @relation("SolicitacoesProfissional", fields: [profissionalId], references: [id])
+  pacienteId     String?               @map("paciente_id") @db.ObjectId
+  paciente       Paciente?             @relation(fields: [pacienteId], references: [id])
+  tipo           TipoSolicitacaoLgpd
+  status         StatusSolicitacaoLgpd
+  responsavelId  String?               @map("responsavel_id") @db.ObjectId
+  resultado      String?
+  criadoEm       DateTime              @map("criado_em")
+  concluidoEm    DateTime?             @map("concluido_em")
+
+  @@map("solicitacoes_lgpd")
+}
+
+model LogAuditoria {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  usuarioId    String   @map("usuario_id") @db.ObjectId
+  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  acao         String
+  registroTipo String?  @map("registro_tipo")
+  registroId   String?  @map("registro_id")
+  detalhes     String?
+  criadoEm     DateTime @map("criado_em")
+
+  @@map("logs_auditoria")
+}
