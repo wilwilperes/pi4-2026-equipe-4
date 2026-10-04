@@ -1,0 +1,13 @@
+_id,nome,email,senha_hash,salt,funcoes,ativo,criado_em
+U01,Administrador Geral,admin@integrare.com.br,$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36eDQGzp4v29E7y5.18hQ.G,$2b$10$EixZaYVK1fsbw1ZfbX3OXe,"[""ADMIN""]",TRUE,2026-09-01T08:00:00Z
+U02,Atendente Padrão,atendente@integrare.com.br,$2b$10$N9qo8uLOickgx2ZgcY4PZeQbXyo07q47fERH0q5w30F8z6.29iR.H,$2b$10$N9qo8uLOickgx2ZgcY4PZe,"[""ATENDENTE""]",TRUE,2026-09-01T08:30:00Z
+U03,Lucas Recepção,lucas@integrare.com.br,$2b$10$O0rp9vMPjdlhy3ahdZ5QafRcYzp18r58gFSI1r6x41G9a7.30jS.I,$2b$10$O0rp9vMPjdlhy3ahdZ5Qaf,"[""ATENDENTE""]",TRUE,2026-09-02T08:00:00Z
+U04,Fernanda Recepção,fernanda@integrare.com.br,$2b$10$P1sq0wNQkemiz4biea6RbgSdZaq29s69hGTJ2s7y52H0b8.41kT.J,$2b$10$P1sq0wNQkemiz4biea6Rbg,"[""ATENDENTE""]",TRUE,2026-09-02T08:15:00Z
+U05,Inativo Recepção,inativo.atendente@gmail.com,$2b$10$Q2tr1xORlfnja5cjfb7SchTeAbr30t70iHUK3t8z63I1c9.52lU.K,$2b$10$Q2tr1xORlfnja5cjfb7Sch,"[""ATENDENTE""]",FALSE,2026-09-03T09:00:00Z
+U06,Carla Recepção,carla@integrare.com.br,$2b$10$R3us2yPSmgokb6dkgc8TdiUfBcs41u81jIVL4u9a74J2d0.63mV.L,$2b$10$R3us2yPSmgokb6dkgc8Tdi,"[""ATENDENTE""]",TRUE,2026-09-03T09:30:00Z
+U07,Segundo Administrador,admin2@integrare.com.br,$2b$10$S4vt3zQTnhplc7elhd9UejVgCdt52v92kJWM5v0b85K3e1.74nW.M,$2b$10$S4vt3zQTnhplc7elhd9Uej,"[""ADMIN""]",TRUE,2026-09-04T10:00:00Z
+U08,Inativo Administrador,inativo.admin@integrare.com,$2b$10$T5wu4aRUoiqmd8fmie0VfkWhDeu63w03lKXN6w1c96L4f2.85oX.N,$2b$10$T5wu4aRUoiqmd8fmie0Vfk,"[""ADMIN""]",FALSE,2026-09-05T11:00:00Z
+U09,Patricia Recepção,patricia@integrare.com,$2b$10$U6xv5bSVpjrne9gnjf1WglXiEfv74x14mLYO7x2d07M5g3.96pY.O,$2b$10$U6xv5bSVpjrne9gnjf1Wgl,"[""ATENDENTE""]",TRUE,2026-09-05T11:30:00Z
+U10,Everton Recepção,everton@integrare.com,$2b$10$V7yw6cTWqksfo0hokg2XhmYjFgw85y25nMZP8y3e18N6h4.07qZ.P,$2b$10$V7yw6cTWqksfo0hokg2Xhm,"[""ATENDENTE""]",TRUE,2026-09-06T14:00:00Z
+,,,,,,,
+* senha para teste:  teste@123,,,,,,,

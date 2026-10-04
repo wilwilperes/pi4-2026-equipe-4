@@ -1,0 +1,11 @@
+servico_id,forma,valor_bruto,taxa_desconto,status_pagamento_paciente,valor_pago,data_pagamento
+SR01,Dinheiro,"130,00",0,PAGO,"130,00",2026-09-20T10:05:00Z
+SR02,Cartão Crédito,"850,00",0,PAGO,"850,00",2026-09-21T11:10:00Z
+SR03,Convênio,"150,00",10,PAGO,"140,00",2026-09-22T09:40:00Z
+SR04,Pix,"180,00",0,PAGO,"180,00",2026-09-23T14:10:00Z
+SR05,Boleto,"2200,00",0,PENDENTE,"0,00",null
+SR06,Cartão Crédito,"300,00",0,PAGO,"300,00",2026-09-25T16:15:00Z
+SR07,Dinheiro,"220,00",0,PAGO,"220,00",2026-09-26T08:45:00Z
+SR08,Pix,"130,00",0,PAGO,"130,00",2026-09-27T10:40:00Z
+SR09,Convênio,"900,00",50,PAGO,"850,00",2026-09-28T14:40:00Z
+SR10,Cartão Crédito,"1600,00",0,PENDENTE,"0,00",null
