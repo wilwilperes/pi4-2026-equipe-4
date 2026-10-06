@@ -1,13 +1,58 @@
 services:
+  # BANCO DE DADOS
   db:
     image: mongo:latest
     container_name: mongodb
+    command: mongod --replSet rs0 --quiet
     ports:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.hello().isWritablePrimary"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # BANCO DE DADOS (INIT)
+  db-init:
+    image: mongo:latest
+    container_name: mongodb-init
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until mongosh "mongodb://db:27017/admin" --quiet --eval 'db.runCommand({ping:1}).ok' >/dev/null 2>&1; do sleep 1; done
+        mongosh "mongodb://db:27017/admin" --quiet --eval 'try { rs.initiate({_id:"rs0",members:[{_id:0,host:"db:27017"}]}) } catch (e) { if (!/already initialized|AlreadyInitialized/i.test(e.message)) throw e }'
+        until mongosh "mongodb://db:27017/admin" --quiet --eval 'db.hello().isWritablePrimary' | grep -q true; do sleep 1; done
+        echo "replica set pronto"
+    restart: "no"
+
+  # REDIS
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     restart: unless-stopped
 
+  # BACKEND
   backend:
     build:
       context: ./backend
@@ -16,21 +61,42 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - DATABASE_URL=mongodb://db:27017/pi4
+      - DATABASE_URL=mongodb://db:27017/pi4?directConnection=true
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=${JWT_SECRET:-mude-para-um-segredo-forte}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-3600}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
     restart: unless-stopped
 
+  # FRONTEND
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: frontend
     ports:
-      - "5173:5173"
+      - "5173:80"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       - backend
     restart: unless-stopped
 
 volumes:
+  # BANCO DE DADOS
   mongo_data:
+  # REDIS
+  redis_data:
