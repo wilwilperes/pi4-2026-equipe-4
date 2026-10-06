@@ -2,12 +2,11 @@ import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import logo from '../assets/logo-integrare.png';
+import type { Funcao } from '../types';
 
-const FUNCAO_LABEL: Record<string, string> = {
-  ADMIN: 'Administrador',
-  ATENDENTE: 'Atendente',
-  MEDICO: 'Médico',
-};
+function perfilLabel(funcoes: Funcao[]): string {
+  return funcoes.includes('ADMIN') ? 'Administrador' : 'Atendente';
+}
 
 interface NavItem {
   label: string;
@@ -115,7 +114,7 @@ export default function Layout({ children, title, subtitle }: LayoutProps) {
             <div className="hero-actions">
               <span className="role-pill" title={user.nome}>
                 <span className="role-dot" />
-                {FUNCAO_LABEL[user.funcao] ?? user.funcao}
+                {perfilLabel(user.funcoes)}
               </span>
               <button type="button" className="hero-logout" onClick={handleLogout}>
                 <span>Sair</span>

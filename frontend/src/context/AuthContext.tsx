@@ -1,11 +1,12 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { MOCK_USUARIOS } from '../data/mockData';
-import type { Usuario } from '../types';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { api, ApiError, setUnauthorizedHandler, tokenStorage } from '../services/api';
+import type { LoginResponse, Usuario } from '../types';
 
 interface AuthContextValue {
   user: Usuario | null;
+  carregando: boolean;
   error: string | null;
-  login: (email: string, senha: string) => boolean;
+  login: (email: string, senha: string) => Promise<boolean>;
   logout: () => void;
 }
 
@@ -13,43 +14,51 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Usuario | null>(null);
+  const [carregando, setCarregando] = useState(() => tokenStorage.get() !== null);
   const [error, setError] = useState<string | null>(null);
 
-  function login(email: string, senha: string): boolean {
-    const found = MOCK_USUARIOS.find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase(),
-    );
-
-    // RF001 - FA01: mensagem genérica, sem indicar qual campo está incorreto.
-    if (!found || found.senha !== senha) {
-      setError('E-mail ou senha inválidos.');
-      setUser(null);
-      return false;
-    }
-
-    // RF001 - FA02: usuário inativo não pode acessar o sistema.
-    if (!found.ativo) {
-      setError('Usuário sem acesso ao sistema.');
-      setUser(null);
-      return false;
-    }
-
-    setError(null);
-    setUser(found);
-    return true;
-  }
-
-  function logout() {
+  const logout = useCallback(() => {
+    tokenStorage.clear();
     setUser(null);
     setError(null);
-  }
+  }, []);
 
-  const value = useMemo(() => ({ user, error, login, logout }), [user, error]);
+  useEffect(() => {
+    setUnauthorizedHandler(logout);
+    return () => setUnauthorizedHandler(null);
+  }, [logout]);
+
+  useEffect(() => {
+    if (!tokenStorage.get()) return;
+    api
+      .get<Usuario>('/auth/me')
+      .then(setUser)
+      .catch(() => tokenStorage.clear())
+      .finally(() => setCarregando(false));
+  }, []);
+
+  const login = useCallback(async (email: string, senha: string): Promise<boolean> => {
+    setError(null);
+    try {
+      const { token, user } = await api.post<LoginResponse>('/login', { email: email.trim(), senha });
+      tokenStorage.set(token);
+      setUser(user);
+      return true;
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Não foi possível entrar. Tente novamente.');
+      setUser(null);
+      return false;
+    }
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, carregando, error, login, logout }),
+    [user, carregando, error, login, logout],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   if (!ctx) {

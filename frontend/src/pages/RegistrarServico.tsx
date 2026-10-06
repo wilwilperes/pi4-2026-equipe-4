@@ -1,98 +1,138 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Layout from '../components/Layout';
-import { MOCK_USUARIOS, MOCK_PROCEDIMENTOS, MOCK_REGRAS_REPASSE } from '../data/mockData';
+import { api, ApiError } from '../services/api';
+import { listarProcedimentos } from '../services/procedimentos';
+import type {
+  Atendimento,
+  CreateAtendimento,
+  FormaPagamento,
+  Procedimento,
+  Profissional,
+  TipoPaciente,
+} from '../types';
 
 function formatMoney(n: number): string {
   return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-interface Calculo {
-  ok: boolean;
-  error?: string;
-  percentual?: number;
-  valorLiquido?: number;
-  valorMedico?: number;
-  valorClinica?: number;
+function toDataBr(iso: string): string {
+  const [ano, mes, dia] = iso.split('-');
+  return `${dia}/${mes}/${ano}`;
 }
 
-function calcularRepasse(
-  medicoId: string,
-  procedimentoId: string,
-  valorBruto: number,
-  descontoPct: number,
-  insumoClinica: boolean,
-): Calculo {
-  const regra = MOCK_REGRAS_REPASSE.find(
-    (r) => r.medicoId === medicoId && r.procedimentoId === procedimentoId,
-  );
-  if (!regra) {
-    return {
-      ok: false,
-      error:
-        'Não há regra de repasse configurada para este médico e procedimento. Configure a regra antes de registrar o serviço.',
-    };
-  }
-  const percentual = insumoClinica ? regra.percentualInsumo : regra.percentualPadrao;
-  const valorLiquido = valorBruto * (1 - descontoPct / 100);
-  const valorMedico = valorLiquido * (percentual / 100);
-  const valorClinica = valorLiquido - valorMedico;
-  return { ok: true, percentual, valorLiquido, valorMedico, valorClinica };
+function hojeIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+const FORMAS_PAGAMENTO: { valor: FormaPagamento; label: string }[] = [
+  { valor: 'PIX', label: 'PIX' },
+  { valor: 'DINHEIRO', label: 'Dinheiro' },
+  { valor: 'CARTAO_DEBITO', label: 'Cartão de débito' },
+  { valor: 'CARTAO_CREDITO', label: 'Cartão de crédito' },
+  { valor: 'CONVENIO', label: 'Convênio' },
+  { valor: 'BOLETO', label: 'Boleto' },
+];
 
 export default function RegistrarServico() {
-  const medicos = useMemo(() => MOCK_USUARIOS.filter((u) => u.funcao === 'MEDICO' && u.ativo), []);
-  const procedimentos = useMemo(() => MOCK_PROCEDIMENTOS.filter((p) => p.ativo), []);
+  const [profissionais, setProfissionais] = useState<Profissional[]>([]);
+  const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
+  const [carregandoListas, setCarregandoListas] = useState(true);
+  const [erroListas, setErroListas] = useState<string | null>(null);
+  const [procedimentosLocais, setProcedimentosLocais] = useState(false);
 
-  const [medicoId, setMedicoId] = useState('');
+  const [profissionalId, setProfissionalId] = useState('');
   const [procedimentoId, setProcedimentoId] = useState('');
-  const [data, setData] = useState(() => new Date().toISOString().slice(0, 10));
+  const [data, setData] = useState(hojeIso);
   const [pacienteNome, setPacienteNome] = useState('');
-  const [formaPagamento, setFormaPagamento] = useState('PIX');
+  const [pacienteTipo, setPacienteTipo] = useState<TipoPaciente>('PARTICULAR');
+  const [formaPagamento, setFormaPagamento] = useState<FormaPagamento>('PIX');
   const [valorBruto, setValorBruto] = useState('');
   const [taxaDesconto, setTaxaDesconto] = useState('0');
-  const [insumoClinica, setInsumoClinica] = useState(false);
-  const [confirmado, setConfirmado] = useState<string | null>(null);
+  const [insumosClinica, setInsumosClinica] = useState(false);
 
-  const calculo: Calculo | null =
-    medicoId && procedimentoId && valorBruto
-      ? calcularRepasse(medicoId, procedimentoId, Number(valorBruto), Number(taxaDesconto) || 0, insumoClinica)
-      : null;
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [registrado, setRegistrado] = useState<Atendimento | null>(null);
 
-  function handleSubmit(e: FormEvent) {
+  useEffect(() => {
+    // Carregadas de forma independente: a falha de uma lista não impede a outra
+    Promise.allSettled([
+      api.get<Profissional[]>('/professionals/getall-professionals'),
+      listarProcedimentos(),
+    ])
+      .then(([profs, procs]) => {
+        if (profs.status === 'fulfilled') setProfissionais(profs.value.filter((p) => p.ativo));
+        if (procs.status === 'fulfilled') {
+          setProcedimentos(procs.value.procedimentos.filter((p) => p.ativo));
+          setProcedimentosLocais(procs.value.local);
+        }
+        const falha = [profs, procs].find((r) => r.status === 'rejected');
+        if (falha) {
+          setErroListas(falha.reason instanceof ApiError ? falha.reason.message : 'Erro ao carregar os dados.');
+        }
+      })
+      .finally(() => setCarregandoListas(false));
+  }, []);
+
+  function handleProcedimento(id: string) {
+    setProcedimentoId(id);
+    const proc = procedimentos.find((p) => p.id === id);
+    if (proc && !valorBruto) setValorBruto(String(proc.valorBase));
+  }
+
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setConfirmado(null);
-    if (!medicoId || !procedimentoId || !data || !pacienteNome || !valorBruto) return;
-    if (!calculo || !calculo.ok) return;
+    setErro(null);
+    setRegistrado(null);
 
-    // Sprint 1: apenas navegação com dados mockados — nenhuma chamada de API ainda.
-    setConfirmado(
-      `Serviço de ${pacienteNome} registrado (mock): repasse de ${formatMoney(calculo.valorMedico!)} para o médico.`,
-    );
-    setPacienteNome('');
-    setValorBruto('');
-    setTaxaDesconto('0');
-    setInsumoClinica(false);
+    const payload: CreateAtendimento = {
+      profissionalId,
+      procedimentoId,
+      dataAtendimento: toDataBr(data),
+      pacienteNome: pacienteNome.trim(),
+      pacienteTipo,
+      formaPagamento,
+      valorBruto: Math.round(Number(valorBruto) * 100) / 100,
+      taxaDesconto: Number(taxaDesconto) || 0,
+      insumosClinica,
+    };
+
+    setEnviando(true);
+    try {
+      const atendimento = await api.post<Atendimento>('/appointments/register-appointment', payload);
+      setRegistrado(atendimento);
+      setPacienteNome('');
+      setValorBruto('');
+      setTaxaDesconto('0');
+      setInsumosClinica(false);
+    } catch (e) {
+      setErro(e instanceof ApiError ? e.message : 'Não foi possível registrar o serviço.');
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
-    <Layout>
-      <div className="page-head">
-        <div>
-          <h1 className="page-title">Registrar serviço</h1>
-          <p className="page-desc">Tela navegável da Sprint 1 — cálculo com dados mockados, sem persistência</p>
-        </div>
-      </div>
+    <Layout title="Registrar serviço" subtitle="Registro de atendimento com cálculo automático do repasse">
+      <div className="card" style={{ maxWidth: 680 }}>
+        {erroListas && <div className="login-error">{erroListas}</div>}
 
-      <div className="card" style={{ maxWidth: 640 }}>
         <form onSubmit={handleSubmit}>
           <div className="grid grid-2">
             <div className="field">
-              <label htmlFor="medico">Médico responsável</label>
-              <select id="medico" required value={medicoId} onChange={(e) => setMedicoId(e.target.value)}>
-                <option value="">Selecione…</option>
-                {medicos.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.nome}
+              <label htmlFor="profissional">Cirurgião-dentista responsável</label>
+              <select
+                id="profissional"
+                required
+                disabled={carregandoListas}
+                value={profissionalId}
+                onChange={(e) => setProfissionalId(e.target.value)}
+              >
+                <option value="">{carregandoListas ? 'Carregando…' : 'Selecione…'}</option>
+                {profissionais.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome} — {p.especialidade}
                   </option>
                 ))}
               </select>
@@ -102,16 +142,22 @@ export default function RegistrarServico() {
               <select
                 id="procedimento"
                 required
+                disabled={carregandoListas}
                 value={procedimentoId}
-                onChange={(e) => setProcedimentoId(e.target.value)}
+                onChange={(e) => handleProcedimento(e.target.value)}
               >
-                <option value="">Selecione…</option>
+                <option value="">{carregandoListas ? 'Carregando…' : 'Selecione…'}</option>
                 {procedimentos.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.nome} ({formatMoney(p.valorBase)})
                   </option>
                 ))}
               </select>
+              {procedimentosLocais && (
+                <small className="field-hint">
+                  Lista provisória (seed): o backend ainda não tem rota de listagem de procedimentos.
+                </small>
+              )}
             </div>
           </div>
 
@@ -122,25 +168,42 @@ export default function RegistrarServico() {
             </div>
             <div className="field">
               <label htmlFor="pagamento">Forma de pagamento</label>
-              <select id="pagamento" value={formaPagamento} onChange={(e) => setFormaPagamento(e.target.value)}>
-                <option>PIX</option>
-                <option>Dinheiro</option>
-                <option>Cartão de débito</option>
-                <option>Cartão de crédito</option>
-                <option>Convênio</option>
+              <select
+                id="pagamento"
+                value={formaPagamento}
+                onChange={(e) => setFormaPagamento(e.target.value as FormaPagamento)}
+              >
+                {FORMAS_PAGAMENTO.map((f) => (
+                  <option key={f.valor} value={f.valor}>
+                    {f.label}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
 
-          <div className="field">
-            <label htmlFor="paciente">Nome do paciente</label>
-            <input
-              id="paciente"
-              type="text"
-              required
-              value={pacienteNome}
-              onChange={(e) => setPacienteNome(e.target.value)}
-            />
+          <div className="grid grid-2">
+            <div className="field">
+              <label htmlFor="paciente">Nome do paciente</label>
+              <input
+                id="paciente"
+                type="text"
+                required
+                value={pacienteNome}
+                onChange={(e) => setPacienteNome(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="tipo-paciente">Tipo de paciente</label>
+              <select
+                id="tipo-paciente"
+                value={pacienteTipo}
+                onChange={(e) => setPacienteTipo(e.target.value as TipoPaciente)}
+              >
+                <option value="PARTICULAR">Particular</option>
+                <option value="CONVENIO">Convênio</option>
+              </select>
+            </div>
           </div>
 
           <div className="grid grid-2">
@@ -149,7 +212,7 @@ export default function RegistrarServico() {
               <input
                 id="valor"
                 type="number"
-                min={0}
+                min={0.01}
                 step="0.01"
                 required
                 value={valorBruto}
@@ -174,42 +237,56 @@ export default function RegistrarServico() {
             <input
               id="insumo"
               type="checkbox"
-              checked={insumoClinica}
-              onChange={(e) => setInsumoClinica(e.target.checked)}
+              checked={insumosClinica}
+              onChange={(e) => setInsumosClinica(e.target.checked)}
             />
             <label htmlFor="insumo">Insumos utilizados foram fornecidos pela clínica</label>
           </div>
 
-          <div className="calc-box">
-            {!calculo && 'Selecione médico, procedimento e valor para ver o cálculo do repasse.'}
-            {calculo && !calculo.ok && <span style={{ color: 'var(--danger)', fontWeight: 600 }}>{calculo.error}</span>}
-            {calculo && calculo.ok && (
+          {erro && (
+            <div className="login-error" role="alert" style={{ marginTop: 6 }}>
+              {erro}
+            </div>
+          )}
+
+          <div className="calc-box" aria-live="polite">
+            {!registrado && 'O repasse é calculado pelo sistema, conforme o contrato do profissional, ao registrar o serviço.'}
+            {registrado && (
               <>
                 <div className="calc-row">
-                  <span>Percentual aplicado ({insumoClinica ? 'insumo da clínica' : 'padrão'})</span>
-                  <b>{calculo.percentual}%</b>
+                  <span>
+                    <b>Serviço registrado</b> — {registrado.pacienteNome}, {registrado.procedure.nome} com{' '}
+                    {registrado.professional.nome} em {registrado.dataAtendimento}
+                  </span>
+                </div>
+                <div className="calc-row">
+                  <span>Percentual aplicado ({registrado.insumosClinica ? 'insumo da clínica' : 'padrão'})</span>
+                  <b>{registrado.percentualAplicado}%</b>
                 </div>
                 <div className="calc-row">
                   <span>Valor líquido (após desconto)</span>
-                  <b>{formatMoney(calculo.valorLiquido!)}</b>
+                  <b>{formatMoney(registrado.valorLiquido)}</b>
                 </div>
                 <div className="calc-row total">
-                  <span>Valor do médico</span>
-                  <b style={{ color: 'var(--blue-2)' }}>{formatMoney(calculo.valorMedico!)}</b>
+                  <span>Valor do profissional</span>
+                  <b style={{ color: 'var(--blue-2)' }}>{formatMoney(registrado.valorProfissional)}</b>
                 </div>
                 <div className="calc-row">
                   <span>Valor da clínica</span>
-                  <b style={{ color: 'var(--success)' }}>{formatMoney(calculo.valorClinica!)}</b>
+                  <b style={{ color: 'var(--success)' }}>{formatMoney(registrado.valorClinica)}</b>
                 </div>
               </>
             )}
           </div>
 
-          {confirmado && <div className="login-hint" style={{ marginTop: 14 }}>{confirmado}</div>}
-
           <div className="modal-actions" style={{ justifyContent: 'flex-start', marginTop: 18 }}>
-            <button type="submit" className="btn btn-primary" style={{ width: 'auto' }}>
-              Registrar serviço
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ width: 'auto' }}
+              disabled={enviando || carregandoListas}
+            >
+              {enviando ? 'Registrando…' : 'Registrar serviço'}
             </button>
           </div>
         </form>

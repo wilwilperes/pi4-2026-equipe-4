@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import logo from '../assets/logo-integrare.png';
 
@@ -33,18 +33,25 @@ function EyeIcon({ off }: { off: boolean }) {
 }
 
 export default function Login() {
-  const { login, error } = useAuth();
+  const { user, carregando, login, error } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [enviando, setEnviando] = useState(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const ok = login(email, senha);
+    setEnviando(true);
+    const ok = await login(email, senha);
+    setEnviando(false);
     if (ok) {
       navigate('/dashboard');
     }
+  }
+
+  if (!carregando && user) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return (
@@ -109,14 +116,14 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="submit" className="login-submit">
-            Entrar
+          <button type="submit" className="login-submit" disabled={enviando}>
+            {enviando ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
 
         {import.meta.env.DEV && (
           <p className="login-hint">
-            Login de teste: <b>admin@integrare.com</b> / <b>integrare123</b>
+            Login de teste (seed): <b>admin@integrare.com.br</b> / <b>teste@123</b>
           </p>
         )}
       </section>

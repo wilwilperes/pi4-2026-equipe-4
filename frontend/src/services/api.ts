@@ -1,28 +1,84 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
+const TOKEN_KEY = 'integrare.token';
+
+interface ApiEnvelope<T> {
+  data: T | null;
+  status: number;
+  message: string;
+  success: boolean;
+}
 
 export class ApiError extends Error {
   readonly status: number;
-  readonly body: unknown;
 
-  constructor(status: number, statusText: string, body: unknown) {
-    super(`${status} ${statusText}`);
+  constructor(status: number, message: string) {
+    super(message);
     this.name = 'ApiError';
     this.status = status;
-    this.body = body;
   }
 }
 
+export const tokenStorage = {
+  get(): string | null {
+    try {
+      return localStorage.getItem(TOKEN_KEY);
+    } catch {
+      return null;
+    }
+  },
+  set(token: string) {
+    try {
+      localStorage.setItem(TOKEN_KEY, token);
+    } catch {
+      // storage indisponível: a sessão vale só enquanto a aba estiver aberta
+    }
+  },
+  clear() {
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      // idem
+    }
+  },
+};
+
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-  });
+  const token = tokenStorage.get();
+
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...init?.headers,
+      },
+    });
+  } catch {
+    throw new ApiError(0, 'Não foi possível conectar ao servidor.');
+  }
 
   const text = await res.text();
-  const body: unknown = text ? JSON.parse(text) : undefined;
+  let body: ApiEnvelope<T> | undefined;
+  try {
+    body = text ? JSON.parse(text) : undefined;
+  } catch {
+    body = undefined;
+  }
 
-  if (!res.ok) throw new ApiError(res.status, res.statusText, body);
-  return body as T;
+  if (!res.ok || body?.success === false) {
+    if (res.status === 401 && token) onUnauthorized?.();
+    throw new ApiError(res.status, body?.message ?? `Erro ${res.status}.`);
+  }
+
+  return body?.data as T;
 }
 
 export const api = {

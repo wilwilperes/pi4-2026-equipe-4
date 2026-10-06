@@ -231,6 +231,11 @@ button {
   transform: scale(0.99);
 }
 
+.login-submit:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
 .login-submit:focus-visible {
   outline: 3px solid rgba(26, 31, 194, 0.45);
   outline-offset: 2px;
@@ -308,6 +313,13 @@ button {
 .field textarea:focus {
   outline: none;
   border-color: var(--blue-2);
+}
+
+.field-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--warn);
 }
 
 .checkbox-row {

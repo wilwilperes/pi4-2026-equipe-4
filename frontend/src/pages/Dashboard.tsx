@@ -38,8 +38,9 @@ export default function Dashboard() {
   const doMes = servicos.filter((s) => s.data.startsWith(mesAtual));
   const movimentacaoMensal = doMes.reduce((acc, s) => acc + s.valorBruto, 0);
   const repassesMensal = doMes.reduce((acc, s) => acc + s.valorMedico, 0);
-  // Os dados mockados ainda não registram se o paciente já pagou; virá do backend.
-  const valoresAReceber = 0;
+  const valoresAReceber = servicos
+    .filter((s) => s.statusPagamento !== 'PAGO')
+    .reduce((acc, s) => acc + (s.valorLiquido - s.valorPago), 0);
   const pendentes = servicos.filter((s) => s.statusRepasse === 'PENDENTE');
   const totalPendente = pendentes.reduce((acc, s) => acc + s.valorMedico, 0);
 
