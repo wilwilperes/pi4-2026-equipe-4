@@ -522,3 +522,119 @@ tr:last-child td {
     padding: 18px 14px 50px;
   }
 }
+
+
+/* CSS das telas de baixa fidelidade conforme descrição da Issue #13 */
+.low-fi-card {
+  border: 2px dashed #999;
+  background: #fafafa;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.low-fi-card h2 {
+  margin-top: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.low-fi-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 400px;
+}
+
+.low-fi-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.low-fi-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.low-fi-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.low-fi-form input,
+.low-fi-form select,
+.low-fi-form-grid input,
+.low-fi-form-grid select {
+  height: 38px;
+  border: 1px solid #888;
+  background: white;
+  padding: 0 10px;
+}
+
+.low-fi-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.low-fi-table-wrapper {
+  border: 1px solid #888;
+  background: white;
+}
+
+.low-fi-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.low-fi-table th,
+.low-fi-table td {
+  border: 1px solid #aaa;
+  padding: 12px;
+  text-align: left;
+}
+
+.low-fi-table th {
+  background: #e5e5e5;
+  font-weight: 600;
+}
+
+.empty-state {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+  font-style: italic;
+}
+
+.low-fi-actions .btn {
+  border: 2px solid #777;
+  background: #e0e0e0;
+  color: #222;
+  padding: 8px 16px;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.low-fi-actions .btn:hover {
+  background: #d0d0d0;
+}
+
+.low-fi-actions .btn:active {
+  background: #c0c0c0;
+}
+
+@media (max-width: 700px) {
+  .low-fi-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
