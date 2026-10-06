@@ -1,0 +1,11 @@
+profissional_id,banco,agencia,conta,pix
+PROF01,Banco do Brasil,1234-5,56789-0,juliana@clinica.com
+PROF02,Bradesco,2345-6,67890-1,12345678901
+PROF03,Itaú,3456-7,78901-2,(88) 99101-0003
+PROF04,Caixa Econômica,4567-8,89012-3,tiago@clinica.com
+PROF05,Santander,5678-9,90123-4,56789012345
+PROF06,Banco Inter,0001,123456-7,andre@clinica.com
+PROF07,Nubank,0001,234567-8,(88) 99101-0007
+PROF08,Sicredi,6789-0,345678-9,paulo@clinica.com
+PROF09,C6 Bank,0001,456789-0,sofia@clinica.com
+PROF10,Banco do Nordeste,7890-1,567890-1,fernando.inativo@clinica.com

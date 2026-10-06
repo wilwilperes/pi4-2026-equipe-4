@@ -1,0 +1,11 @@
+_id,nome,descricao,valor_base,ativo
+PROC01,Limpeza e Profilaxia,Remoção de tártaro e biofilme,"150,00",TRUE
+PROC02,Restauração em Resina,Restauração estética direta em resina composta,"180,00",TRUE
+PROC03,Extração Simples,Exodontia convencional de dente permanente,"220,00",TRUE
+PROC04,Tratamento de Canal,Endodontia mecanizada em molar,"850,00",TRUE
+PROC05,Clareamento Dental,Clareamento a laser em consultório,"900,00",TRUE
+PROC06,Implante Dentário,Instalação de implante de titânio unitário,"2200,00",TRUE
+PROC07,Manutenção Ortodôntica,Ativação periódica e troca de ligaduras,"130,00",TRUE
+PROC08,Raspagem Periodontal,Raspagem supra e subgengival por sextante,"300,00",TRUE
+PROC09,Prótese Total Removível,Confecção de prótese acrílica bimaxilar,"1600,00",TRUE
+PROC10,Aplicação Tópica de Flúor,Procedimento preventivo descontinuado,"80,00",FALSE

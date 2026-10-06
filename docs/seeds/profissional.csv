@@ -1,0 +1,11 @@
+_id,nome,email,cro,especialidade,ativo,criado_em
+PROF01,Dra. Juliana,juliana@clinica.com,CRO-CE 10201,Ortodontia,TRUE,2026-09-01T09:00:00Z
+PROF02,Dr. Marcelo Fontes,marcelo@clinica.com,CRO-CE 10202,Endodontia,TRUE,2026-09-01T09:15:00Z
+PROF03,Dra. Camila Nogueira,camila@clinica.com,CRO-CE 10203,Periodontia,TRUE,2026-09-01T09:30:00Z
+PROF04,Dr. Tiago Meireles,tiago@clinica.com,CRO-CE 10204,Implantodontia,TRUE,2026-09-02T10:00:00Z
+PROF05,Dra. Renata Alencar,renata@clinica.com,CRO-CE 10205,Clínica Geral,TRUE,2026-09-02T10:30:00Z
+PROF06,Dr. André Vasconcelos,andre@clinica.com,CRO-CE 10206,Cirurgia Bucomaxilo,TRUE,2026-09-03T11:00:00Z
+PROF07,Dra. Bianca Ribeiro,bianca@clinica.com,CRO-CE 10207,Odontopediatria,TRUE,2026-09-03T11:30:00Z
+PROF08,Dr. Paulo Henrique,paulo@clinica.com,CRO-CE 10208,Prótese Dentária,TRUE,2026-09-04T14:00:00Z
+PROF09,Dra. Sofia Martins,sofia@clinica.com,CRO-CE 10209,Harmonização Orofacial,TRUE,2026-09-04T14:30:00Z
+PROF10,Dr. Fernando Inativo,fernando@clinica.com,CRO-CE 10210,Clínica Geral,FALSE,2026-09-05T15:00:00Z
