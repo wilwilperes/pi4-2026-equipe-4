@@ -8,13 +8,15 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    const ok = login(email, senha);
-    if (ok) {
-      navigate('/dashboard');
-    }
+  async function handleSubmit(e: FormEvent) {
+  e.preventDefault();
+
+  const ok = await login(email, senha);
+
+  if (ok) {
+    navigate('/dashboard');
   }
+}
 
   return (
     <div className="login-screen">
