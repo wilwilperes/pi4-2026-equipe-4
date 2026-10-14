@@ -10,7 +10,10 @@ import { roundCurrency } from '../../commons/currency/round-currency.js';
 import { Response } from '../../commons/response/response.js';
 import { CreateAppointmentDto } from '../DTOs/create-appointment.dto.js';
 import { AppointmentResponse } from '../DTOs/appointment-response.dto.js';
-import type { IAppointmentService } from '../interfaces/appointment.service.interface.js';
+import type {
+  AppointmentIdentifiers,
+  IAppointmentService,
+} from '../interfaces/appointment.service.interface.js';
 import {
   PROCEDURE_REPOSITORY_TOKEN,
   type IProcedureRepository,
@@ -19,6 +22,10 @@ import {
   PROFESSIONAL_REPOSITORY_TOKEN,
   type IProfessionalRepository,
 } from '../../professionals/interfaces/professional.repository.interface.js';
+import {
+  PATIENT_REPOSITORY_TOKEN,
+  type IPatientRepository,
+} from '../../patients/interfaces/patient.repository.interface.js';
 import {
   APPOINTMENT_REPOSITORY_TOKEN,
   type IAppointmentRepository,
@@ -33,11 +40,14 @@ export class AppointmentService implements IAppointmentService {
     private readonly professionalRepository: IProfessionalRepository,
     @Inject(PROCEDURE_REPOSITORY_TOKEN)
     private readonly procedureRepository: IProcedureRepository,
+    @Inject(PATIENT_REPOSITORY_TOKEN)
+    private readonly patientRepository: IPatientRepository,
   ) {}
 
   async create(
     dto: CreateAppointmentDto,
     atendenteId: string,
+    ids: AppointmentIdentifiers,
   ): Promise<Response<AppointmentResponse>> {
     const dataAtendimento = parseDateBr(dto.dataAtendimento);
     if (!dataAtendimento) {
@@ -47,17 +57,22 @@ export class AppointmentService implements IAppointmentService {
     }
 
     const professional = await this.professionalRepository.findById(
-      dto.profissionalId,
+      ids.profissionalId,
     );
     if (!professional) {
       throw new NotFoundException('Profissional não encontrado.');
     }
 
     const procedure = await this.procedureRepository.findById(
-      dto.procedimentoId,
+      ids.procedimentoId,
     );
     if (!procedure) {
       throw new NotFoundException('Procedimento não encontrado.');
+    }
+
+    const patient = await this.patientRepository.findById(ids.pacienteId);
+    if (!patient) {
+      throw new NotFoundException('Paciente não encontrado.');
     }
 
     if (!professional.ativo) {
@@ -72,7 +87,7 @@ export class AppointmentService implements IAppointmentService {
     }
 
     const regra = professional.contratos.find(
-      (contrato) => contrato.procedimentoId === dto.procedimentoId,
+      (contrato) => contrato.procedimentoId === ids.procedimentoId,
     );
     if (!regra) {
       throw new UnprocessableEntityException(
@@ -96,7 +111,9 @@ export class AppointmentService implements IAppointmentService {
       procedimentoId: procedure.id,
       procedimentoNome: procedure.nome,
       atendenteId,
-      pacienteNome: dto.pacienteNome,
+      pacienteId: patient.id,
+      pacienteNome: patient.nome,
+      pacienteCpf: patient.cpf,
       pacienteTipo: dto.pacienteTipo,
       formaPagamento: dto.formaPagamento,
       valorBruto: dto.valorBruto,

@@ -6,15 +6,20 @@ import { PrismaModule } from '../../prisma/modules/prisma.module.js';
 import { AdminController } from '../controllers/admin.controller.js';
 import { AuthController } from '../controllers/auth.controller.js';
 import { LoginController } from '../controllers/login.controller.js';
+import { LogoutController } from '../controllers/logout.controller.js';
 import { JwtStrategy } from '../strategies/jwt.strategy.js';
 import { UserRepository } from '../repositories/user.repository.js';
 import { ADMIN_SERVICE_TOKEN } from '../interfaces/admin.service.interface.js';
 import { AUTH_SERVICE_TOKEN } from '../interfaces/auth.service.interface.js';
 import { LOGIN_SERVICE_TOKEN } from '../interfaces/login.service.interface.js';
+import { LOGOUT_SERVICE_TOKEN } from '../interfaces/logout.service.interface.js';
+import { TOKEN_BLACKLIST_TOKEN } from '../interfaces/token-blacklist.interface.js';
 import { USER_REPOSITORY_TOKEN } from '../interfaces/user.repository.interface.js';
 import { AdminService } from '../services/admin.service.js';
 import { AuthService } from '../services/auth.service.js';
 import { LoginService } from '../services/login.service.js';
+import { LogoutService } from '../services/logout.service.js';
+import { TokenBlacklistService } from '../services/token-blacklist.service.js';
 
 @Module({
   imports: [
@@ -32,11 +37,18 @@ import { LoginService } from '../services/login.service.js';
       }),
     }),
   ],
-  controllers: [LoginController, AuthController, AdminController],
+  controllers: [
+    LoginController,
+    AuthController,
+    LogoutController,
+    AdminController,
+  ],
   providers: [
     { provide: LOGIN_SERVICE_TOKEN, useClass: LoginService },
     { provide: AUTH_SERVICE_TOKEN, useClass: AuthService },
+    { provide: LOGOUT_SERVICE_TOKEN, useClass: LogoutService },
     { provide: ADMIN_SERVICE_TOKEN, useClass: AdminService },
+    { provide: TOKEN_BLACKLIST_TOKEN, useClass: TokenBlacklistService },
     { provide: USER_REPOSITORY_TOKEN, useClass: UserRepository },
     JwtStrategy,
   ],

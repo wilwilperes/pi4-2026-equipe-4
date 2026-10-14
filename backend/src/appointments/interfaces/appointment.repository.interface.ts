@@ -12,7 +12,9 @@ export interface CreateAppointmentData {
   procedimentoId: string;
   procedimentoNome: string;
   atendenteId: string;
+  pacienteId: string;
   pacienteNome: string;
+  pacienteCpf: string;
   pacienteTipo: TipoPaciente;
   formaPagamento: FormaPagamento;
   valorBruto: number;

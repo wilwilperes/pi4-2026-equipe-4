@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from '../../prisma/modules/prisma.module.js';
 import { ProceduresModule } from '../../procedures/modules/procedures.module.js';
 import { ProfessionalsModule } from '../../professionals/modules/professionals.module.js';
+import { PatientsModule } from '../../patients/modules/patients.module.js';
 import { AppointmentsController } from '../controllers/appointments.controller.js';
 import { AppointmentRepository } from '../repositories/appointment.repository.js';
 import { AppointmentService } from '../services/appointment.service.js';
@@ -10,7 +11,13 @@ import { APPOINTMENT_SERVICE_TOKEN } from '../interfaces/appointment.service.int
 import { UsersModule } from '../../users/modules/users.module.js';
 
 @Module({
-  imports: [PrismaModule, UsersModule, ProfessionalsModule, ProceduresModule],
+  imports: [
+    PrismaModule,
+    UsersModule,
+    ProfessionalsModule,
+    ProceduresModule,
+    PatientsModule,
+  ],
   controllers: [AppointmentsController],
   providers: [
     { provide: APPOINTMENT_SERVICE_TOKEN, useClass: AppointmentService },

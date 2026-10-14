@@ -118,6 +118,7 @@ model Procedimento {
 model Paciente {
   id           String             @id @default(auto()) @map("_id") @db.ObjectId
   nome         String
+  cpf          String
   anonimizado  Boolean            @default(false)
   criadoEm     DateTime           @map("criado_em")
   servicos     ServicoRealizado[]
@@ -135,8 +136,8 @@ model ServicoRealizado {
   procedimentoRef      Procedimento        @relation(fields: [procedimentoId], references: [id], onDelete: Restrict)
   atendenteId          String?             @map("atendente_id") @db.ObjectId
   atendente            Usuario?            @relation("AtendenteRegistro", fields: [atendenteId], references: [id])
-  pacienteId           String?             @map("paciente_id") @db.ObjectId
-  pacienteRef          Paciente?           @relation(fields: [pacienteId], references: [id])
+  pacienteId           String              @map("paciente_id") @db.ObjectId
+  pacienteRef          Paciente            @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
   pacienteSnapshot     PacienteInfo        @map("paciente")
   procedimentoSnapshot ProcedimentoInfo    @map("procedimento")
   pagamento            Pagamento
@@ -154,6 +155,7 @@ model ServicoRealizado {
 
 type PacienteInfo {
   nome String
+  cpf  String       @map("cpf")
   tipo TipoPaciente
 }
 

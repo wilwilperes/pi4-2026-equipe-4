@@ -6,11 +6,17 @@ import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { USER_REPOSITORY_TOKEN } from '../interfaces/user.repository.interface.js';
 import type { IUserRepository } from '../interfaces/user.repository.interface.js';
+import {
+  TOKEN_BLACKLIST_TOKEN,
+  type ITokenBlacklist,
+} from '../interfaces/token-blacklist.interface.js';
 
 export interface JwtPayload {
   sub: string;
   email: string;
   funcoes: Funcao[];
+  jti?: string;
+  exp?: number;
 }
 
 export interface AuthenticatedUser {
@@ -31,6 +37,8 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     configService: ConfigService,
     @Inject(USER_REPOSITORY_TOKEN)
     private readonly userRepository: IUserRepository,
+    @Inject(TOKEN_BLACKLIST_TOKEN)
+    private readonly tokenBlacklist: ITokenBlacklist,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -40,6 +48,10 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   }
 
   async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
+    if (payload.jti && (await this.tokenBlacklist.isRevoked(payload.jti))) {
+      throw new UnauthorizedException();
+    }
+
     const user = await this.userRepository.findById(payload.sub);
     if (!user || !user.ativo) {
       throw new UnauthorizedException();

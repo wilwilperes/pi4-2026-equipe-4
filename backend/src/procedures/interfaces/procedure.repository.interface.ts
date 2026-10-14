@@ -10,5 +10,6 @@ export interface CreateProcedureData {
 
 export interface IProcedureRepository {
   findById(id: string): Promise<Procedimento | null>;
+  findAll(): Promise<Procedimento[]>;
   create(data: CreateProcedureData): Promise<Procedimento>;
 }

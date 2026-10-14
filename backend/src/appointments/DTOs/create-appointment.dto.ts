@@ -4,8 +4,6 @@ import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
-  IsMongoId,
-  IsNotEmpty,
   IsNumber,
   IsString,
   Matches,
@@ -14,31 +12,12 @@ import {
 } from 'class-validator';
 
 export class CreateAppointmentDto {
-  @ApiProperty({
-    example: '507f1f77bcf86cd799439012',
-    description: 'Identificador do profissional',
-  })
-  @IsMongoId({ message: 'profissionalId deve ser um ObjectId válido.' })
-  profissionalId: string;
-
-  @ApiProperty({
-    example: '507f1f77bcf86cd799439013',
-    description: 'Identificador do procedimento',
-  })
-  @IsMongoId({ message: 'procedimentoId deve ser um ObjectId válido.' })
-  procedimentoId: string;
-
   @ApiProperty({ example: '10/11/2026' })
   @IsString()
   @Matches(/^\d{2}\/\d{2}\/\d{4}$/, {
     message: 'Data de atendimento deve estar no formato DD/MM/AAAA',
   })
   dataAtendimento: string;
-
-  @ApiProperty({ example: 'Carlos Pereira' })
-  @IsString()
-  @IsNotEmpty()
-  pacienteNome: string;
 
   @ApiProperty({ enum: TipoPaciente, example: TipoPaciente.PARTICULAR })
   @IsEnum(TipoPaciente)

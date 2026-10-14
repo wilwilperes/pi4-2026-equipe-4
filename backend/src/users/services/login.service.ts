@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { compare } from 'bcrypt';
+import { randomUUID } from 'node:crypto';
 import { Response } from '../../commons/response/response.js';
 import { LoginResponse } from '../DTOs/login-response.dto.js';
 import { UserResponse } from '../DTOs/user-response.dto.js';
@@ -35,6 +36,7 @@ export class LoginService implements ILoginService {
       sub: user.id,
       email: user.email,
       funcoes: user.funcoes,
+      jti: randomUUID(),
     };
     const token = await this.jwtService.signAsync(payload);
     return Response.Ok<LoginResponse>(

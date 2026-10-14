@@ -21,8 +21,10 @@ export class AppointmentRepository implements IAppointmentRepository {
           nome: data.procedimentoNome,
         },
         atendenteId: data.atendenteId,
+        pacienteId: data.pacienteId,
         pacienteSnapshot: {
           nome: data.pacienteNome,
+          cpf: data.pacienteCpf,
           tipo: data.pacienteTipo,
         },
         pagamento: {

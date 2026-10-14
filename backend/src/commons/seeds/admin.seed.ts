@@ -2,19 +2,17 @@ import 'dotenv/config';
 import { PrismaClient, Funcao } from '@prisma/client';
 import { genSalt, hash } from 'bcrypt';
 
-const prisma = new PrismaClient();
-
 const ADMIN_NOME = process.env.ADMIN_NOME ?? 'Administrador';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@integrare.com';
+export const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@integrare.com';
 const ADMIN_SENHA = process.env.ADMIN_SENHA ?? 'admin123';
 
-async function run() {
+export async function seedAdmin(prisma: PrismaClient): Promise<void> {
   const existente = await prisma.usuario.findUnique({
     where: { email: ADMIN_EMAIL },
   });
   if (existente) {
     console.log(
-      `[seed:admin] Já existe um usuário com e-mail ${ADMIN_EMAIL}. Nada a fazer.`,
+      `[seed:admin] EXISTENTE {email:"${ADMIN_EMAIL}", nome:"${existente.nome}", senha:"(já existente; não redefinida)", ativo:${existente.ativo}, funcoes:${JSON.stringify(existente.funcoes)}, id:"${existente.id}"}`,
     );
     return;
   }
@@ -22,7 +20,7 @@ async function run() {
   const salt = await genSalt();
   const senhaHash = await hash(ADMIN_SENHA, salt);
 
-  await prisma.usuario.create({
+  const created = await prisma.usuario.create({
     data: {
       nome: ADMIN_NOME,
       email: ADMIN_EMAIL,
@@ -34,14 +32,18 @@ async function run() {
     },
   });
 
-  console.log(`[seed:admin] Usuário ADMIN criado: ${ADMIN_EMAIL}`);
+  console.log(`[seed:admin] CRIADO {email:"${ADMIN_EMAIL}", nome:"${ADMIN_NOME}", senha:"${ADMIN_SENHA}", ativo:true, funcoes:["ADMIN"], id:"${created.id}"}`);
 }
 
-try {
-  await run();
-} catch (error) {
-  console.error('[seed:admin] Erro ao executar o seed:', error);
-  process.exitCode = 1;
-} finally {
-  await prisma.$disconnect();
+if (import.meta.main) {
+  const prisma = new PrismaClient();
+
+  try {
+    await seedAdmin(prisma);
+  } catch (error) {
+    console.error('[seed:admin] Erro ao executar o seed:', error);
+    process.exitCode = 1;
+  } finally {
+    await prisma.$disconnect();
+  }
 }

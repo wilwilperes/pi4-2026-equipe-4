@@ -27,4 +27,15 @@ export class ProcedureService implements IProcedureService {
       'Procedimento criado com sucesso.',
     );
   }
+
+  async getAll(): Promise<Response<ProcedureResponse[]>> {
+    const procedimentos = await this.procedureRepository.findAll();
+
+    return Response.Ok<ProcedureResponse[]>(
+      procedimentos.map((procedimento) =>
+        ProcedureResponse.fromProcedure(procedimento),
+      ),
+      'Procedimentos listados com sucesso.',
+    );
+  }
 }

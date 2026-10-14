@@ -6,4 +6,5 @@ export const PROCEDURE_SERVICE_TOKEN = Symbol('IProcedureService');
 
 export interface IProcedureService {
   create(dto: CreateProcedureDto): Promise<Response<ProcedureResponse>>;
+  getAll(): Promise<Response<ProcedureResponse[]>>;
 }

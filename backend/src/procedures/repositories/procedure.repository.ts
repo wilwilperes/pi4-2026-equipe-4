@@ -13,6 +13,10 @@ export class ProcedureRepository implements IProcedureRepository {
     return this.prisma.procedimento.findUnique({ where: { id } });
   }
 
+  findAll() {
+    return this.prisma.procedimento.findMany({ orderBy: { nome: 'asc' } });
+  }
+
   create(data: CreateProcedureData) {
     return this.prisma.procedimento.create({
       data: {

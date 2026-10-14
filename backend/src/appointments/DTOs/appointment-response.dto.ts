@@ -6,6 +6,7 @@ import type {
 } from '@prisma/client';
 import { formatDateBr } from '../../commons/date/date-br.js';
 import { roundCurrency } from '../../commons/currency/round-currency.js';
+import { maskCpf } from '../../commons/cpf/mask-cpf.js';
 
 export class AppointmentResponse {
   @ApiProperty({ example: '507f1f77bcf86cd799439014' })
@@ -24,8 +25,14 @@ export class AppointmentResponse {
   })
   procedure: { id: string; nome: string };
 
+  @ApiProperty({ example: '507f1f77bcf86cd799439011' })
+  pacienteId: string;
+
   @ApiProperty({ example: 'Carlos Pereira' })
   pacienteNome: string;
+
+  @ApiProperty({ example: '***.222.333-**' })
+  pacienteCpf: string;
 
   @ApiProperty({ example: 'PARTICULAR' })
   pacienteTipo: TipoPaciente;
@@ -71,7 +78,8 @@ export class AppointmentResponse {
       profissionalId: string;
       procedimentoId: string;
       procedimentoSnapshot: { nome: string };
-      pacienteSnapshot: { nome: string; tipo: TipoPaciente };
+      pacienteId: string;
+      pacienteSnapshot: { nome: string; cpf: string; tipo: TipoPaciente };
       pagamento: {
         forma: FormaPagamento;
         valorBruto: number;
@@ -101,7 +109,9 @@ export class AppointmentResponse {
       id: appointment.procedimentoId,
       nome: appointment.procedimentoSnapshot.nome,
     };
+    response.pacienteId = appointment.pacienteId;
     response.pacienteNome = appointment.pacienteSnapshot.nome;
+    response.pacienteCpf = maskCpf(appointment.pacienteSnapshot.cpf);
     response.pacienteTipo = appointment.pacienteSnapshot.tipo;
     response.formaPagamento = appointment.pagamento.forma;
     response.valorBruto = valorBruto;
