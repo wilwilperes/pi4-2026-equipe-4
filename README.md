@@ -74,16 +74,3 @@ QA / Testes: Maria
 | Entidades | Modelo de dados | [Modelo ER](docs/Modelo%20ER%20-%20Cl%C3%ADnica%20Integrare%20-%20Sprint%202.pdf) |
 | ST-01 a ST-03 e CT-001 a CT-012 | Suítes e casos de teste | [Casos de teste](docs/Casos%20de%20Teste.pdf) |
 | HN-01 a HN-10 | Problemas de usabilidade (heurísticas de Nielsen) | [Avaliação do protótipo](docs/Avalia%C3%A7%C3%A3o%20de%20Prot%C3%B3tipo.pdf) |
-
-## Ainda fora desta pasta
-
-Estes artefatos são citados nas issues, mas não estão em `docs/`. Quando forem adicionados, incluir uma linha na seção correspondente.
-
-| Artefato | Issue |
-| --- | --- |
-| Documento de visão | #5 |
-| Diagrama UML dos casos de uso | #16 |
-| Mapeamento das telas aos requisitos funcionais | #28 |
-| Matriz de rastreabilidade | #51 |
-| Teste das restrições de chave estrangeira e unicidade do banco | #41 |
-| Índices das colunas usadas em filtros | #42 |
