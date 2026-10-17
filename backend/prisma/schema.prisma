@@ -148,8 +148,13 @@ model ServicoRealizado {
   repasseEstorno       RepasseEstorno?     @map("repasse_estorno")
   criadoEm             DateTime            @map("criado_em")
 
+  // Índices para os filtros das rotas financeiras (ver docs/indices-filtros.pdf)
   @@index([dataAtendimento, profissionalId])
-  @@index([statusRepasse])
+  @@index([profissionalId, dataAtendimento])
+  @@index([statusRepasse, dataAtendimento])
+  @@index([procedimentoId])
+  @@index([pacienteId])
+  @@index([atendenteId])
   @@map("servicos_realizados")
 }
 
@@ -214,6 +219,10 @@ model SolicitacaoLgpd {
   criadoEm       DateTime              @map("criado_em")
   concluidoEm    DateTime?             @map("concluido_em")
 
+  @@index([status, criadoEm])
+  @@index([usuarioId])
+  @@index([profissionalId])
+  @@index([pacienteId])
   @@map("solicitacoes_lgpd")
 }
 
@@ -227,5 +236,6 @@ model LogAuditoria {
   detalhes     String?
   criadoEm     DateTime @map("criado_em")
 
+  @@index([usuarioId, criadoEm])
   @@map("logs_auditoria")
 }
