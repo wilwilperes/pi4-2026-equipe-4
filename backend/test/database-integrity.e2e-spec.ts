@@ -128,6 +128,17 @@ const codigoPrisma = async (promessa: Promise<unknown>): Promise<string> => {
   return 'OK';
 };
 
+const solicitacao = (
+  dados: Partial<Prisma.SolicitacaoLgpdUncheckedCreateInput> & {
+    tipoTitular: Prisma.SolicitacaoLgpdUncheckedCreateInput['tipoTitular'];
+  },
+): Prisma.SolicitacaoLgpdUncheckedCreateInput => ({
+  tipo: 'EXPORTACAO',
+  status: 'PENDENTE',
+  criadoEm: agora(),
+  ...dados,
+});
+
 describe('Integridade do banco de dados', () => {
   beforeAll(async () => {
     // Cria coleções e índices (ex.: e-mail único) no banco de teste.
@@ -347,6 +358,207 @@ describe('Integridade do banco de dados', () => {
       expect(usuario.anonimizado).toBe(false);
       const procedimento = await criarProcedimento();
       expect(procedimento.ativo).toBe(true);
+    });
+  });
+
+  describe('demais relações: criação com referência inexistente', () => {
+    // LIMITAÇÃO CONHECIDA (mesma de R08/R09): o Prisma não emula chave
+    // estrangeira na criação no MongoDB. `it.fails` passa enquanto o banco
+    // aceitar a referência quebrada e acusa se esse comportamento mudar.
+    const criarBase = async () => {
+      const profissional = await criarProfissional();
+      const procedimento = await criarProcedimento();
+      const paciente = await criarPaciente();
+      return { profissional, procedimento, paciente };
+    };
+
+    it.fails(
+      'rejeita serviço apontando para Paciente inexistente',
+      async () => {
+        const b = await criarBase();
+        const codigo = await codigoPrisma(
+          prisma.servicoRealizado.create({
+            data: dadosServico({
+              profissionalId: b.profissional.id,
+              procedimentoId: b.procedimento.id,
+              pacienteId: ID_INEXISTENTE,
+            }),
+          }),
+        );
+        expect(codigo).not.toBe('OK');
+      },
+    );
+
+    it.fails(
+      'rejeita serviço apontando para Atendente inexistente',
+      async () => {
+        const b = await criarBase();
+        const codigo = await codigoPrisma(
+          prisma.servicoRealizado.create({
+            data: dadosServico({
+              profissionalId: b.profissional.id,
+              procedimentoId: b.procedimento.id,
+              pacienteId: b.paciente.id,
+              atendenteId: ID_INEXISTENTE,
+            }),
+          }),
+        );
+        expect(codigo).not.toBe('OK');
+      },
+    );
+
+    it.fails(
+      'rejeita log de auditoria apontando para Usuario inexistente',
+      async () => {
+        const codigo = await codigoPrisma(
+          prisma.logAuditoria.create({
+            data: {
+              usuarioId: ID_INEXISTENTE,
+              acao: 'LOGIN',
+              criadoEm: agora(),
+            },
+          }),
+        );
+        expect(codigo).not.toBe('OK');
+      },
+    );
+
+    it.fails(
+      'rejeita solicitação LGPD apontando para Usuario inexistente',
+      async () => {
+        const codigo = await codigoPrisma(
+          prisma.solicitacaoLgpd.create({
+            data: solicitacao({
+              tipoTitular: 'USUARIO',
+              usuarioId: ID_INEXISTENTE,
+            }),
+          }),
+        );
+        expect(codigo).not.toBe('OK');
+      },
+    );
+
+    it.fails(
+      'rejeita solicitação LGPD apontando para Profissional inexistente',
+      async () => {
+        const codigo = await codigoPrisma(
+          prisma.solicitacaoLgpd.create({
+            data: solicitacao({
+              tipoTitular: 'PROFISSIONAL',
+              profissionalId: ID_INEXISTENTE,
+            }),
+          }),
+        );
+        expect(codigo).not.toBe('OK');
+      },
+    );
+
+    it.fails(
+      'rejeita solicitação LGPD apontando para Paciente inexistente',
+      async () => {
+        const codigo = await codigoPrisma(
+          prisma.solicitacaoLgpd.create({
+            data: solicitacao({
+              tipoTitular: 'PACIENTE',
+              pacienteId: ID_INEXISTENTE,
+            }),
+          }),
+        );
+        expect(codigo).not.toBe('OK');
+      },
+    );
+  });
+
+  describe('relações opcionais: exclusão sem deixar referência órfã', () => {
+    // Essas relações não têm onDelete explícito. O teste não presume um
+    // comportamento: aceita bloquear a exclusão ou anular/remover o vínculo,
+    // mas reprova se sobrar uma referência apontando para registro apagado.
+    // O comportamento observado é impresso no console.
+
+    it('Usuario que é atendente de um serviço', async () => {
+      const c = await criarCenario();
+      const codigo = await codigoPrisma(
+        prisma.usuario.delete({ where: { id: c.atendente.id } }),
+      );
+      const usuario = await prisma.usuario.findUnique({
+        where: { id: c.atendente.id },
+      });
+      const servico = await prisma.servicoRealizado.findUnique({
+        where: { id: c.servico.id },
+      });
+      console.log(
+        `[R30] excluir Usuario atendente: resultado=${codigo}; usuário existe=${usuario !== null}; atendenteId do serviço=${servico?.atendenteId ?? 'vazio'}`,
+      );
+      expect(usuario !== null || servico?.atendenteId == null).toBe(true);
+    });
+
+    it('Usuario com solicitação LGPD vinculada', async () => {
+      const usuario = await criarUsuario();
+      const sol = await prisma.solicitacaoLgpd.create({
+        data: solicitacao({ tipoTitular: 'USUARIO', usuarioId: usuario.id }),
+      });
+      const codigo = await codigoPrisma(
+        prisma.usuario.delete({ where: { id: usuario.id } }),
+      );
+      const existe = await prisma.usuario.findUnique({
+        where: { id: usuario.id },
+      });
+      const depois = await prisma.solicitacaoLgpd.findUnique({
+        where: { id: sol.id },
+      });
+      console.log(
+        `[R31] excluir Usuario com solicitação: resultado=${codigo}; usuário existe=${existe !== null}; solicitação existe=${depois !== null}; usuarioId=${depois?.usuarioId ?? 'vazio'}`,
+      );
+      expect(
+        existe !== null || depois === null || depois.usuarioId == null,
+      ).toBe(true);
+    });
+
+    it('Profissional com solicitação LGPD vinculada', async () => {
+      const profissional = await criarProfissional();
+      const sol = await prisma.solicitacaoLgpd.create({
+        data: solicitacao({
+          tipoTitular: 'PROFISSIONAL',
+          profissionalId: profissional.id,
+        }),
+      });
+      const codigo = await codigoPrisma(
+        prisma.profissional.delete({ where: { id: profissional.id } }),
+      );
+      const existe = await prisma.profissional.findUnique({
+        where: { id: profissional.id },
+      });
+      const depois = await prisma.solicitacaoLgpd.findUnique({
+        where: { id: sol.id },
+      });
+      console.log(
+        `[R32] excluir Profissional com solicitação: resultado=${codigo}; profissional existe=${existe !== null}; solicitação existe=${depois !== null}; profissionalId=${depois?.profissionalId ?? 'vazio'}`,
+      );
+      expect(
+        existe !== null || depois === null || depois.profissionalId == null,
+      ).toBe(true);
+    });
+
+    it('Paciente com solicitação LGPD vinculada', async () => {
+      const paciente = await criarPaciente();
+      const sol = await prisma.solicitacaoLgpd.create({
+        data: solicitacao({ tipoTitular: 'PACIENTE', pacienteId: paciente.id }),
+      });
+      const codigo = await codigoPrisma(
+        prisma.paciente.delete({ where: { id: paciente.id } }),
+      );
+      const existe = await prisma.paciente.findUnique({
+        where: { id: paciente.id },
+      });
+      const depois = await prisma.solicitacaoLgpd.findUnique({
+        where: { id: sol.id },
+      });
+      console.log(
+        `[R33] excluir Paciente com solicitação: resultado=${codigo}; paciente existe=${existe !== null}; solicitação existe=${depois !== null}; pacienteId=${depois?.pacienteId ?? 'vazio'}`,
+      );
+      expect(
+        existe !== null || depois === null || depois.pacienteId == null,
+      ).toBe(true);
     });
   });
 });
