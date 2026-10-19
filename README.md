@@ -11,7 +11,7 @@ QA / Testes: Maria
 
 # Documentação do projeto — Clínica Integrare Crateús
 
-Índice dos artefatos do Sistema de Gestão Financeira da Clínica Multidisciplinar Integrare Crateús (Projeto Integrador 4 · 2026 · Equipe 4). Os documentos estão na pasta `docs/`; o protótipo está no Figma. Última atualização: 17/10/2026 (Sprint 3).
+Índice dos artefatos do Sistema de Gestão Financeira da Clínica Multidisciplinar Integrare Crateús (Projeto Integrador 4 · 2026 · Equipe 4). Os documentos estão na pasta `docs/`; o protótipo está no Figma.
 
 ## Por onde começar
 
