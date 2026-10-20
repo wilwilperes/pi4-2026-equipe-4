@@ -10,7 +10,7 @@ function perfilLabel(funcoes: Funcao[]): string {
 
 interface NavItem {
   label: string;
-  to?: string; // sem rota = tela ainda não implementada
+  to?: string;
 }
 
 const NAV_GROUPS: { titulo: string; itens: NavItem[] }[] = [
@@ -29,7 +29,7 @@ const NAV_GROUPS: { titulo: string; itens: NavItem[] }[] = [
   },
   {
     titulo: 'Cadastros',
-    itens: [{ label: 'Cirurgião dentista' }, { label: 'Procedimento' }, { label: 'Usuários' }],
+    itens: [{ label: 'Cirurgião dentista' }, { to: '/procedimentos', label: 'Procedimento' }, { label: 'Usuários' }],
   },
   {
     titulo: 'Sistema',

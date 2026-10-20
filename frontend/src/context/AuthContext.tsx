@@ -17,16 +17,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [carregando, setCarregando] = useState(() => tokenStorage.get() !== null);
   const [error, setError] = useState<string | null>(null);
 
-  const logout = useCallback(() => {
+  const encerrarSessao = useCallback(() => {
     tokenStorage.clear();
     setUser(null);
     setError(null);
   }, []);
 
+  const logout = useCallback(() => {
+    if (tokenStorage.get()) {
+      api.post<null>('/logout').catch(() => undefined);
+    }
+    encerrarSessao();
+  }, [encerrarSessao]);
+
   useEffect(() => {
-    setUnauthorizedHandler(logout);
+    setUnauthorizedHandler(encerrarSessao);
     return () => setUnauthorizedHandler(null);
-  }, [logout]);
+  }, [encerrarSessao]);
 
   useEffect(() => {
     if (!tokenStorage.get()) return;
@@ -59,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   if (!ctx) {

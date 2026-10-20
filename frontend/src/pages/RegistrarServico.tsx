@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Layout from '../components/Layout';
 import { api, ApiError } from '../services/api';
+import { listarPacientes, mascararCpf } from '../services/pacientes';
 import { listarProcedimentos } from '../services/procedimentos';
 import type {
   Atendimento,
   CreateAtendimento,
   FormaPagamento,
+  Paciente,
   Procedimento,
   Profissional,
   TipoPaciente,
@@ -37,14 +39,15 @@ const FORMAS_PAGAMENTO: { valor: FormaPagamento; label: string }[] = [
 export default function RegistrarServico() {
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
+  const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [carregandoListas, setCarregandoListas] = useState(true);
   const [erroListas, setErroListas] = useState<string | null>(null);
-  const [procedimentosLocais, setProcedimentosLocais] = useState(false);
+  const [pacientesLocais, setPacientesLocais] = useState(false);
 
   const [profissionalId, setProfissionalId] = useState('');
   const [procedimentoId, setProcedimentoId] = useState('');
   const [data, setData] = useState(hojeIso);
-  const [pacienteNome, setPacienteNome] = useState('');
+  const [pacienteId, setPacienteId] = useState('');
   const [pacienteTipo, setPacienteTipo] = useState<TipoPaciente>('PARTICULAR');
   const [formaPagamento, setFormaPagamento] = useState<FormaPagamento>('PIX');
   const [valorBruto, setValorBruto] = useState('');
@@ -56,18 +59,19 @@ export default function RegistrarServico() {
   const [registrado, setRegistrado] = useState<Atendimento | null>(null);
 
   useEffect(() => {
-    // Carregadas de forma independente: a falha de uma lista não impede a outra
     Promise.allSettled([
       api.get<Profissional[]>('/professionals/getall-professionals'),
       listarProcedimentos(),
+      listarPacientes(),
     ])
-      .then(([profs, procs]) => {
+      .then(([profs, procs, pacs]) => {
         if (profs.status === 'fulfilled') setProfissionais(profs.value.filter((p) => p.ativo));
-        if (procs.status === 'fulfilled') {
-          setProcedimentos(procs.value.procedimentos.filter((p) => p.ativo));
-          setProcedimentosLocais(procs.value.local);
+        if (procs.status === 'fulfilled') setProcedimentos(procs.value.filter((p) => p.ativo));
+        if (pacs.status === 'fulfilled') {
+          setPacientes(pacs.value.pacientes);
+          setPacientesLocais(pacs.value.local);
         }
-        const falha = [profs, procs].find((r) => r.status === 'rejected');
+        const falha = [profs, procs, pacs].find((r) => r.status === 'rejected');
         if (falha) {
           setErroListas(falha.reason instanceof ApiError ? falha.reason.message : 'Erro ao carregar os dados.');
         }
@@ -87,10 +91,7 @@ export default function RegistrarServico() {
     setRegistrado(null);
 
     const payload: CreateAtendimento = {
-      profissionalId,
-      procedimentoId,
       dataAtendimento: toDataBr(data),
-      pacienteNome: pacienteNome.trim(),
       pacienteTipo,
       formaPagamento,
       valorBruto: Math.round(Number(valorBruto) * 100) / 100,
@@ -100,9 +101,12 @@ export default function RegistrarServico() {
 
     setEnviando(true);
     try {
-      const atendimento = await api.post<Atendimento>('/appointments/register-appointment', payload);
+      const atendimento = await api.post<Atendimento>(
+        `/appointments/register-appointment/${profissionalId}/${procedimentoId}/${pacienteId}`,
+        payload,
+      );
       setRegistrado(atendimento);
-      setPacienteNome('');
+      setPacienteId('');
       setValorBruto('');
       setTaxaDesconto('0');
       setInsumosClinica(false);
@@ -153,11 +157,6 @@ export default function RegistrarServico() {
                   </option>
                 ))}
               </select>
-              {procedimentosLocais && (
-                <small className="field-hint">
-                  Lista provisória (seed): o backend ainda não tem rota de listagem de procedimentos.
-                </small>
-              )}
             </div>
           </div>
 
@@ -184,14 +183,26 @@ export default function RegistrarServico() {
 
           <div className="grid grid-2">
             <div className="field">
-              <label htmlFor="paciente">Nome do paciente</label>
-              <input
+              <label htmlFor="paciente">Paciente</label>
+              <select
                 id="paciente"
-                type="text"
                 required
-                value={pacienteNome}
-                onChange={(e) => setPacienteNome(e.target.value)}
-              />
+                disabled={carregandoListas}
+                value={pacienteId}
+                onChange={(e) => setPacienteId(e.target.value)}
+              >
+                <option value="">{carregandoListas ? 'Carregando…' : 'Selecione…'}</option>
+                {pacientes.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome} — CPF {mascararCpf(p.cpf)}
+                  </option>
+                ))}
+              </select>
+              {pacientesLocais && (
+                <small className="field-hint">
+                  Lista provisória (seed): o backend ainda não tem rota de listagem de pacientes.
+                </small>
+              )}
             </div>
             <div className="field">
               <label htmlFor="tipo-paciente">Tipo de paciente</label>
@@ -255,7 +266,8 @@ export default function RegistrarServico() {
               <>
                 <div className="calc-row">
                   <span>
-                    <b>Serviço registrado</b> — {registrado.pacienteNome}, {registrado.procedure.nome} com{' '}
+                    <b>Serviço registrado</b> — {registrado.pacienteNome} (CPF {registrado.pacienteCpf}),{' '}
+                    {registrado.procedure.nome} com{' '}
                     {registrado.professional.nome} em {registrado.dataAtendimento}
                   </span>
                 </div>
