@@ -1,5 +1,5 @@
 import type { DadosProcedimento, Procedimento } from '../types';
-import { api, ApiError } from './api';
+import { api } from './api';
 
 const ROTAS = {
   listar: '/procedures/getall-procedures',
@@ -29,17 +29,6 @@ export function excluirProcedimento(id: string): Promise<void> {
   return api.delete<void>(ROTAS.excluir(id));
 }
 
-export function mensagemErro(e: unknown, acao: string): string {
-  if (e instanceof ApiError) {
-    if (e.status === 404 && /^Cannot (GET|POST|PUT|PATCH|DELETE) /.test(e.message)) {
-      return `Não foi possível ${acao}: essa função ainda não está disponível no servidor.`;
-    }
-    if (e.status === 403) return `Você não tem permissão para ${acao}.`;
-    return e.message;
-  }
-  return `Não foi possível ${acao}. Tente novamente.`;
-}
-
 export function parseValorBr(texto: string): number | null {
   const limpo = texto.trim().replace(/\s|R\$/g, '');
   if (!limpo) return null;
@@ -50,8 +39,4 @@ export function parseValorBr(texto: string): number | null {
 
 export function formatValorBr(n: number): string {
   return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-export function normalizarBusca(texto: string): string {
-  return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 }

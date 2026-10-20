@@ -11,8 +11,8 @@ import {
   buscarProcedimento,
   editarProcedimento,
   excluirProcedimento,
-  mensagemErro,
 } from '../../services/procedimentos';
+import { mensagemErro } from '../../services/comum';
 import type { DadosProcedimento, Procedimento } from '../../types';
 import ProcedimentoForm from './ProcedimentoForm';
 

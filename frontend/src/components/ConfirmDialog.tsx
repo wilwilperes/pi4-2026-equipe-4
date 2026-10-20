@@ -7,6 +7,7 @@ interface ConfirmDialogProps {
   children: ReactNode;
   confirmarLabel: string;
   processando?: boolean;
+  processandoLabel?: string;
   onConfirmar: () => void;
   onCancelar: () => void;
 }
@@ -17,6 +18,7 @@ export default function ConfirmDialog({
   children,
   confirmarLabel,
   processando = false,
+  processandoLabel = 'Excluindo…',
   onConfirmar,
   onCancelar,
 }: ConfirmDialogProps) {
@@ -70,7 +72,7 @@ export default function ConfirmDialog({
             Cancelar
           </button>
           <button type="button" className="btn-danger" onClick={onConfirmar} disabled={processando}>
-            {processando ? 'Excluindo…' : confirmarLabel}
+            {processando ? processandoLabel : confirmarLabel}
           </button>
         </div>
       </div>

@@ -10,6 +10,9 @@ import HistoricoServicos from './pages/HistoricoServicos';
 import ProcedimentosLista from './pages/procedimentos/ProcedimentosLista';
 import ProcedimentoCadastro from './pages/procedimentos/ProcedimentoCadastro';
 import ProcedimentoDetalhe from './pages/procedimentos/ProcedimentoDetalhe';
+import UsuariosLista from './pages/usuarios/UsuariosLista';
+import UsuarioCadastro from './pages/usuarios/UsuarioCadastro';
+import UsuarioDetalhe from './pages/usuarios/UsuarioDetalhe';
 
 export default function App() {
   return (
@@ -74,6 +77,31 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <ProcedimentoDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/usuarios"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <UsuariosLista />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/usuarios/novo"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <UsuarioCadastro />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/usuarios/:id"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <UsuarioDetalhe />
                 </ProtectedRoute>
               }
             />

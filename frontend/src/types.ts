@@ -9,6 +9,13 @@ export interface Usuario {
   criadoEm: string;
 }
 
+export interface DadosUsuario {
+  nome: string;
+  email: string;
+  senha?: string;
+  funcoes: Funcao[];
+}
+
 export interface LoginResponse {
   token: string;
   user: Usuario;

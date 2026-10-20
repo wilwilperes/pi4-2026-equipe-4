@@ -7,12 +7,8 @@ import { PencilIcon, PlusIcon, PowerIcon, SearchIcon, ToothIcon, TrashIcon } fro
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ApiError } from '../../services/api';
-import {
-  excluirProcedimento,
-  listarProcedimentos,
-  mensagemErro,
-  normalizarBusca,
-} from '../../services/procedimentos';
+import { mensagemErro, normalizarBusca } from '../../services/comum';
+import { excluirProcedimento, listarProcedimentos } from '../../services/procedimentos';
 import type { Procedimento } from '../../types';
 
 const SEM_ROTA_REATIVAR = 'Aguardando rota de reativação no backend';
