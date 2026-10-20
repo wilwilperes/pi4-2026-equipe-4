@@ -1,8 +1,5 @@
 import type { Servico } from '../types';
 
-// Serviços mockados: cópia dos atendimentos da seed do backend (backend/prisma/seed.js),
-// com os mesmos IDs, dentistas, procedimentos e valores. Usados pelas telas que ainda
-// não têm rota no backend (painel, repasses pendentes, histórico).
 export const MOCK_SERVICOS: Servico[] = [
   {
     id: '690000000000000000000001',

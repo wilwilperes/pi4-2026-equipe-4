@@ -30,14 +30,14 @@ export const tokenStorage = {
     try {
       localStorage.setItem(TOKEN_KEY, token);
     } catch {
-      // storage indisponível: a sessão vale só enquanto a aba estiver aberta
+      return;
     }
   },
   clear() {
     try {
       localStorage.removeItem(TOKEN_KEY);
     } catch {
-      // idem
+      return;
     }
   },
 };

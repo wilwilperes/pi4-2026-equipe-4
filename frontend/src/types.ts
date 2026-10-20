@@ -1,5 +1,3 @@
-// ---------- Tipos da API (espelham os DTOs do backend) ----------
-
 export type Funcao = 'ADMIN' | 'ATENDENTE';
 
 export interface Usuario {
@@ -32,6 +30,18 @@ export interface Procedimento {
   ativo: boolean;
 }
 
+export interface DadosProcedimento {
+  nome: string;
+  descricao: string;
+  valorBase: number;
+}
+
+export interface Paciente {
+  id: string;
+  nome: string;
+  cpf: string;
+}
+
 export type TipoPaciente = 'PARTICULAR' | 'CONVENIO';
 
 export type FormaPagamento =
@@ -43,10 +53,7 @@ export type FormaPagamento =
   | 'BOLETO';
 
 export interface CreateAtendimento {
-  profissionalId: string;
-  procedimentoId: string;
   dataAtendimento: string; // DD/MM/AAAA
-  pacienteNome: string;
   pacienteTipo: TipoPaciente;
   formaPagamento: FormaPagamento;
   valorBruto: number;
@@ -59,7 +66,9 @@ export interface Atendimento {
   dataAtendimento: string; // DD/MM/AAAA
   professional: { id: string; nome: string };
   procedure: { id: string; nome: string };
+  pacienteId: string;
   pacienteNome: string;
+  pacienteCpf: string; // mascarado pelo backend: ***.222.333-**
   pacienteTipo: TipoPaciente;
   formaPagamento: FormaPagamento;
   valorBruto: number;
@@ -72,8 +81,6 @@ export interface Atendimento {
   statusRepasse: StatusRepasse;
   dataRepasse: string | null;
 }
-
-// ---------- Tipos dos dados mockados (telas ainda sem rota no backend) ----------
 
 export type StatusRepasse = 'PENDENTE' | 'PAGO' | 'ESTORNADO';
 
@@ -96,7 +103,7 @@ export interface Servico {
   valorLiquido: number;
   valorMedico: number;
   valorClinica: number;
-  statusPagamento: StatusPagamento; // pagamento do paciente à clínica
+  statusPagamento: StatusPagamento;
   valorPago: number;
   statusRepasse: StatusRepasse;
   registradoEm: string; // ISO datetime
