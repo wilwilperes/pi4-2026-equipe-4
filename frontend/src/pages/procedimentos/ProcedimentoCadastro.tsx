@@ -5,7 +5,8 @@ import IconButton from '../../components/IconButton';
 import { AlertIcon, ChevronLeftIcon } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { cadastrarProcedimento, mensagemErro } from '../../services/procedimentos';
+import { mensagemErro } from '../../services/comum';
+import { cadastrarProcedimento } from '../../services/procedimentos';
 import type { DadosProcedimento } from '../../types';
 import ProcedimentoForm from './ProcedimentoForm';
 
