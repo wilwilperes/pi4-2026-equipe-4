@@ -13,6 +13,11 @@ import ProcedimentoDetalhe from './pages/procedimentos/ProcedimentoDetalhe';
 import UsuariosLista from './pages/usuarios/UsuariosLista';
 import UsuarioCadastro from './pages/usuarios/UsuarioCadastro';
 import UsuarioDetalhe from './pages/usuarios/UsuarioDetalhe';
+import DentistasLista from './pages/dentistas/DentistasLista';
+import DentistaCadastro from './pages/dentistas/DentistaCadastro';
+import DentistaDetalhe from './pages/dentistas/DentistaDetalhe';
+import RelatorioPeriodo from './pages/RelatorioPeriodo';
+import Auditoria from './pages/Auditoria';
 
 export default function App() {
   return (
@@ -52,6 +57,22 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <HistoricoServicos />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/relatorio-periodo"
+              element={
+                <ProtectedRoute>
+                  <RelatorioPeriodo />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/auditoria"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <Auditoria />
                 </ProtectedRoute>
               }
             />
@@ -102,6 +123,31 @@ export default function App() {
               element={
                 <ProtectedRoute somenteAdmin>
                   <UsuarioDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/dentistas"
+              element={
+                <ProtectedRoute>
+                  <DentistasLista />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dentistas/novo"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <DentistaCadastro />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dentistas/:id"
+              element={
+                <ProtectedRoute>
+                  <DentistaDetalhe />
                 </ProtectedRoute>
               }
             />

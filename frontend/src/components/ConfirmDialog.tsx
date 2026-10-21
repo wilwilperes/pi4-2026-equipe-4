@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { TrashIcon } from './icons';
+import { AlertIcon, TrashIcon } from './icons';
 
 interface ConfirmDialogProps {
   aberto: boolean;
@@ -8,6 +8,7 @@ interface ConfirmDialogProps {
   confirmarLabel: string;
   processando?: boolean;
   processandoLabel?: string;
+  tipo?: 'exclusao' | 'aviso';
   onConfirmar: () => void;
   onCancelar: () => void;
 }
@@ -19,6 +20,7 @@ export default function ConfirmDialog({
   confirmarLabel,
   processando = false,
   processandoLabel = 'Excluindo…',
+  tipo = 'exclusao',
   onConfirmar,
   onCancelar,
 }: ConfirmDialogProps) {
@@ -58,8 +60,8 @@ export default function ConfirmDialog({
         aria-describedby="modal-texto"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <span className="modal-icon">
-          <TrashIcon />
+        <span className={'modal-icon' + (tipo === 'aviso' ? ' aviso' : '')}>
+          {tipo === 'aviso' ? <AlertIcon /> : <TrashIcon />}
         </span>
         <h2 id="modal-titulo" className="modal-title">
           {titulo}
@@ -71,7 +73,12 @@ export default function ConfirmDialog({
           <button ref={cancelarRef} type="button" className="btn-secondary" onClick={onCancelar} disabled={processando}>
             Cancelar
           </button>
-          <button type="button" className="btn-danger" onClick={onConfirmar} disabled={processando}>
+          <button
+            type="button"
+            className={tipo === 'aviso' ? 'btn-warning' : 'btn-danger'}
+            onClick={onConfirmar}
+            disabled={processando}
+          >
             {processando ? processandoLabel : confirmarLabel}
           </button>
         </div>

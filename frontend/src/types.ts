@@ -1,4 +1,4 @@
-export type Funcao = 'ADMIN' | 'ATENDENTE';
+export type Funcao = 'ADMIN' | 'ATENDENTE' | 'MEDICO';
 
 export interface Usuario {
   id: string;
@@ -24,9 +24,26 @@ export interface LoginResponse {
 export interface Profissional {
   id: string;
   nome: string;
+  email: string;
   cro: string;
   especialidade: string;
+  observacoes: string | null;
+  fotoPerfil: string | null;
   ativo: boolean;
+  porcentagemRepasse: number;
+  procedimentoIds: string[];
+  quantidadesRealizadas: { procedimentoId: string; quantidade: number }[];
+}
+
+export interface DadosDentista {
+  nome: string;
+  email: string;
+  cro: string;
+  especialidade: string;
+  observacoes: string;
+  fotoPerfil: string | null;
+  porcentagemRepasse: number;
+  procedimentoIds: string[];
 }
 
 export interface Procedimento {

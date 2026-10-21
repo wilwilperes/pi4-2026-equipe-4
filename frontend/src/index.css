@@ -1709,6 +1709,385 @@ fieldset:disabled .proc-btn {
   }
 }
 
+/* ---------- Auditoria ---------- */
+.audit-page {
+  display: grid;
+  gap: 20px;
+}
+
+.audit-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.audit-filter-card {
+  padding: 24px;
+}
+
+.audit-filter-card h2,
+.audit-history-header h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.audit-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(150px, 1fr)) repeat(2, minmax(160px, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.audit-field {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  color: #363e54;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.audit-field input,
+.audit-field select,
+.audit-page-size select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d8deeb;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.audit-field input:focus,
+.audit-field select:focus,
+.audit-page-size select:focus {
+  border-color: var(--blue-2);
+  box-shadow: 0 0 0 3px rgba(30, 99, 201, 0.12);
+}
+
+.audit-field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.audit-filter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid #edf0f6;
+}
+
+.audit-filter-footer p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.audit-filter-actions,
+.audit-pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audit-clear-button,
+.audit-apply-button,
+.audit-pagination button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #d8deeb;
+  border-radius: 8px;
+  background: #fff;
+  color: #30394f;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.audit-clear-button:hover,
+.audit-pagination button:not(:disabled):hover {
+  background: #f5f7fb;
+}
+
+.audit-apply-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-color: var(--blue-2);
+  background: var(--blue-2);
+  color: #fff;
+}
+
+.audit-apply-button:hover:not(:disabled) {
+  background: #164fa7;
+}
+
+.audit-apply-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.audit-apply-button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.audit-validation-error {
+  margin: 12px 0 0;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.audit-history-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 18px;
+}
+
+.audit-heading-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.audit-record-count {
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: #edf4ff;
+  color: #285aa5;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.audit-history-header > p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.audit-table-scroll {
+  overflow-x: auto;
+}
+
+.audit-table {
+  width: 100%;
+  min-width: 790px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.audit-table th {
+  padding: 12px 18px;
+  border-top: 1px solid #edf0f6;
+  border-bottom: 1px solid #e4e8f1;
+  background: #f8f9fd;
+  color: #667087;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.audit-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid #edf0f6;
+  color: #363e54;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.audit-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.audit-user-name,
+.audit-user-email {
+  display: block;
+}
+
+.audit-user-name {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.audit-user-email {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.audit-result {
+  display: inline-block;
+  min-width: 70px;
+  padding: 5px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.audit-result.sucesso {
+  background: var(--success-bg);
+  color: #15734f;
+}
+
+.audit-result.falha {
+  background: var(--danger-bg);
+  color: #aa3345;
+}
+
+.audit-table .audit-empty {
+  padding: 36px 16px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.audit-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid #edf0f6;
+}
+
+.audit-page-size {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.audit-page-size select {
+  width: auto;
+  height: 36px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.audit-pagination button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.audit-pagination button.active {
+  border-color: var(--blue-2);
+  background: var(--blue-2);
+  color: #fff;
+}
+
+.audit-pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.audit-disclaimer {
+  margin: 0;
+  padding: 0 20px 16px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.audit-demo-notice {
+  margin: 0;
+  padding: 12px 15px;
+  border: 1px solid #f0d89b;
+  border-radius: 10px;
+  background: #fff8e7;
+  color: #725817;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1120px) {
+  .audit-filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .audit-search-field {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 700px) {
+  .audit-filter-card {
+    padding: 18px;
+  }
+
+  .audit-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .audit-search-field {
+    grid-column: span 2;
+  }
+
+  .audit-filter-footer,
+  .audit-history-header,
+  .audit-table-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .audit-filter-actions {
+    justify-content: flex-end;
+  }
+
+  .audit-history-header > p {
+    text-align: left;
+  }
+
+  .audit-pagination {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .audit-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .audit-search-field {
+    grid-column: auto;
+  }
+
+  .audit-filter-actions {
+    flex-direction: column-reverse;
+  }
+
+  .audit-filter-actions button {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .audit-page-size {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 @media (max-width: 420px) {
   .proc-row .icon-btn-md {
     width: 36px;
@@ -2297,4 +2676,742 @@ tr:last-child td {
   }
 }
 
+/* ---------- Cirurgiões dentistas ---------- */
+.dentist-page {
+  max-width: 1120px;
+  margin: 0 auto;
+}
 
+.dentist-local-notice {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid #b9def6;
+  border-radius: 10px;
+  background: #eaf6ff;
+  color: #244967;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.dentist-form-page {
+  max-width: 900px;
+}
+
+.dentist-subheading {
+  margin: 0 0 12px;
+  color: #242833;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dentist-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.dentist-fields-grid .proc-field + .proc-field {
+  margin-top: 0;
+}
+
+.dentist-form .proc-field input {
+  min-height: 48px;
+  padding: 11px 13px;
+  font-size: 16px;
+}
+
+.dentist-form .proc-field textarea {
+  min-height: 76px;
+  padding: 11px 13px;
+  font-size: 16px;
+}
+
+.dentist-form > fieldset > .proc-field {
+  margin-bottom: 24px;
+}
+
+.dentist-photo-field {
+  margin: -6px 0 24px;
+}
+
+.dentist-photo-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #3d424b;
+  font-size: 14px;
+}
+
+.dentist-photo-dropzone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+  overflow: hidden;
+  border: 1px dashed #c9ccd3;
+  border-radius: 8px;
+  background: #f1f1f1;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.dentist-photo-dropzone:hover,
+.dentist-photo-dropzone:focus-within,
+.dentist-photo-dropzone.dragging {
+  border-color: var(--brand-sky);
+  background: #edf8ff;
+  box-shadow: 0 0 0 3px rgba(90, 194, 249, 0.18);
+}
+
+.dentist-photo-dropzone.readonly {
+  cursor: default;
+}
+
+.dentist-photo-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px;
+  color: #353941;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dentist-photo-prompt small {
+  color: #687080;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.dentist-photo-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 3px;
+  border-radius: 50%;
+  background: var(--brand-sky);
+  color: #fff;
+}
+
+.dentist-photo-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.dentist-photo-preview {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+  background: #f1f1f1;
+}
+
+.dentist-photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.dentist-photo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  color: #687080;
+  font-size: 12px;
+}
+
+.dentist-photo-remove {
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: #a51c2a;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dentist-procedures {
+  margin-top: 8px;
+}
+
+.dentist-procedures-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.dentist-procedures-heading .dentist-subheading {
+  margin: 0;
+}
+
+.dentist-procedures-heading > span,
+.dentist-inline-hint {
+  color: #687080;
+  font-size: 13px;
+}
+
+.dentist-inline-hint,
+.dentist-inline-error {
+  margin: 8px 0;
+}
+
+.dentist-inline-error {
+  color: #a51c2a;
+  font-size: 14px;
+}
+
+.dentist-procedure-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e3e5ea;
+  border-radius: 12px;
+  background: #fff;
+  list-style: none;
+}
+
+.dentist-procedure-list li + li {
+  border-top: 1px solid #d7d9df;
+}
+
+.dentist-procedure-list li > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 8px 18px;
+  color: #252832;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.dentist-procedure-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  color: #687080;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.dentist-procedure-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand-sky);
+}
+
+.dentist-procedure-check input:disabled {
+  cursor: not-allowed;
+}
+
+.dentist-procedure-off {
+  margin-left: 8px;
+  font-size: 11px;
+}
+
+.dentist-procedure-selected {
+  color: #21804a;
+  font-size: 13px;
+}
+
+.dentist-form-actions {
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.dentist-form-actions .proc-btn {
+  min-width: 180px;
+}
+
+.dentist-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dentist-row-info > span:last-child {
+  color: #687080;
+  font-size: 13px;
+}
+
+.dentist-list {
+  gap: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04), 0 8px 24px -14px rgba(15, 25, 70, 0.22);
+}
+
+.dentist-list li + li .proc-row {
+  border-top: 0;
+  border-radius: 0;
+}
+
+.dentist-list .proc-row {
+  min-height: 62px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.dentist-list .proc-row:hover {
+  background: #fbfcff;
+}
+
+.dentist-detail-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0 16px;
+}
+
+.dentist-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid #e3e5ea;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04), 0 8px 24px -14px rgba(15, 25, 70, 0.22);
+}
+
+.dentist-profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.dentist-avatar {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border: 2px solid var(--brand-sky);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e9f6ff, #d2e9fc);
+  color: var(--brand-indigo);
+  font-size: 42px;
+  font-weight: 600;
+  overflow: hidden;
+}
+
+.dentist-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.dentist-profile-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.dentist-profile-main h2 {
+  margin: 0 0 6px;
+  color: #171a20;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dentist-profile-main p {
+  margin: 2px 0;
+  color: #353941;
+  font-size: 15px;
+}
+
+.dentist-repass {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 90px;
+  color: #555b67;
+  font-size: 13px;
+}
+
+.dentist-repass strong {
+  color: #111;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.dentist-detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dentist-detail-field > span {
+  padding-left: 8px;
+  color: #687080;
+  font-size: 13px;
+}
+
+.dentist-detail-field > p,
+.dentist-detail-procedures {
+  margin: 0;
+  padding: 14px 20px;
+  border: 1px solid #e3e5ea;
+  border-radius: 12px;
+  background: #fff;
+  color: #171a20;
+  font-size: 15px;
+}
+
+.dentist-detail-procedures {
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.dentist-detail-procedures li {
+  padding: 13px 20px;
+}
+
+.dentist-detail-procedures li + li {
+  border-top: 1px solid #d7d9df;
+}
+
+.dentist-detail-procedures li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dentist-procedure-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #687080;
+  font-size: 12px;
+}
+
+.dentist-procedure-count b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid #e3e5ea;
+  border-radius: 99px;
+  background: #f6f7f9;
+  color: #30343c;
+  font-weight: 500;
+}
+
+.modal-icon.aviso {
+  background: var(--brand-sky);
+  color: #fff;
+}
+
+.modal-icon.aviso svg {
+  width: 34px;
+  height: 34px;
+}
+
+.btn-warning {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 12px;
+  background: #ff7177;
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-warning:hover:not(:disabled) {
+  background: #ed5b63;
+}
+
+.btn-warning:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+/* ---------- Relatório por período ---------- */
+.report-page {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.report-filter-card {
+  margin: 0 0 14px;
+  padding: 20px;
+  border: 1px solid #e0e2e6;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04), 0 8px 24px -14px rgba(15, 25, 70, 0.2);
+}
+
+.report-filter-card h2 {
+  margin: 0 0 16px;
+  color: #171a20;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.report-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 280px));
+  gap: 12px;
+}
+
+.report-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #343943;
+  font-size: 12px;
+}
+
+.report-field input,
+.report-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #c9ccd3;
+  border-radius: 8px;
+  background: #efefef;
+  color: #171a20;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.report-field input:focus,
+.report-field select:focus {
+  outline: none;
+  border-color: var(--brand-sky);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(90, 194, 249, 0.2);
+}
+
+.report-demo-notice {
+  margin: 0 0 12px;
+  color: #687080;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.report-total {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid #e0e2e6;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04);
+}
+
+.report-total span {
+  color: #687080;
+  font-size: 12px;
+}
+
+.report-total strong {
+  overflow-wrap: anywhere;
+  color: #171a20;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.report-period-label {
+  margin: 0 0 8px;
+  color: #5c6478;
+  font-size: 12px;
+}
+
+.report-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--brand-sky);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.report-table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: collapse;
+  color: #12151b;
+  font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 12px;
+}
+
+.report-table th {
+  padding: 9px 10px;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+  background: #171fc7;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+
+.report-table td {
+  max-width: 160px;
+  padding: 9px 10px;
+  border-bottom: 1px solid #cdeafa;
+  color: #141820;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-table tbody tr:nth-child(even) {
+  background: #e8f7ff;
+}
+
+.report-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.report-table .report-empty {
+  max-width: none;
+  padding: 9px;
+  background: #f2f4fa;
+  color: #5c6478;
+  font-weight: 600;
+  text-align: center;
+}
+
+.report-status {
+  display: inline-block;
+  min-width: 58px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.report-status.pago {
+  background: #65f348;
+  color: #164b0c;
+}
+
+.report-status.pendente {
+  background: #ffe27a;
+  color: #624900;
+}
+
+.report-status.estornado {
+  background: #fbd5d8;
+  color: #6b1f27;
+}
+
+.report-summary-table {
+  min-width: 720px;
+}
+
+.report-summary-table td {
+  max-width: none;
+}
+
+.report-summary-table .report-grand-total td {
+  border-top: 2px solid #b7ddf3;
+  background: #f2f8fc;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .report-filter-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .report-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-filter-card {
+    padding: 16px;
+  }
+
+  .dentist-fields-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dentist-procedures-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .dentist-procedure-list li > label {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .dentist-detail-toolbar {
+    align-items: flex-start;
+  }
+
+  .dentist-profile {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .dentist-avatar {
+    width: 76px;
+    height: 76px;
+    font-size: 30px;
+  }
+
+  .dentist-photo-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dentist-profile-main {
+    flex-basis: calc(100% - 100px);
+  }
+
+  .dentist-repass {
+    margin-left: auto;
+  }
+
+  .dentist-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .dentist-form-actions .proc-btn,
+  .dentist-form-actions .btn-secondary {
+    width: 100%;
+  }
+}
