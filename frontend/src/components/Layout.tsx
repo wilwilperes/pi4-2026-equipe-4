@@ -25,16 +25,16 @@ const NAV_GROUPS: { titulo: string; itens: NavItem[] }[] = [
       { to: '/registrar-servico', label: 'Registrar serviço' },
       { to: '/repasses-pendentes', label: 'Repasses pendentes' },
       { to: '/historico-servicos', label: 'Histórico de serviços' },
-      { label: 'Relatório por período' },
+      { to: '/relatorio-periodo', label: 'Relatório por período' },
     ],
   },
   {
     titulo: 'Cadastros',
-    itens: [{ label: 'Cirurgião dentista' }, { to: '/procedimentos', label: 'Procedimento' }, { to: '/usuarios', label: 'Usuários', somenteAdmin: true }],
+    itens: [{ to: '/dentistas', label: 'Cirurgião dentista' }, { to: '/procedimentos', label: 'Procedimento' }, { to: '/usuarios', label: 'Usuários', somenteAdmin: true }],
   },
   {
     titulo: 'Sistema',
-    itens: [{ label: 'Auditoria' }],
+    itens: [{ to: '/auditoria', label: 'Auditoria', somenteAdmin: true }],
   },
 ];
 
