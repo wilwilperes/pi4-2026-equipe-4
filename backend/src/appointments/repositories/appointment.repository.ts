@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { StatusPagamento, StatusRepasse } from '@prisma/client';
+import type { AppointmentFilters } from '../interfaces/appointment.repository.interface.js';
 import { PrismaService } from '../../prisma/services/prisma.service.js';
 import {
   CreateAppointmentData,
@@ -9,6 +10,28 @@ import {
 @Injectable()
 export class AppointmentRepository implements IAppointmentRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  findMany(filters: AppointmentFilters) {
+    return this.prisma.servicoRealizado.findMany({
+      where: {
+        ...(filters.inicio || filters.fim
+          ? { dataAtendimento: { ...(filters.inicio ? { gte: filters.inicio } : {}), ...(filters.fim ? { lte: filters.fim } : {}) } }
+          : {}),
+        ...(filters.profissionalId ? { profissionalId: filters.profissionalId } : {}),
+        ...(filters.procedimentoId ? { procedimentoId: filters.procedimentoId } : {}),
+        ...(filters.statusRepasse ? { statusRepasse: filters.statusRepasse } : {}),
+      },
+      include: {
+        profissional: { select: { id: true, nome: true } },
+        procedimentoRef: { select: { id: true, nome: true } },
+      },
+      orderBy: { dataAtendimento: 'desc' },
+    });
+  }
+
+  findPending(filters: Omit<AppointmentFilters, 'statusRepasse'>) {
+    return this.findMany({ ...filters, statusRepasse: StatusRepasse.PENDENTE });
+  }
 
   create(data: CreateAppointmentData) {
     return this.prisma.servicoRealizado.create({

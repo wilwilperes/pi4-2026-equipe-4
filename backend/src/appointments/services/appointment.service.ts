@@ -6,6 +6,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { parseDateBr } from '../../commons/date/date-br.js';
+import type { AppointmentHistoryQueryDto } from '../DTOs/appointment-history-query.dto.js';
 import { roundCurrency } from '../../commons/currency/round-currency.js';
 import { Response } from '../../commons/response/response.js';
 import { CreateAppointmentDto } from '../DTOs/create-appointment.dto.js';
@@ -29,6 +30,7 @@ import {
 import {
   APPOINTMENT_REPOSITORY_TOKEN,
   type IAppointmentRepository,
+  type AppointmentFilters,
 } from '../interfaces/appointment.repository.interface.js';
 
 @Injectable()
@@ -51,48 +53,65 @@ export class AppointmentService implements IAppointmentService {
   ): Promise<Response<AppointmentResponse>> {
     const dataAtendimento = parseDateBr(dto.dataAtendimento);
     if (!dataAtendimento) {
-      throw new BadRequestException(
-        'Data de atendimento inexistente. Use o formato DD/MM/AAAA.',
-      );
+      throw new BadRequestException({
+        codigo: 'DATA_INVALIDA',
+        mensagem: 'Data de atendimento inexistente. Use o formato DD/MM/AAAA.',
+      });
     }
 
     const professional = await this.professionalRepository.findById(
       ids.profissionalId,
     );
     if (!professional) {
-      throw new NotFoundException('Profissional não encontrado.');
+      throw new NotFoundException({ codigo: 'PROFISSIONAL_NAO_ENCONTRADO', mensagem: 'Profissional não encontrado.' });
     }
 
     const procedure = await this.procedureRepository.findById(
       ids.procedimentoId,
     );
     if (!procedure) {
-      throw new NotFoundException('Procedimento não encontrado.');
+      throw new NotFoundException({ codigo: 'PROCEDIMENTO_NAO_ENCONTRADO', mensagem: 'Procedimento não encontrado.' });
     }
 
     const patient = await this.patientRepository.findById(ids.pacienteId);
     if (!patient) {
-      throw new NotFoundException('Paciente não encontrado.');
+      throw new NotFoundException({ codigo: 'PACIENTE_NAO_ENCONTRADO', mensagem: 'Paciente não encontrado.' });
     }
 
     if (!professional.ativo) {
-      throw new UnprocessableEntityException(
-        'Profissional inativo não pode receber novos serviços.',
-      );
+      throw new UnprocessableEntityException({
+        codigo: 'PROFISSIONAL_INATIVO',
+        mensagem: 'Profissional inativo não pode receber novos serviços.',
+      });
     }
     if (!procedure.ativo) {
-      throw new UnprocessableEntityException(
-        'Procedimento inativo não pode ser usado em novos serviços.',
-      );
+      throw new UnprocessableEntityException({
+        codigo: 'PROCEDIMENTO_INATIVO',
+        mensagem: 'Procedimento inativo não pode ser usado em novos serviços.',
+      });
     }
 
     const regra = professional.contratos.find(
       (contrato) => contrato.procedimentoId === ids.procedimentoId,
     );
     if (!regra) {
-      throw new UnprocessableEntityException(
-        'É necessário configurar o repasse do profissional para este procedimento.',
-      );
+      throw new UnprocessableEntityException({
+        codigo: 'REGRA_REPASSE_NAO_CONFIGURADA',
+        mensagem: 'É necessário configurar o repasse do profissional para este procedimento.',
+      });
+    }
+
+    // A base de desenvolvimento também pode conter regras legadas inválidas.
+    // Não permite gravar um serviço com repasse fora do intervalo previsto nos requisitos.
+    const percentuaisValidos = [
+      regra.porcentagemPadrao,
+      regra.porcentagemComInsumoClinica,
+    ].every((percentual) => Number.isFinite(percentual) && percentual >= 0 && percentual <= 100);
+    if (!percentuaisValidos) {
+      throw new UnprocessableEntityException({
+        codigo: 'REGRA_REPASSE_INVALIDA',
+        mensagem: 'Os percentuais cadastrados para esta regra devem estar entre 0 e 100.',
+      });
     }
 
     const percentualAplicado = dto.insumosClinica
@@ -128,5 +147,73 @@ export class AppointmentService implements IAppointmentService {
       AppointmentResponse.fromAppointment(appointment, professional.nome),
       'Serviço registrado com sucesso.',
     );
+  }
+
+  async getHistory(
+    query: AppointmentHistoryQueryDto,
+  ): Promise<Response<{ total: number; servicos: AppointmentResponse[]; mensagem?: string }>> {
+    const filters = this.toFilters(query);
+    const records = await this.appointmentRepository.findMany(filters);
+    const servicos = records.map((record) =>
+      AppointmentResponse.fromAppointment(record, record.profissional.nome),
+    );
+    return Response.Ok(
+      {
+        total: servicos.length,
+        servicos,
+        ...(servicos.length === 0 ? { mensagem: 'Não há registros para os filtros aplicados.' } : {}),
+      },
+      'Histórico de serviços consultado com sucesso.',
+    );
+  }
+
+  async getPendingRepasse(
+    query: AppointmentHistoryQueryDto,
+  ): Promise<Response<{ total: number; servicos: AppointmentResponse[]; mensagem?: string }>> {
+    const filters = this.toFilters(query);
+    const records = await this.appointmentRepository.findPending({
+      ...(filters.inicio ? { inicio: filters.inicio } : {}),
+      ...(filters.fim ? { fim: filters.fim } : {}),
+      ...(filters.profissionalId ? { profissionalId: filters.profissionalId } : {}),
+    });
+    const servicos = records.map((record) =>
+      AppointmentResponse.fromAppointment(record, record.profissional.nome),
+    );
+    return Response.Ok(
+      {
+        total: servicos.length,
+        servicos,
+        ...(servicos.length === 0 ? { mensagem: 'Não há repasses pendentes.' } : {}),
+      },
+      'Repasses pendentes consultados com sucesso.',
+    );
+  }
+
+  private toFilters(query: AppointmentHistoryQueryDto): AppointmentFilters {
+    const inicio = query.inicio ? parseDateBr(query.inicio) : undefined;
+    const fimDia = query.fim ? parseDateBr(query.fim) : undefined;
+
+    if (query.inicio && !inicio) {
+      throw new BadRequestException({ codigo: 'DATA_INVALIDA', mensagem: 'A data inicial deve ser uma data real no formato DD/MM/AAAA.' });
+    }
+    if (query.fim && !fimDia) {
+      throw new BadRequestException({ codigo: 'DATA_INVALIDA', mensagem: 'A data final deve ser uma data real no formato DD/MM/AAAA.' });
+    }
+
+    let fim: Date | undefined;
+    if (fimDia) {
+      fim = new Date(Date.UTC(fimDia.getUTCFullYear(), fimDia.getUTCMonth(), fimDia.getUTCDate() + 1) - 1);
+    }
+    if (inicio && fim && inicio.getTime() > fim.getTime()) {
+      throw new BadRequestException({ codigo: 'PERIODO_INVALIDO', mensagem: 'A data inicial deve ser anterior ou igual à data final.' });
+    }
+
+    return {
+      ...(inicio ? { inicio } : {}),
+      ...(fim ? { fim } : {}),
+      ...(query.profissionalId ? { profissionalId: query.profissionalId } : {}),
+      ...(query.procedimentoId ? { procedimentoId: query.procedimentoId } : {}),
+      ...(query.statusRepasse ? { statusRepasse: query.statusRepasse } : {}),
+    };
   }
 }
