@@ -33,7 +33,8 @@
     "cleanup:patients": "node src/commons/cleanup/patients.cleanup.ts",
     "cleanup:professionals": "node src/commons/cleanup/professionals.cleanup.ts",
     "cleanup:appointments": "node src/commons/cleanup/appointments.cleanup.ts",
-    "cleanup:all": "node src/commons/cleanup/all.cleanup.ts"
+    "cleanup:all": "node src/commons/cleanup/all.cleanup.ts",
+    "script:create-user": "docker run --rm -it --network pi4-2026-equipe-4_default -v \"$(pwd):/app\" -w /app -e DATABASE_URL=mongodb://db:27017/pi4?directConnection=true node:22-slim node src/commons/scripts/create-user.ts"
   },
   "dependencies": {
     "@nestjs/bullmq": "^12.0.0",
@@ -50,6 +51,7 @@
     "class-validator": "^0.15.1",
     "dotenv": "^18.0.5",
     "ioredis": "^6.0.0",
+    "nodemailer": "^6.10.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.2.2",
@@ -64,6 +66,7 @@
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
+    "@types/nodemailer": "^6.4.17",
     "@types/passport-jwt": "^4.0.1",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",

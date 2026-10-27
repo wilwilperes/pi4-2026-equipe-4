@@ -37,7 +37,6 @@ interface Filters {
   statusRepasse?: StatusRepasse;
 }
 
-/** Implementação com dados fixos (em memória); reinicia ao reiniciar a API. */
 @Injectable()
 export class FinanceService implements IFinanceService {
   private readonly services: FixtureService[] = buildFixtureServices();
@@ -79,8 +78,8 @@ export class FinanceService implements IFinanceService {
     );
     if (!professional) {
       throw new NotFoundException({
-        codigo: 'DENTISTA_NAO_ENCONTRADO',
-        mensagem: 'Dentista não encontrado.',
+        codigo: 'PROFISSIONAL_NAO_ENCONTRADO',
+        mensagem: 'Profissional não encontrado.',
       });
     }
     const servicos = this.filter({
@@ -102,10 +101,10 @@ export class FinanceService implements IFinanceService {
         total: servicos.length,
         servicos,
         ...(vazio && {
-          mensagem: 'Não há serviços realizados para o dentista selecionado',
+          mensagem: 'Não há serviços realizados para o profissional selecionado',
         }),
       },
-      'Serviços do dentista listados com sucesso.',
+      'Serviços do profissional listados com sucesso.',
     );
   }
 

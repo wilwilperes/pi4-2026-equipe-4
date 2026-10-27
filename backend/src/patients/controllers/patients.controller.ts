@@ -35,15 +35,14 @@ export class PatientsController {
     private readonly patientService: IPatientService,
   ) {}
 
-  @Post(['', 'create-patient'])
+  @Post('create-patient')
   async create(
     @Body() dto: CreatePatientDto,
   ): Promise<Response<PatientResponse>> {
     return this.patientService.create(dto);
   }
 
-  // O frontend já consome /patients/getall-patients.
-  @Get(['', 'getall-patients'])
+  @Get('getall-patients')
   async getAll(): Promise<Response<PatientResponse[]>> {
     return this.patientService.getAll();
   }
@@ -55,7 +54,7 @@ export class PatientsController {
     return this.patientService.getById(id);
   }
 
-  @Patch([':id', 'update-patient/:id'])
+  @Patch('update-patient/:id')
   async update(
     @Param('id', ParseMongoIdPipe) id: string,
     @Body() dto: UpdatePatientDto,
@@ -63,7 +62,7 @@ export class PatientsController {
     return this.patientService.update(id, dto);
   }
 
-  @Delete([':id', 'delete-patient/:id'])
+  @Delete('delete-patient/:id')
   async remove(
     @Param('id', ParseMongoIdPipe) id: string,
   ): Promise<Response<null>> {

@@ -4,6 +4,7 @@ import {
   Get,
   Inject,
   Param,
+  Post,
   Put,
   UseGuards,
 } from '@nestjs/common';
@@ -18,9 +19,11 @@ import { Funcao } from '@prisma/client';
 import type { Response } from '../../commons/response/response.js';
 import { ParseMongoIdPipe } from '../../commons/pipes/parse-mongo-id.pipe.js';
 import { Roles } from '../../users/decorators/roles.decorator.js';
+import { AdminGuard } from '../../users/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../users/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../users/guards/roles.guard.js';
-import type { ProfessionalResponse } from '../DTOs/professional-response.dto.js';
+import { CreateProfessionalDto } from '../DTOs/create-professional.dto.js';
+import { ProfessionalResponse } from '../DTOs/professional-response.dto.js';
 import { SetRepassRuleDto } from '../DTOs/set-repass-rule.dto.js';
 import type { IProfessionalService } from '../interfaces/professional.service.interface.js';
 import { PROFESSIONAL_SERVICE_TOKEN } from '../interfaces/professional.service.interface.js';
@@ -33,6 +36,25 @@ export class ProfessionalsController {
     @Inject(PROFESSIONAL_SERVICE_TOKEN)
     private readonly professionalService: IProfessionalService,
   ) {}
+
+  @Post('create-professional')
+  @UseGuards(AdminGuard)
+  @ApiOperation({
+    summary: 'Cadastrar profissional',
+    description: 'Requer perfil de ADMIN. Permite vincular dados bancários e regras contratuais iniciais.',
+  })
+  @ApiResponse({ status: 201, description: 'Profissional cadastrado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados cadastrais ou de contratos inválidos.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente administradores podem cadastrar profissionais.' })
+  @ApiResponse({ status: 404, description: 'Procedimento informado no contrato não encontrado.' })
+  @ApiResponse({ status: 409, description: 'Já existe um profissional cadastrado com este e-mail.' })
+  @ApiResponse({ status: 422, description: 'Procedimento inativo não pode ser vinculado a contratos.' })
+  async create(
+    @Body() dto: CreateProfessionalDto,
+  ): Promise<Response<ProfessionalResponse>> {
+    return this.professionalService.create(dto);
+  }
 
   @Get('getall-professionals')
   @UseGuards(JwtAuthGuard, RolesGuard)

@@ -50,7 +50,7 @@ const criarProfissional = (email = 'dentista@teste.com') =>
       nome: 'Dr. Teste',
       email,
       cro: '12345-CE',
-      especialidade: 'Clínica geral',
+      especialidade: ['Clínica geral'],
       criadoEm: agora(),
     },
   });

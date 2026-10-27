@@ -33,6 +33,7 @@ export interface AppointmentFilters {
   profissionalId?: string;
   procedimentoId?: string;
   statusRepasse?: StatusRepasse;
+  pacienteId?: string;
 }
 
 export type AppointmentWithRelations = Prisma.ServicoRealizadoGetPayload<{
@@ -42,8 +43,18 @@ export type AppointmentWithRelations = Prisma.ServicoRealizadoGetPayload<{
   };
 }>;
 
+export interface RevertPayoutData {
+  motivo: string;
+  estornadoPorId: string;
+  dataHora: Date;
+}
+
 export interface IAppointmentRepository {
   create(data: CreateAppointmentData): Promise<ServicoRealizado>;
   findMany(filters: AppointmentFilters): Promise<AppointmentWithRelations[]>;
   findPending(filters: Omit<AppointmentFilters, 'statusRepasse'>): Promise<AppointmentWithRelations[]>;
+  findById(id: string): Promise<AppointmentWithRelations | null>;
+  cancel(id: string): Promise<ServicoRealizado>;
+  markAsPaid(id: string, dataRepasse: Date): Promise<ServicoRealizado>;
+  revertPayout(id: string, data: RevertPayoutData): Promise<ServicoRealizado>;
 }
