@@ -8,9 +8,10 @@ export class ParseMongoIdPipe implements PipeTransform<string, string> {
 
   transform(value: string): string {
     if (typeof value !== 'string' || !MONGO_ID_PATTERN.test(value)) {
-      throw new BadRequestException(
-        `${this.fieldName} deve ser um ObjectId válido.`,
-      );
+      throw new BadRequestException({
+        codigo: 'ID_INVALIDO',
+        mensagem: `${this.fieldName} deve ser um ObjectId válido.`,
+      });
     }
     return value;
   }
