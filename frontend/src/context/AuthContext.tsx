@@ -37,10 +37,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!tokenStorage.get()) return;
+
     api
       .get<Usuario>('/auth/me')
       .then(setUser)
-      .catch(() => tokenStorage.clear())
+      .catch(() => {
+        tokenStorage.clear();
+        setUser(null);
+      })
       .finally(() => setCarregando(false));
   }, []);
 
