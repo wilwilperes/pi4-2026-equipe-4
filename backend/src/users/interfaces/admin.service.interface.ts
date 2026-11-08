@@ -7,4 +7,5 @@ export const ADMIN_SERVICE_TOKEN = Symbol('IAdminService');
 export interface IAdminService {
   createUser(dto: CreateUserDto): Promise<Response<UserResponse>>;
   deactivateUser(id: string): Promise<Response<UserResponse>>;
+  reactivateUser(id: string): Promise<Response<UserResponse>>;
 }
