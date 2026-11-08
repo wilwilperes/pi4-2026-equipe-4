@@ -67,10 +67,9 @@ export class AppointmentResponse {
   @ApiProperty({ example: null, nullable: true })
   dataRepasse: string | null;
 
-  /**
-   * valorLiquido e percentualAplicado nao sao persistidos: o primeiro e
-   * recalculado do bruto e da taxa salvos, o segundo vem congelado na regra aplicada.
-   */
+  @ApiProperty({ example: false })
+  cancelado: boolean;
+
   static fromAppointment(
     appointment: {
       id: string;
@@ -92,6 +91,7 @@ export class AppointmentResponse {
       financeiroCalculado: { valorProfissional: number; valorClinica: number };
       statusRepasse: StatusRepasse;
       dataRepasse: Date | null;
+      cancelado?: boolean;
     },
     professionalName: string,
   ): AppointmentResponse {
@@ -129,6 +129,7 @@ export class AppointmentResponse {
     response.dataRepasse = appointment.dataRepasse
       ? formatDateBr(appointment.dataRepasse)
       : null;
+    response.cancelado = appointment.cancelado ?? false;
     return response;
   }
 }

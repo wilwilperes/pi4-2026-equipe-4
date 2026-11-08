@@ -4,6 +4,8 @@ import { ProceduresModule } from '../../procedures/modules/procedures.module.js'
 import { ProfessionalsModule } from '../../professionals/modules/professionals.module.js';
 import { PatientsModule } from '../../patients/modules/patients.module.js';
 import { AppointmentsController } from '../controllers/appointments.controller.js';
+import { ServicesController } from '../controllers/services.controller.js';
+import { PayoutsController } from '../controllers/payouts.controller.js';
 import { AppointmentRepository } from '../repositories/appointment.repository.js';
 import { AppointmentService } from '../services/appointment.service.js';
 import { APPOINTMENT_REPOSITORY_TOKEN } from '../interfaces/appointment.repository.interface.js';
@@ -18,7 +20,7 @@ import { UsersModule } from '../../users/modules/users.module.js';
     ProceduresModule,
     PatientsModule,
   ],
-  controllers: [AppointmentsController],
+  controllers: [AppointmentsController, ServicesController, PayoutsController],
   providers: [
     { provide: APPOINTMENT_SERVICE_TOKEN, useClass: AppointmentService },
     { provide: APPOINTMENT_REPOSITORY_TOKEN, useClass: AppointmentRepository },

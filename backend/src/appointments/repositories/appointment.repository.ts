@@ -1,14 +1,82 @@
 import { Injectable } from '@nestjs/common';
 import { StatusPagamento, StatusRepasse } from '@prisma/client';
-import { PrismaService } from '../../prisma/services/prisma.service.js';
-import {
+import type {
+  AppointmentFilters,
+  AppointmentWithRelations,
   CreateAppointmentData,
   IAppointmentRepository,
+  RevertPayoutData,
 } from '../interfaces/appointment.repository.interface.js';
+import { PrismaService } from '../../prisma/services/prisma.service.js';
 
 @Injectable()
 export class AppointmentRepository implements IAppointmentRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  findMany(filters: AppointmentFilters): Promise<AppointmentWithRelations[]> {
+    return this.prisma.servicoRealizado.findMany({
+      where: {
+        cancelado: { not: true },
+        ...(filters.inicio || filters.fim
+          ? { dataAtendimento: { ...(filters.inicio ? { gte: filters.inicio } : {}), ...(filters.fim ? { lte: filters.fim } : {}) } }
+          : {}),
+        ...(filters.profissionalId ? { profissionalId: filters.profissionalId } : {}),
+        ...(filters.procedimentoId ? { procedimentoId: filters.procedimentoId } : {}),
+        ...(filters.pacienteId ? { pacienteId: filters.pacienteId } : {}),
+        ...(filters.statusRepasse ? { statusRepasse: filters.statusRepasse } : {}),
+      },
+      include: {
+        profissional: { select: { id: true, nome: true } },
+        procedimentoRef: { select: { id: true, nome: true } },
+      },
+      orderBy: { dataAtendimento: 'desc' },
+    });
+  }
+
+  findPending(filters: Omit<AppointmentFilters, 'statusRepasse'>): Promise<AppointmentWithRelations[]> {
+    return this.findMany({ ...filters, statusRepasse: StatusRepasse.PENDENTE });
+  }
+
+  findById(id: string): Promise<AppointmentWithRelations | null> {
+    return this.prisma.servicoRealizado.findUnique({
+      where: { id },
+      include: {
+        profissional: { select: { id: true, nome: true } },
+        procedimentoRef: { select: { id: true, nome: true } },
+      },
+    });
+  }
+
+  cancel(id: string) {
+    return this.prisma.servicoRealizado.update({
+      where: { id },
+      data: { cancelado: true },
+    });
+  }
+
+  markAsPaid(id: string, dataRepasse: Date) {
+    return this.prisma.servicoRealizado.update({
+      where: { id },
+      data: {
+        statusRepasse: StatusRepasse.PAGO,
+        dataRepasse,
+      },
+    });
+  }
+
+  revertPayout(id: string, data: RevertPayoutData) {
+    return this.prisma.servicoRealizado.update({
+      where: { id },
+      data: {
+        statusRepasse: StatusRepasse.ESTORNADO,
+        repasseEstorno: {
+          motivo: data.motivo,
+          estornadoPorId: data.estornadoPorId,
+          dataHora: data.dataHora,
+        },
+      },
+    });
+  }
 
   create(data: CreateAppointmentData) {
     return this.prisma.servicoRealizado.create({
@@ -43,6 +111,7 @@ export class AppointmentRepository implements IAppointmentRepository {
           valorClinica: data.valorClinica,
         },
         statusRepasse: StatusRepasse.PENDENTE,
+        cancelado: false,
         criadoEm: new Date(),
       },
     });
