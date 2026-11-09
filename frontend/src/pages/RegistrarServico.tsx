@@ -42,6 +42,7 @@ export default function RegistrarServico() {
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [carregandoListas, setCarregandoListas] = useState(true);
   const [erroListas, setErroListas] = useState<string | null>(null);
+  const [erroProfissionais, setErroProfissionais] = useState(false);
   const [pacientesLocais, setPacientesLocais] = useState(false);
 
   const [profissionalId, setProfissionalId] = useState('');
@@ -66,6 +67,7 @@ export default function RegistrarServico() {
     ])
       .then(([profs, procs, pacs]) => {
         if (profs.status === 'fulfilled') setProfissionais(profs.value.filter((p) => p.ativo));
+        if (profs.status === 'rejected') { setErroProfissionais(true); }
         if (procs.status === 'fulfilled') setProcedimentos(procs.value.filter((p) => p.ativo));
         if (pacs.status === 'fulfilled') {
           setPacientes(pacs.value.pacientes);
@@ -89,6 +91,11 @@ export default function RegistrarServico() {
     e.preventDefault();
     setErro(null);
     setRegistrado(null);
+
+    if (!profissionalId || !procedimentoId || !pacienteId) {
+      setErro('Selecione o cirurgião-dentista, o procedimento e o paciente.');
+      return;
+    }
 
     const payload: CreateAtendimento = {
       dataAtendimento: toDataBr(data),
@@ -129,11 +136,17 @@ export default function RegistrarServico() {
               <select
                 id="profissional"
                 required
-                disabled={carregandoListas}
+                disabled={carregandoListas || erroProfissionais}
                 value={profissionalId}
                 onChange={(e) => setProfissionalId(e.target.value)}
               >
-                <option value="">{carregandoListas ? 'Carregando…' : 'Selecione…'}</option>
+                <option value="">
+                  {carregandoListas
+                    ? 'Carregando…'
+                    : erroProfissionais
+                      ? 'Indisponível no momento'
+                      : 'Selecione…'}
+                </option>
                 {profissionais.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.nome} — {p.especialidade}

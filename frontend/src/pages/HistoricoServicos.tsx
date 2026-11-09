@@ -1,10 +1,13 @@
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Layout from '../components/Layout';
 import { api } from '../services/api';
 import { listarProcedimentos } from '../services/procedimentos';
-import { MOCK_SERVICOS } from '../data/mockData';
-import type { Profissional, Procedimento, Servico } from '../types';
+import type { Profissional, Procedimento } from '../types';
+import {
+  listarServicos,
+  type ServicoAtendimento,
+} from '../services/servicos';
 
 function hojeIso(): string {
   const data = new Date();
@@ -19,8 +22,17 @@ function primeiroDiaMes(): string {
   return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-01`;
 }
 
-function dataBr(data: string): string {
+function dataParaApi(data: string): string | undefined {
+  if (!data) return undefined;
+
   const [ano, mes, dia] = data.split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+function dataBr(data: string): string {
+  if (data.includes('/')) return data;
+
+  const [ano, mes, dia] = data.split('T')[0].split('-');
   return `${dia}/${mes}/${ano}`;
 }
 
@@ -31,7 +43,7 @@ function moeda(valor: number): string {
   });
 }
 
-function statusTexto(status: Servico['statusRepasse']): string {
+function statusTexto(status: ServicoAtendimento['statusRepasse']): string {
   if (status === 'PAGO') return 'Pago';
   if (status === 'ESTORNADO') return 'Estornado';
   return 'Pendente';
@@ -40,6 +52,8 @@ function statusTexto(status: Servico['statusRepasse']): string {
 export default function HistoricoServicos() {
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
+  const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
+  const [carregandoServicos, setCarregandoServicos] = useState(false);
 
   const [dataInicio, setDataInicio] = useState(primeiroDiaMes);
   const [dataFim, setDataFim] = useState(hojeIso);
@@ -55,7 +69,6 @@ export default function HistoricoServicos() {
     status: '',
   });
 
-  const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
@@ -89,7 +102,7 @@ export default function HistoricoServicos() {
         setErro('Não foi possível carregar todos os filtros.');
       }
 
-      setCarregando(false);
+      setCarregandoServicos(false);
     }
 
     void carregarFiltros();
@@ -103,37 +116,54 @@ export default function HistoricoServicos() {
     Boolean(filtrosAplicados.dataInicio && filtrosAplicados.dataFim) &&
     filtrosAplicados.dataInicio > filtrosAplicados.dataFim;
 
-  const servicos = useMemo(() => {
-    if (intervaloInvalido) return [];
+  useEffect(() => {
+    if (intervaloInvalido) {
+      setServicos([]);
+      return;
+    }
 
-    return MOCK_SERVICOS.filter((servico) => {
-      const correspondeData =
-        (!filtrosAplicados.dataInicio ||
-          servico.data >= filtrosAplicados.dataInicio) &&
-        (!filtrosAplicados.dataFim ||
-          servico.data <= filtrosAplicados.dataFim);
+    let ativo = true;
 
-      const correspondeProfissional =
-        !filtrosAplicados.profissionalId ||
-        servico.medicoId === filtrosAplicados.profissionalId;
+    async function carregarServicos() {
+      setCarregandoServicos(true);
+      setErro(null);
 
-      const correspondeProcedimento =
-        !filtrosAplicados.procedimentoId ||
-        servico.procedimentoId === filtrosAplicados.procedimentoId;
+      try {
+        const resultado = await listarServicos({
+          inicio: dataParaApi(filtrosAplicados.dataInicio),
+          fim: dataParaApi(filtrosAplicados.dataFim),
+          profissionalId: filtrosAplicados.profissionalId || undefined,
+          procedimentoId: filtrosAplicados.procedimentoId || undefined,
+          statusRepasse: filtrosAplicados.status
+            ? (filtrosAplicados.status as ServicoAtendimento['statusRepasse'])
+            : undefined,
+        });
 
-      const correspondeStatus =
-        !filtrosAplicados.status ||
-        servico.statusRepasse === filtrosAplicados.status;
+        if (ativo) {
+          setServicos(
+            resultado.servicos.filter((servico) => !servico.cancelado),
+          );
+        }
+      } catch (error) {
+        if (ativo) {
+          setServicos([]);
+          setErro(
+            error instanceof Error
+              ? error.message
+              : 'Não foi possível carregar o histórico de serviços.',
+          );
+        }
+      } finally {
+        if (ativo) setCarregandoServicos(false);
+      }
+    }
 
-      return (
-        correspondeData &&
-        correspondeProfissional &&
-        correspondeProcedimento &&
-        correspondeStatus
-      );
-    }).sort((a, b) => b.data.localeCompare(a.data));
+    void carregarServicos();
+
+    return () => {
+      ativo = false;
+    };
   }, [filtrosAplicados, intervaloInvalido]);
-
   function aplicarFiltros() {
     setErro(null);
     setFiltrosAplicados({
@@ -280,11 +310,10 @@ export default function HistoricoServicos() {
         </section>
 
         <p className="report-demo-notice" role="status">
-          Histórico demonstrativo: os registros exibidos são dados de exemplo,
-          não uma consulta ao histórico real da API.
+          Histórico de serviços consultado na API da clínica.
         </p>
 
-        {carregando && <p>Carregando opções dos filtros...</p>}
+        {carregandoServicos && <p>Carregando histórico de serviços...</p>}
 
         {erro && (
           <div className="login-error" role="alert" style={{ marginTop: 14 }}>
@@ -326,17 +355,17 @@ export default function HistoricoServicos() {
               <tbody>
                 {servicos.map((servico) => (
                   <tr key={servico.id}>
-                    <td>{dataBr(servico.data)}</td>
-                    <td title={servico.medicoNome}>{servico.medicoNome}</td>
-                    <td title={servico.procedimentoNome}>
-                      {servico.procedimentoNome}
+                    <td>{dataBr(servico.dataAtendimento)}</td>
+                    <td title={servico.professional.nome}>{servico.professional.nome}</td>
+                    <td title={servico.procedure.nome}>
+                      {servico.procedure.nome}
                     </td>
                     <td title={servico.pacienteNome}>{servico.pacienteNome}</td>
                     <td>{servico.pacienteTipo}</td>
                     <td>{servico.formaPagamento}</td>
                     <td>{moeda(servico.valorBruto)}</td>
                     <td>{moeda(servico.valorBruto - servico.valorLiquido)}</td>
-                    <td>{moeda(servico.valorMedico)}</td>
+                    <td>{moeda(servico.valorProfissional)}</td>
                     <td>
                       <span
                         className={`report-status ${servico.statusRepasse.toLowerCase()}`}
