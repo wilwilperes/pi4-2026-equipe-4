@@ -62,7 +62,6 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
         ? { every: Number(intervalMs) }
         : { pattern: cronPattern };
 
-      // upsertJobScheduler garante idempotência — substitui o job se já existir com o mesmo ID
       await this.emailQueue.upsertJobScheduler(
         'dispatch-automatic-dentist-reports',
         repeatOpts,
@@ -128,11 +127,9 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
 
   async sendAutomaticMonthlyReports(): Promise<DentistReportSummaryResult> {
     const now = new Date();
-    // 1º dia do mês anterior
     const inicio = new Date(
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 0, 0, 0, 0),
     );
-    // Último dia do mês anterior (dia 0 do mês atual = último do mês anterior)
     const fim = new Date(
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0, 23, 59, 59, 999),
     );
@@ -141,7 +138,7 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
     const fimStr = formatDateBr(fim);
 
     const admin = await this.prisma.usuario.findFirst({
-      where: { funcao: Funcao.ADMIN, ativo: true },
+      where: { funcoes: { has: Funcao.ADMIN }, ativo: true },
     });
     const adminUserId = admin?.id ?? '000000000000000000000000';
 
@@ -186,13 +183,11 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
     };
 
     for (const p of profissionais) {
-      // FA04: Dentista inativo não recebe relatório
       if (!p.ativo) {
         summary.ignoradosInativos++;
         continue;
       }
 
-      // FA01: Dentista sem e-mail cadastrado
       if (!p.email || !p.email.includes('@')) {
         summary.pendenciasSemEmail.push({
           profissionalId: p.id,
@@ -221,20 +216,17 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
         continue;
       }
 
-      // Consulta serviços do dentista no período (reuso RF008 / RF009)
       const records = await this.appointmentRepository.findMany({
         profissionalId: p.id,
         inicio,
         fim,
       });
 
-      // FA03: Dentista sem serviços no período não recebe relatório
       if (records.length === 0) {
         summary.ignoradosSemServicos++;
         continue;
       }
 
-      // Consolidação de valores daquele dentista (reuso RF009 / RN04)
       const servicos = records.map((record) =>
         AppointmentResponse.fromAppointment(record, p.nome),
       );
@@ -247,7 +239,6 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
       for (const s of servicos) {
         totalLiquido += s.valorLiquido;
 
-        // Repasses estornados não compõem os totais destinados ao dentista (RN04)
         if (s.statusRepasse !== StatusRepasse.ESTORNADO) {
           totalProfissional += s.valorProfissional;
 
@@ -295,7 +286,6 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
         },
       });
 
-      // Cenário 7: Auditoria do envio (data e destinatário registrados)
       await this.prisma.logAuditoria.create({
         data: {
           usuarioId: adminUserId,

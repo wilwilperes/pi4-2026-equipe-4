@@ -25,5 +25,6 @@ import { UsersModule } from '../../users/modules/users.module.js';
     { provide: APPOINTMENT_SERVICE_TOKEN, useClass: AppointmentService },
     { provide: APPOINTMENT_REPOSITORY_TOKEN, useClass: AppointmentRepository },
   ],
+  exports: [APPOINTMENT_REPOSITORY_TOKEN, APPOINTMENT_SERVICE_TOKEN],
 })
 export class AppointmentsModule {}

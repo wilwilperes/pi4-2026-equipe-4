@@ -9,13 +9,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiParam,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Funcao } from '@prisma/client';
 import type { Response } from '../../commons/response/response.js';
 import { ParseMongoIdPipe } from '../../commons/pipes/parse-mongo-id.pipe.js';
@@ -40,7 +34,6 @@ export class ProceduresController {
 
   @Post('create-procedure')
   @UseGuards(AdminGuard)
-  @ApiOperation({ summary: 'Criar procedimento' })
   @ApiResponse({ status: 201, description: 'Procedimento criado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
@@ -54,7 +47,6 @@ export class ProceduresController {
   @Get('getall-procedures')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
-  @ApiOperation({ summary: 'Listar todos os procedimentos' })
   @ApiResponse({ status: 200, description: 'Procedimentos listados com sucesso.' })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
   @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
@@ -65,7 +57,6 @@ export class ProceduresController {
   @Get('get-procedure/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
-  @ApiOperation({ summary: 'Consultar procedimento por ID' })
   @ApiParam({ name: 'id', description: 'ObjectId do procedimento', example: '507f1f77bcf86cd799439013' })
   @ApiResponse({ status: 200, description: 'Procedimento encontrado com sucesso.' })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
@@ -79,7 +70,6 @@ export class ProceduresController {
 
   @Patch('update-procedure/:id')
   @UseGuards(AdminGuard)
-  @ApiOperation({ summary: 'Atualizar procedimento' })
   @ApiParam({ name: 'id', description: 'ObjectId do procedimento', example: '507f1f77bcf86cd799439013' })
   @ApiResponse({ status: 200, description: 'Procedimento atualizado com sucesso.' })
   @ApiResponse({ status: 400, description: 'DADOS_INVALIDOS ou dados de entrada inválidos.' })
@@ -95,7 +85,6 @@ export class ProceduresController {
 
   @Delete('delete-procedure/:id')
   @UseGuards(AdminGuard)
-  @ApiOperation({ summary: 'Desativar procedimento (exclusão lógica)' })
   @ApiParam({ name: 'id', description: 'ObjectId do procedimento', example: '507f1f77bcf86cd799439013' })
   @ApiResponse({ status: 200, description: 'Procedimento desativado com sucesso.' })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })

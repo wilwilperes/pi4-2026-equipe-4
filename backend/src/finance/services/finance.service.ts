@@ -1,10 +1,17 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
-import type { StatusRepasse } from '@prisma/client';
+import { StatusRepasse } from '@prisma/client';
+import { AppointmentResponse } from '../../appointments/DTOs/appointment-response.dto.js';
+import {
+  APPOINTMENT_REPOSITORY_TOKEN,
+  type IAppointmentRepository,
+} from '../../appointments/interfaces/appointment.repository.interface.js';
 import { roundCurrency } from '../../commons/currency/round-currency.js';
 import { formatDateBr, parseDateBr } from '../../commons/date/date-br.js';
 import { Response } from '../../commons/response/response.js';
@@ -40,6 +47,12 @@ interface Filters {
 @Injectable()
 export class FinanceService implements IFinanceService {
   private readonly services: FixtureService[] = buildFixtureServices();
+
+  constructor(
+    @Optional()
+    @Inject(APPOINTMENT_REPOSITORY_TOKEN)
+    private readonly appointmentRepository?: IAppointmentRepository,
+  ) {}
 
   listServices(query: ListServicesQuery): Response<ServiceListResult> {
     const encontrados = this.filter(query);
@@ -167,9 +180,9 @@ export class FinanceService implements IFinanceService {
     );
   }
 
-  financialReport(
+  async financialReport(
     query: FinancialReportQuery,
-  ): Response<FinancialReportResult> {
+  ): Promise<Response<FinancialReportResult>> {
     const inicio = this.parseDateOrFail(query.inicio, 'inicio');
     const fim = this.parseDateOrFail(query.fim, 'fim');
     if (inicio > fim) {
@@ -179,31 +192,84 @@ export class FinanceService implements IFinanceService {
       });
     }
 
-    const servicos = this.filter(query);
-    const soma = (valores: number[]): number =>
-      roundCurrency(valores.reduce((total, v) => total + v, 0));
+    let servicosDetalhados: AppointmentResponse[];
+
+    if (this.appointmentRepository) {
+      const fimDia = new Date(
+        Date.UTC(fim.getUTCFullYear(), fim.getUTCMonth(), fim.getUTCDate() + 1) - 1,
+      );
+      const records = await this.appointmentRepository.findMany({
+        inicio,
+        fim: fimDia,
+        ...(query.profissionalId ? { profissionalId: query.profissionalId } : {}),
+      });
+      servicosDetalhados = records.map((record) =>
+        AppointmentResponse.fromAppointment(record, record.profissional.nome),
+      );
+    } else {
+      const encontrados = this.filter(query);
+      servicosDetalhados = encontrados.map((s) => ({
+        id: s.id,
+        dataAtendimento: formatDateBr(s.dataAtendimento),
+        professional: s.professional,
+        procedure: s.procedure,
+        pacienteId: '',
+        pacienteNome: s.pacienteNome,
+        pacienteCpf: '',
+        pacienteTipo: 'PARTICULAR' as const,
+        formaPagamento: 'DINHEIRO' as const,
+        valorBruto: s.valorLiquido,
+        taxaDesconto: 0,
+        valorLiquido: s.valorLiquido,
+        insumosClinica: false,
+        percentualAplicado: s.percentualAplicado,
+        valorProfissional: s.valorProfissional,
+        valorClinica: s.valorClinica,
+        statusRepasse: s.statusRepasse,
+        dataRepasse: s.dataRepasse ? formatDateBr(s.dataRepasse) : null,
+        cancelado: false,
+      }));
+    }
+
+    let totalLiquido = 0;
+    let totalClinica = 0;
+    let totalProfissionais = 0;
+    let totalRepassesPagos = 0;
+    let totalRepassesPendentes = 0;
+
+    for (const s of servicosDetalhados) {
+      totalLiquido += s.valorLiquido;
+
+      if (s.statusRepasse === StatusRepasse.ESTORNADO) {
+        totalClinica += s.valorClinica + s.valorProfissional;
+      } else {
+        totalClinica += s.valorClinica;
+        totalProfissionais += s.valorProfissional;
+
+        if (s.statusRepasse === StatusRepasse.PAGO) {
+          totalRepassesPagos += s.valorProfissional;
+        } else if (s.statusRepasse === StatusRepasse.PENDENTE) {
+          totalRepassesPendentes += s.valorProfissional;
+        }
+      }
+    }
 
     const resultado: FinancialReportResult = {
       periodo: { inicio: query.inicio, fim: query.fim },
-      quantidadeServicos: servicos.length,
-      totalLiquido: soma(servicos.map((s) => s.valorLiquido)),
-      totalClinica: soma(servicos.map((s) => s.valorClinica)),
-      totalProfissionais: soma(servicos.map((s) => s.valorProfissional)),
-      totalRepassesPagos: soma(
-        servicos
-          .filter((s) => s.statusRepasse === 'PAGO')
-          .map((s) => s.valorProfissional),
-      ),
-      totalRepassesPendentes: soma(
-        servicos
-          .filter((s) => s.statusRepasse === 'PENDENTE')
-          .map((s) => s.valorProfissional),
-      ),
+      quantidadeServicos: servicosDetalhados.length,
+      totalLiquido: roundCurrency(totalLiquido),
+      totalClinica: roundCurrency(totalClinica),
+      totalProfissionais: roundCurrency(totalProfissionais),
+      totalRepassesPagos: roundCurrency(totalRepassesPagos),
+      totalRepassesPendentes: roundCurrency(totalRepassesPendentes),
+      servicos: servicosDetalhados,
     };
-    if (servicos.length === 0) {
+
+    if (servicosDetalhados.length === 0) {
       resultado.mensagem =
         'Não existem serviços realizados no período selecionado';
     }
+
     return Response.Ok<FinancialReportResult>(
       resultado,
       'Relatório financeiro gerado com sucesso.',

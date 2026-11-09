@@ -1,7 +1,9 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { AppointmentsModule } from '../../appointments/modules/appointments.module.js';
+import { PassportModule } from '@nestjs/passport';
+import { AppointmentRepository } from '../../appointments/repositories/appointment.repository.js';
+import { APPOINTMENT_REPOSITORY_TOKEN } from '../../appointments/interfaces/appointment.repository.interface.js';
 import { PrismaModule } from '../../prisma/modules/prisma.module.js';
 import { DentistReportController } from '../controllers/dentist-report.controller.js';
 import { EmailController } from '../controllers/email.controller.js';
@@ -15,7 +17,7 @@ import { EmailService } from '../services/email.service.js';
   imports: [
     ConfigModule,
     PrismaModule,
-    AppointmentsModule,
+    PassportModule.register({ defaultStrategy: 'jwt' }),
     BullModule.registerQueue({
       name: 'email',
     }),
@@ -29,6 +31,10 @@ import { EmailService } from '../services/email.service.js';
     {
       provide: DENTIST_REPORT_SERVICE_TOKEN,
       useClass: DentistReportService,
+    },
+    {
+      provide: APPOINTMENT_REPOSITORY_TOKEN,
+      useClass: AppointmentRepository,
     },
     EmailProcessor,
   ],
