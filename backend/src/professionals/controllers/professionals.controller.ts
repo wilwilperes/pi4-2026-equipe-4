@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
-  ApiOperation,
   ApiParam,
   ApiResponse,
   ApiTags,
@@ -39,10 +38,6 @@ export class ProfessionalsController {
 
   @Post('create-professional')
   @UseGuards(AdminGuard)
-  @ApiOperation({
-    summary: 'Cadastrar profissional',
-    description: 'Requer perfil de ADMIN. Permite vincular dados bancários e regras contratuais iniciais.',
-  })
   @ApiResponse({ status: 201, description: 'Profissional cadastrado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados cadastrais ou de contratos inválidos.' })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
@@ -59,8 +54,7 @@ export class ProfessionalsController {
   @Get('getall-professionals')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
-  @ApiOperation({ summary: 'Listar profissionais', description: 'Requer autenticação e perfil ADMIN ou ATENDENTE.' })
-  @ApiResponse({ status: 200, description: 'Profissionais listados.' })
+  @ApiResponse({ status: 200, description: 'Lista de profissionais retornada com sucesso.' })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
   @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
   async getAll(): Promise<Response<ProfessionalResponse[]>> {
@@ -70,18 +64,14 @@ export class ProfessionalsController {
   @Put(':profissionalId/repasses/:procedimentoId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN)
-  @ApiOperation({
-    summary: 'Criar ou atualizar a regra de repasse',
-    description: 'Percentuais devem estar entre 0 e 100. A regra é aplicada somente a novos atendimentos; os valores já congelados em serviços existentes não são recalculados.',
-  })
   @ApiParam({ name: 'profissionalId', description: 'ObjectId do profissional', example: '507f1f77bcf86cd799439012' })
   @ApiParam({ name: 'procedimentoId', description: 'ObjectId do procedimento', example: '507f1f77bcf86cd799439013' })
-  @ApiResponse({ status: 200, description: 'Regra criada ou atualizada.' })
+  @ApiResponse({ status: 200, description: 'Regra de repasse criada ou atualizada com sucesso.' })
   @ApiResponse({ status: 400, description: 'ID_INVALIDO ou PERCENTUAL_INVALIDO.', schema: { example: { codigo: 'PERCENTUAL_INVALIDO', mensagem: 'O percentual deve estar entre 0 e 100.' } } })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
-  @ApiResponse({ status: 403, description: 'Somente ADMIN pode configurar regras.' })
-  @ApiResponse({ status: 404, description: 'Profissional ou procedimento não encontrado.', schema: { example: { codigo: 'PROFISSIONAL_NAO_ENCONTRADO', mensagem: 'Profissional não encontrado.' } } })
-  @ApiResponse({ status: 422, description: 'Profissional ou procedimento inativo.', schema: { example: { codigo: 'PROCEDIMENTO_INATIVO', mensagem: 'Não é possível configurar repasse para procedimento inativo.' } } })
+  @ApiResponse({ status: 403, description: 'Somente ADMIN pode configurar regras de repasse.' })
+  @ApiResponse({ status: 404, description: 'Profissional ou procedimento não encontrado.' })
+  @ApiResponse({ status: 422, description: 'Profissional ou procedimento inativo.' })
   async setRepassRule(
     @Param('profissionalId', new ParseMongoIdPipe('profissionalId')) profissionalId: string,
     @Param('procedimentoId', new ParseMongoIdPipe('procedimentoId')) procedimentoId: string,

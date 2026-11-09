@@ -1,5 +1,5 @@
 import { Controller, Get, Inject, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Funcao } from '@prisma/client';
 import type { Response } from '../../commons/response/response.js';
 import { Roles } from '../../users/decorators/roles.decorator.js';
@@ -22,10 +22,6 @@ export class ServicesController {
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN)
-  @ApiOperation({
-    summary: 'Consultar histórico geral de serviços',
-    description: 'Somente ADMIN. Filtros opcionais: inicio/fim em DD/MM/AAAA, profissionalId, procedimentoId e statusRepasse. Os valores financeiros apresentados são os congelados no atendimento, e não os da regra atual.',
-  })
   @ApiQuery({ name: 'inicio', required: false, example: '01/11/2026' })
   @ApiQuery({ name: 'fim', required: false, example: '30/11/2026' })
   @ApiQuery({ name: 'profissionalId', required: false, example: '507f1f77bcf86cd799439012' })

@@ -10,7 +10,7 @@ import {
   Request,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Funcao } from '@prisma/client';
 import type { Response } from '../../commons/response/response.js';
 import { ParseMongoIdPipe } from '../../commons/pipes/parse-mongo-id.pipe.js';
@@ -36,7 +36,6 @@ export class AppointmentsController {
   @Post('register-appointment/:profissionalId/:procedimentoId/:pacienteId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
-  @ApiOperation({ summary: 'Registrar serviço realizado', description: 'Valida a existência e a situação do profissional, procedimento e paciente; exige regra de repasse configurada e congela o percentual e os valores financeiros usados no atendimento.' })
   @ApiParam({ name: 'profissionalId', description: 'ObjectId do profissional', example: '507f1f77bcf86cd799439012' })
   @ApiParam({ name: 'procedimentoId', description: 'ObjectId do procedimento', example: '507f1f77bcf86cd799439013' })
   @ApiParam({ name: 'pacienteId', description: 'ObjectId do paciente', example: '507f1f77bcf86cd799439011' })
@@ -66,7 +65,6 @@ export class AppointmentsController {
   @Get('get-appointment/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
-  @ApiOperation({ summary: 'Consultar serviço realizado por ID' })
   @ApiParam({ name: 'id', description: 'ObjectId do serviço', example: '507f1f77bcf86cd799439014' })
   @ApiResponse({ status: 200, description: 'Serviço consultado com sucesso.' })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
@@ -81,7 +79,6 @@ export class AppointmentsController {
   @Get('get-patient-appointments/:pacienteId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
-  @ApiOperation({ summary: 'Consultar histórico de serviços de um paciente' })
   @ApiParam({ name: 'pacienteId', description: 'ObjectId do paciente', example: '507f1f77bcf86cd799439011' })
   @ApiQuery({ name: 'inicio', required: false, example: '01/11/2026' })
   @ApiQuery({ name: 'fim', required: false, example: '30/11/2026' })
@@ -100,7 +97,6 @@ export class AppointmentsController {
   @Patch('cancel-appointment/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN)
-  @ApiOperation({ summary: 'Cancelar serviço realizado (exclusão lógica)' })
   @ApiParam({ name: 'id', description: 'ObjectId do serviço', example: '507f1f77bcf86cd799439014' })
   @ApiResponse({ status: 200, description: 'Serviço cancelado com sucesso.' })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })

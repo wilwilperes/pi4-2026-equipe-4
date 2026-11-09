@@ -8,7 +8,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ParseMongoIdPipe } from '../../commons/pipes/parse-mongo-id.pipe.js';
 import type { Response } from '../../commons/response/response.js';
 import { AdminGuard } from '../guards/admin.guard.js';
@@ -29,7 +29,11 @@ export class AdminController {
   ) {}
 
   @Post('create-user')
-  @ApiOperation({ summary: 'Cadastrar novo usuário' })
+  @ApiResponse({ status: 201, description: 'Usuário criado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente administradores podem criar usuários.' })
+  @ApiResponse({ status: 409, description: 'Já existe um usuário cadastrado com este e-mail.' })
   async createUser(
     @Body() dto: CreateUserDto,
   ): Promise<Response<UserResponse>> {
@@ -37,14 +41,20 @@ export class AdminController {
   }
 
   @Get('getall-users')
-  @ApiOperation({ summary: 'Listar todos os usuários' })
+  @ApiResponse({ status: 200, description: 'Lista de usuários retornada com sucesso.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente administradores podem listar usuários.' })
   async getAllUsers(): Promise<Response<UserResponse[]>> {
     return this.adminService.getAllUsers();
   }
 
   @Patch('update-user/:id')
-  @ApiOperation({ summary: 'Atualizar dados de um usuário' })
   @ApiParam({ name: 'id', description: 'ObjectId do usuário' })
+  @ApiResponse({ status: 200, description: 'Dados do usuário atualizados com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente administradores podem atualizar usuários.' })
+  @ApiResponse({ status: 404, description: 'Usuário não encontrado.' })
   async updateUser(
     @Param('id', new ParseMongoIdPipe('id')) id: string,
     @Body() dto: UpdateUserDto,
@@ -53,8 +63,12 @@ export class AdminController {
   }
 
   @Patch('deactivate-user/:id')
-  @ApiOperation({ summary: 'Desativar um usuário' })
   @ApiParam({ name: 'id', description: 'ObjectId do usuário' })
+  @ApiResponse({ status: 200, description: 'Usuário desativado com sucesso.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente administradores podem desativar usuários.' })
+  @ApiResponse({ status: 404, description: 'Usuário não encontrado.' })
+  @ApiResponse({ status: 422, description: 'Usuário já está inativo.' })
   async deactivateUser(
     @Param() params: DeactivateUserParamsDto,
   ): Promise<Response<UserResponse>> {

@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
-  ApiOperation,
   ApiParam,
   ApiQuery,
   ApiResponse,
@@ -42,10 +41,6 @@ export class PayoutsController {
   @Get('pendentes')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
-  @ApiOperation({
-    summary: 'Listar repasses pendentes',
-    description: 'Retorna somente serviços com statusRepasse=PENDENTE. Filtros opcionais: inicio/fim em DD/MM/AAAA e profissionalId.',
-  })
   @ApiQuery({ name: 'inicio', required: false, example: '01/11/2026' })
   @ApiQuery({ name: 'fim', required: false, example: '30/11/2026' })
   @ApiQuery({ name: 'profissionalId', required: false, example: '507f1f77bcf86cd799439012' })
@@ -62,7 +57,6 @@ export class PayoutsController {
   @Patch('pay-repasse/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN)
-  @ApiOperation({ summary: 'Marcar repasse como pago' })
   @ApiParam({ name: 'id', description: 'ObjectId do serviço', example: '507f1f77bcf86cd799439014' })
   @ApiResponse({ status: 200, description: 'Repasse marcado como pago com sucesso.' })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
@@ -78,7 +72,6 @@ export class PayoutsController {
   @Patch('revert-repasse/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN)
-  @ApiOperation({ summary: 'Estornar repasse previamente pago' })
   @ApiParam({ name: 'id', description: 'ObjectId do serviço', example: '507f1f77bcf86cd799439014' })
   @ApiResponse({ status: 200, description: 'Repasse estornado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de estorno inválidos.' })

@@ -1,6 +1,6 @@
 import { Controller, Get, Inject, Request, UseGuards } from '@nestjs/common';
 import type { Response } from '../../commons/response/response.js';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard.js';
 import type { AuthenticatedRequest } from '../strategies/jwt.strategy.js';
 import { UserResponse } from '../DTOs/user-response.dto.js';
@@ -16,6 +16,8 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
+  @ApiResponse({ status: 200, description: 'Dados do usuário autenticado retornados com sucesso.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
   async me(
     @Request() request: AuthenticatedRequest,
   ): Promise<Response<UserResponse>> {

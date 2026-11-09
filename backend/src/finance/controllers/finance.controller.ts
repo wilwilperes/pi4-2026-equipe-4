@@ -8,7 +8,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Funcao } from '@prisma/client';
 import { ParseMongoIdPipe } from '../../commons/pipes/parse-mongo-id.pipe.js';
 import type { Response } from '../../commons/response/response.js';
@@ -44,15 +44,22 @@ export class FinanceController {
 
   @Get('servicos/getall-services')
   @Roles(Funcao.ADMIN)
-  @ApiOperation({ summary: 'Consultar histórico geral de serviços' })
+  @ApiResponse({ status: 200, description: 'Lista de serviços retornada com sucesso.' })
+  @ApiResponse({ status: 400, description: 'DATA_INVALIDA ou PERIODO_INVALIDO.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente ADMIN pode listar todos os serviços.' })
   listServices(@Query() query: ListServicesQuery): Response<ServiceListResult> {
     return this.financeService.listServices(query);
   }
 
   @Get('profissionais/get-professional-services/:profissionalId')
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
-  @ApiOperation({ summary: 'Consultar histórico de serviços por profissional' })
   @ApiParam({ name: 'profissionalId', description: 'ObjectId do profissional' })
+  @ApiResponse({ status: 200, description: 'Serviços do profissional retornados com sucesso.' })
+  @ApiResponse({ status: 400, description: 'ID_INVALIDO, DATA_INVALIDA ou PERIODO_INVALIDO.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  @ApiResponse({ status: 404, description: 'Profissional não encontrado.' })
   listByProfessional(
     @Param('profissionalId', new ParseMongoIdPipe('profissionalId'))
     profissionalId: string,
@@ -63,7 +70,10 @@ export class FinanceController {
 
   @Get('repasses/get-pending-repasses')
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
-  @ApiOperation({ summary: 'Listar repasses pendentes' })
+  @ApiResponse({ status: 200, description: 'Lista de repasses pendentes retornada com sucesso.' })
+  @ApiResponse({ status: 400, description: 'DATA_INVALIDA ou PERIODO_INVALIDO.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
   listPendingTransfers(
     @Query() query: PendingTransfersQuery,
   ): Response<PendingTransfersResult> {
@@ -72,8 +82,13 @@ export class FinanceController {
 
   @Patch('servicos/pay-repasse/:servicoId')
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
-  @ApiOperation({ summary: 'Quitar repasse de serviço' })
   @ApiParam({ name: 'servicoId', description: 'ObjectId do serviço realizado' })
+  @ApiResponse({ status: 200, description: 'Repasse marcado como PAGO com sucesso.' })
+  @ApiResponse({ status: 400, description: 'DATA_INVALIDA ou dataRepasse em formato inválido.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  @ApiResponse({ status: 404, description: 'Serviço realizado não encontrado.' })
+  @ApiResponse({ status: 409, description: 'REPASSE_JA_PAGO ou REPASSE_ESTORNADO.' })
   payTransfer(
     @Param('servicoId', new ParseMongoIdPipe('servicoId')) servicoId: string,
     @Body() dto: PayTransferDto,
@@ -82,11 +97,14 @@ export class FinanceController {
   }
 
   @Get('relatorios/get-financial-report')
-  @Roles(Funcao.ADMIN)
-  @ApiOperation({ summary: 'Gerar relatório financeiro por período' })
-  financialReport(
+  @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
+  @ApiResponse({ status: 200, description: 'Relatório financeiro consolidado do período gerado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'DATA_INVALIDA ou PERIODO_INVALIDO.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  async financialReport(
     @Query() query: FinancialReportQuery,
-  ): Response<FinancialReportResult> {
+  ): Promise<Response<FinancialReportResult>> {
     return this.financeService.financialReport(query);
   }
 }
