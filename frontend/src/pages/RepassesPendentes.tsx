@@ -1,23 +1,21 @@
 import { useEffect, useState } from 'react';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { AlertaErro, LinhaErro, LinhasCarregando, LinhaVazia } from '../components/EstadosTela';
 import { CheckCircleIcon } from '../components/icons';
 import Layout from '../components/Layout';
-import { api } from '../services/api';
+import { useToast } from '../context/ToastContext';
+import { api, ApiError } from '../services/api';
+import { mensagemErro } from '../services/comum';
 import {
   listarRepassesPendentes,
+  quitarRepasse,
   type ServicoAtendimento,
 } from '../services/servicos';
 import { listarProcedimentos } from '../services/procedimentos';
 import type { Procedimento, Profissional } from '../types';
 
-function hojeIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function primeiroDiaMes(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+function hojeBr(): string {
+  return new Date().toLocaleDateString('pt-BR');
 }
 
 function dataParaApi(data: string): string | undefined {
@@ -43,21 +41,26 @@ function moeda(valor: number): string {
 }
 
 export default function RepassesPendentes() {
+  const toast = useToast();
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
   const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
 
   const [profissionalId, setProfissionalId] = useState('');
   const [procedimentoId, setProcedimentoId] = useState('');
-  const [dataInicio, setDataInicio] = useState(primeiroDiaMes);
-  const [dataFim, setDataFim] = useState(hojeIso());
+  const [dataInicio, setDataInicio] = useState('');
+  const [dataFim, setDataFim] = useState('');
 
   const [filtrosAplicados, setFiltrosAplicados] = useState({
     profissionalId: '',
     procedimentoId: '',
-    dataInicio: primeiroDiaMes(),
-    dataFim: hojeIso(),
+    dataInicio: '',
+    dataFim: '',
   });
+
+  const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
+  const [confirmarQuitacao, setConfirmarQuitacao] = useState(false);
+  const [quitando, setQuitando] = useState(false);
 
   const [carregandoFiltros, setCarregandoFiltros] = useState(true);
   const [erroFiltros, setErroFiltros] = useState<string | null>(null);
@@ -197,6 +200,32 @@ export default function RepassesPendentes() {
     });
   }
 
+  const selecionado = carregandoTabela
+    ? undefined
+    : servicosVisiveis.find((servico) => servico.id === selecionadoId);
+
+  async function quitar() {
+    if (!selecionado) return;
+    setQuitando(true);
+    try {
+      await quitarRepasse(selecionado.id);
+      setServicos((lista) => lista.filter((servico) => servico.id !== selecionado.id));
+      setSelecionadoId(null);
+      toast.sucesso(
+        `Repasse de ${moeda(selecionado.valorProfissional)} para ${selecionado.professional.nome} quitado com sucesso.`,
+      );
+    } catch (e) {
+      toast.erro(mensagemErro(e, 'quitar o repasse'));
+      if (e instanceof ApiError && (e.status === 404 || e.status === 422)) {
+        setSelecionadoId(null);
+        setTentativaServicos((n) => n + 1);
+      }
+    } finally {
+      setQuitando(false);
+      setConfirmarQuitacao(false);
+    }
+  }
+
   return (
     <Layout
       title="Repasses pendentes"
@@ -295,6 +324,9 @@ export default function RepassesPendentes() {
         <table className="report-table" aria-busy={carregandoTabela}>
           <thead>
             <tr>
+              <th className="repasse-sel">
+                <span className="sr-only">Selecionar</span>
+              </th>
               <th>Dentista</th>
               <th>Procedimento</th>
               <th>Paciente</th>
@@ -310,10 +342,23 @@ export default function RepassesPendentes() {
           </thead>
 
           <tbody>
-            {carregandoTabela && <LinhasCarregando colunas={11} />}
+            {carregandoTabela && <LinhasCarregando colunas={12} />}
 
             {!carregandoTabela && servicosVisiveis.map((servico) => (
-              <tr key={servico.id}>
+              <tr
+                key={servico.id}
+                className={'repasse-linha' + (servico.id === selecionadoId ? ' selecionado' : '')}
+                onClick={() => setSelecionadoId(servico.id)}
+              >
+                <td className="repasse-sel">
+                  <input
+                    type="radio"
+                    name="repasse-selecionado"
+                    checked={servico.id === selecionadoId}
+                    onChange={() => setSelecionadoId(servico.id)}
+                    aria-label={`Selecionar repasse de ${servico.professional.nome}, ${servico.procedure.nome}, ${dataBr(servico.dataAtendimento)}`}
+                  />
+                </td>
                 <td>{servico.professional.nome}</td>
                 <td>{servico.procedure.nome}</td>
                 <td>{servico.pacienteNome}</td>
@@ -334,7 +379,7 @@ export default function RepassesPendentes() {
 
             {!carregandoTabela && !erroServicos && servicosVisiveis.length === 0 && (
               <LinhaVazia
-                colunas={11}
+                colunas={12}
                 icone={<CheckCircleIcon />}
                 titulo={intervaloInvalido ? 'Período inválido' : 'Nenhum repasse pendente'}
                 descricao={
@@ -347,7 +392,7 @@ export default function RepassesPendentes() {
 
             {!carregandoTabela && erroServicos && !intervaloInvalido && (
               <LinhaErro
-                colunas={11}
+                colunas={12}
                 titulo="Não foi possível carregar os repasses"
                 mensagem={erroServicos}
                 onTentarNovamente={() => setTentativaServicos((n) => n + 1)}
@@ -356,6 +401,46 @@ export default function RepassesPendentes() {
           </tbody>
         </table>
       </div>
+
+      <div className="repasses-quitar" aria-live="polite">
+        <p className="repasses-quitar-info">
+          {selecionado ? (
+            <>
+              <b>{selecionado.professional.nome}</b> · {selecionado.procedure.nome} ·{' '}
+              {dataBr(selecionado.dataAtendimento)} · Repasse de <b>{moeda(selecionado.valorProfissional)}</b>
+            </>
+          ) : (
+            'Nenhum repasse selecionado'
+          )}
+        </p>
+        <button
+          type="button"
+          className="repasses-btn-aplicar"
+          disabled={!selecionado || quitando}
+          onClick={() => setConfirmarQuitacao(true)}
+        >
+          {quitando ? 'Quitando…' : 'Quitar repasse'}
+        </button>
+      </div>
+
+      <ConfirmDialog
+        aberto={confirmarQuitacao && Boolean(selecionado)}
+        titulo="Quitar repasse?"
+        tipo="aviso"
+        confirmarLabel="Sim, quitar"
+        processando={quitando}
+        processandoLabel="Quitando…"
+        onConfirmar={quitar}
+        onCancelar={() => setConfirmarQuitacao(false)}
+      >
+        <p>
+          O repasse de <b>{selecionado && moeda(selecionado.valorProfissional)}</b> para{' '}
+          <b>{selecionado?.professional.nome}</b>, referente a {selecionado?.procedure.nome} em{' '}
+          {selecionado && dataBr(selecionado.dataAtendimento)}, será marcado como <b>pago</b> com a data de hoje (
+          {hojeBr()}).
+        </p>
+        <p>Depois de quitado, o repasse sai desta lista e só pode ser alterado por estorno.</p>
+      </ConfirmDialog>
     </Layout>
   );
 }

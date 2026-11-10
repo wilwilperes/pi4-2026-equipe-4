@@ -69,3 +69,7 @@ export function listarRepassesPendentes(
     `/repasses/pendentes${montarQuery(filtros)}`,
   );
 }
+
+export function quitarRepasse(servicoId: string): Promise<ServicoAtendimento> {
+  return api.patch<ServicoAtendimento>(`/repasses/pay-repasse/${servicoId}`);
+}
