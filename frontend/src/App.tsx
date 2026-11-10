@@ -18,6 +18,11 @@ import DentistaCadastro from './pages/dentistas/DentistaCadastro';
 import DentistaDetalhe from './pages/dentistas/DentistaDetalhe';
 import RelatorioPeriodo from './pages/RelatorioPeriodo';
 import Auditoria from './pages/Auditoria';
+import RecuperarSenha from './pages/RecuperarSenha';
+import EnvioRelatorio from './pages/EnvioRelatorio';
+import PacientesLista from './pages/pacientes/PacientesLista';
+import PacienteCadastro from './pages/pacientes/PacienteCadastro';
+import PacienteDetalhe from './pages/pacientes/PacienteDetalhe';
 
 export default function App() {
   return (
@@ -26,6 +31,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Login />} />
+            <Route path="/recuperar-senha" element={<RecuperarSenha />} />
             <Route
               path="/dashboard"
               element={
@@ -148,6 +154,40 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <DentistaDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/pacientes"
+              element={
+                <ProtectedRoute>
+                  <PacientesLista />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pacientes/novo"
+              element={
+                <ProtectedRoute>
+                  <PacienteCadastro />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pacientes/:id"
+              element={
+                <ProtectedRoute>
+                  <PacienteDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/envio-relatorio"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <EnvioRelatorio />
                 </ProtectedRoute>
               }
             />
