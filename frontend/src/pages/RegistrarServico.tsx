@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { AlertaErro } from '../components/EstadosTela';
 import Layout from '../components/Layout';
 import { api, ApiError } from '../services/api';
 import { listarPacientes, mascararCpf } from '../services/pacientes';
@@ -42,7 +43,8 @@ export default function RegistrarServico() {
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [carregandoListas, setCarregandoListas] = useState(true);
   const [erroListas, setErroListas] = useState<string | null>(null);
-  const [erroProfissionais, setErroProfissionais] = useState(false);
+  const [falhas, setFalhas] = useState({ profissionais: false, procedimentos: false, pacientes: false });
+  const [tentativaListas, setTentativaListas] = useState(0);
   const [pacientesLocais, setPacientesLocais] = useState(false);
 
   const [profissionalId, setProfissionalId] = useState('');
@@ -60,26 +62,62 @@ export default function RegistrarServico() {
   const [registrado, setRegistrado] = useState<Atendimento | null>(null);
 
   useEffect(() => {
-    Promise.allSettled([
-      api.get<Profissional[]>('/professionals/getall-professionals'),
-      listarProcedimentos(),
-      listarPacientes(),
-    ])
-      .then(([profs, procs, pacs]) => {
-        if (profs.status === 'fulfilled') setProfissionais(profs.value.filter((p) => p.ativo));
-        if (profs.status === 'rejected') { setErroProfissionais(true); }
-        if (procs.status === 'fulfilled') setProcedimentos(procs.value.filter((p) => p.ativo));
-        if (pacs.status === 'fulfilled') {
-          setPacientes(pacs.value.pacientes);
-          setPacientesLocais(pacs.value.local);
-        }
-        const falha = [profs, procs, pacs].find((r) => r.status === 'rejected');
-        if (falha) {
-          setErroListas(falha.reason instanceof ApiError ? falha.reason.message : 'Erro ao carregar os dados.');
-        }
-      })
-      .finally(() => setCarregandoListas(false));
-  }, []);
+    let ativo = true;
+
+    async function carregarListas() {
+      setCarregandoListas(true);
+      setErroListas(null);
+
+      const [profs, procs, pacs] = await Promise.allSettled([
+        api.get<Profissional[]>('/professionals/getall-professionals'),
+        listarProcedimentos(),
+        listarPacientes(),
+      ]);
+
+      if (!ativo) return;
+
+      if (profs.status === 'fulfilled') setProfissionais(profs.value.filter((p) => p.ativo));
+      if (procs.status === 'fulfilled') setProcedimentos(procs.value.filter((p) => p.ativo));
+      if (pacs.status === 'fulfilled') {
+        setPacientes(pacs.value.pacientes);
+        setPacientesLocais(pacs.value.local);
+      }
+
+      setFalhas({
+        profissionais: profs.status === 'rejected',
+        procedimentos: procs.status === 'rejected',
+        pacientes: pacs.status === 'rejected',
+      });
+
+      const falha = [profs, procs, pacs].find((r) => r.status === 'rejected');
+      if (falha) {
+        setErroListas(
+          falha.reason instanceof ApiError
+            ? falha.reason.message
+            : 'Não foi possível carregar os dados do formulário.',
+        );
+      }
+
+      setCarregandoListas(false);
+    }
+
+    void carregarListas();
+
+    return () => {
+      ativo = false;
+    };
+  }, [tentativaListas]);
+
+  function opcaoInicial(falhou: boolean, vazia: boolean, rotuloVazia: string): string {
+    if (carregandoListas) return 'Carregando…';
+    if (falhou) return 'Indisponível no momento';
+    if (vazia) return rotuloVazia;
+    return 'Selecione…';
+  }
+
+  const semProfissionais = !carregandoListas && !falhas.profissionais && profissionais.length === 0;
+  const semProcedimentos = !carregandoListas && !falhas.procedimentos && procedimentos.length === 0;
+  const semPacientes = !carregandoListas && !falhas.pacientes && pacientes.length === 0;
 
   function handleProcedimento(id: string) {
     setProcedimentoId(id);
@@ -127,7 +165,9 @@ export default function RegistrarServico() {
   return (
     <Layout title="Registrar serviço" subtitle="Registro de atendimento com cálculo automático do repasse">
       <div className="card" style={{ maxWidth: 680 }}>
-        {erroListas && <div className="login-error">{erroListas}</div>}
+        {erroListas && (
+          <AlertaErro mensagem={erroListas} onTentarNovamente={() => setTentativaListas((n) => n + 1)} />
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="grid grid-2">
@@ -136,16 +176,12 @@ export default function RegistrarServico() {
               <select
                 id="profissional"
                 required
-                disabled={carregandoListas || erroProfissionais}
+                disabled={carregandoListas || falhas.profissionais || semProfissionais}
                 value={profissionalId}
                 onChange={(e) => setProfissionalId(e.target.value)}
               >
                 <option value="">
-                  {carregandoListas
-                    ? 'Carregando…'
-                    : erroProfissionais
-                      ? 'Indisponível no momento'
-                      : 'Selecione…'}
+                  {opcaoInicial(falhas.profissionais, semProfissionais, 'Nenhum dentista ativo')}
                 </option>
                 {profissionais.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -153,23 +189,31 @@ export default function RegistrarServico() {
                   </option>
                 ))}
               </select>
+              {semProfissionais && (
+                <small className="field-hint">Cadastre ou ative um dentista para registrar serviços.</small>
+              )}
             </div>
             <div className="field">
               <label htmlFor="procedimento">Procedimento</label>
               <select
                 id="procedimento"
                 required
-                disabled={carregandoListas}
+                disabled={carregandoListas || falhas.procedimentos || semProcedimentos}
                 value={procedimentoId}
                 onChange={(e) => handleProcedimento(e.target.value)}
               >
-                <option value="">{carregandoListas ? 'Carregando…' : 'Selecione…'}</option>
+                <option value="">
+                  {opcaoInicial(falhas.procedimentos, semProcedimentos, 'Nenhum procedimento ativo')}
+                </option>
                 {procedimentos.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.nome} ({formatMoney(p.valorBase)})
                   </option>
                 ))}
               </select>
+              {semProcedimentos && (
+                <small className="field-hint">Cadastre ou ative um procedimento para registrar serviços.</small>
+              )}
             </div>
           </div>
 
@@ -200,17 +244,22 @@ export default function RegistrarServico() {
               <select
                 id="paciente"
                 required
-                disabled={carregandoListas}
+                disabled={carregandoListas || falhas.pacientes || semPacientes}
                 value={pacienteId}
                 onChange={(e) => setPacienteId(e.target.value)}
               >
-                <option value="">{carregandoListas ? 'Carregando…' : 'Selecione…'}</option>
+                <option value="">
+                  {opcaoInicial(falhas.pacientes, semPacientes, 'Nenhum paciente cadastrado')}
+                </option>
                 {pacientes.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.nome} — CPF {mascararCpf(p.cpf)}
                   </option>
                 ))}
               </select>
+              {semPacientes && (
+                <small className="field-hint">Cadastre um paciente para registrar serviços.</small>
+              )}
               {pacientesLocais && (
                 <small className="field-hint">
                   Lista provisória (seed): o backend ainda não tem rota de listagem de pacientes.

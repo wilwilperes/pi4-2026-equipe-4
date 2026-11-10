@@ -1636,6 +1636,88 @@ fieldset:disabled .proc-btn {
   height: 52px;
 }
 
+.skeleton-bar.cell {
+  width: 80%;
+  height: 12px;
+}
+
+.skeleton-bar.value {
+  width: 140px;
+  height: 28px;
+}
+
+.dash-table tbody tr.table-skeleton-row:hover td,
+.dash-table tbody tr.table-empty-row:hover td {
+  background: transparent;
+}
+
+.report-table tbody tr.table-empty-row {
+  background: #fff;
+}
+
+.report-table .table-empty-row td,
+.dash-table .table-empty-row td {
+  max-width: none;
+  padding: 0;
+  white-space: normal;
+}
+
+.report-table-wrap,
+.dash-table-wrap {
+  container-type: inline-size;
+}
+
+.table-empty {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: 100cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: clamp(28px, 5vw, 44px) 20px;
+  text-align: center;
+}
+
+.table-empty .proc-empty-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+}
+
+.table-empty .proc-empty-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.table-empty h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: #111;
+}
+
+.table-empty p {
+  max-width: 460px;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 400;
+  color: #5d6370;
+}
+
+.table-empty .table-empty-btn {
+  margin-top: 10px;
+}
+
+.repasses-avisos:not(:empty) {
+  margin-top: 16px;
+}
+
+.repasses-avisos .proc-alert:last-child {
+  margin-bottom: 0;
+}
+
 @keyframes skeleton {
   to {
     background-position: -200% 0;
