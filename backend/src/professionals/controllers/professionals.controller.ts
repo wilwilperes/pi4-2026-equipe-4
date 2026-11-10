@@ -43,7 +43,7 @@ export class ProfessionalsController {
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
   @ApiResponse({ status: 403, description: 'Somente administradores podem cadastrar profissionais.' })
   @ApiResponse({ status: 404, description: 'Procedimento informado no contrato não encontrado.' })
-  @ApiResponse({ status: 409, description: 'Já existe um profissional cadastrado com este e-mail.' })
+  @ApiResponse({ status: 409, description: 'E-mail ou CRO já cadastrado em outro profissional (EMAIL_JA_CADASTRADO ou CRO_JA_CADASTRADO).' })
   @ApiResponse({ status: 422, description: 'Procedimento inativo não pode ser vinculado a contratos.' })
   async create(
     @Body() dto: CreateProfessionalDto,

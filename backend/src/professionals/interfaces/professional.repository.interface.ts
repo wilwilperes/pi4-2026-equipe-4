@@ -25,6 +25,7 @@ export const PROFESSIONAL_REPOSITORY_TOKEN = Symbol('IProfessionalRepository');
 export interface IProfessionalRepository {
   findById(id: string): Promise<Profissional | null>;
   findByEmail(email: string): Promise<Profissional | null>;
+  findByCro(cro: string): Promise<Profissional | null>;
   findAll(): Promise<Profissional[]>;
   create(data: CreateProfessionalData): Promise<Profissional>;
   updateRepassRules(id: string, rules: ProfessionalRepassRule[]): Promise<Profissional>;

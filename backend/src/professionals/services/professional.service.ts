@@ -39,6 +39,14 @@ export class ProfessionalService implements IProfessionalService {
       });
     }
 
+    const existingCro = await this.professionalRepository.findByCro(dto.cro.trim());
+    if (existingCro) {
+      throw new ConflictException({
+        codigo: 'CRO_JA_CADASTRADO',
+        mensagem: 'CRO já associado a outro dentista.',
+      });
+    }
+
     const validatedContracts: ProfessionalRepassRule[] = [];
     if (dto.contratos && dto.contratos.length > 0) {
       const seenProcedures = new Set<string>();

@@ -78,7 +78,7 @@ model Profissional {
   id               String             @id @default(auto()) @map("_id") @db.ObjectId
   nome             String
   email            String             @unique
-  cro              String
+  cro              String             @unique
   especialidade    String[]
   ativo            Boolean            @default(true)
   anonimizado      Boolean            @default(false)

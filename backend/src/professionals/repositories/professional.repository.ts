@@ -18,6 +18,10 @@ export class ProfessionalRepository implements IProfessionalRepository {
     return this.prisma.profissional.findUnique({ where: { email } });
   }
 
+  findByCro(cro: string) {
+    return this.prisma.profissional.findFirst({ where: { cro } });
+  }
+
   findAll() {
     return this.prisma.profissional.findMany({ orderBy: { nome: 'asc' } });
   }
