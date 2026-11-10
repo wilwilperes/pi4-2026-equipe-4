@@ -1,6 +1,18 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { MENSAGEM_ACESSO_NEGADO } from '../services/api';
+
+function AcessoNegado() {
+  const toast = useToast();
+
+  useEffect(() => {
+    toast.erro(MENSAGEM_ACESSO_NEGADO);
+  }, [toast]);
+
+  return <Navigate to="/dashboard" replace />;
+}
 
 export default function ProtectedRoute({ children, somenteAdmin = false }: { children: ReactNode; somenteAdmin?: boolean }) {
   const { user, carregando } = useAuth();
@@ -14,7 +26,7 @@ export default function ProtectedRoute({ children, somenteAdmin = false }: { chi
   }
 
   if (somenteAdmin && !user.funcoes.includes('ADMIN')) {
-    return <Navigate to="/dashboard" replace />;
+    return <AcessoNegado />;
   }
 
   return <>{children}</>;

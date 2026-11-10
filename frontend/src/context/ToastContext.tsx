@@ -29,7 +29,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const mostrar = useCallback(
     (tipo: ToastTipo, mensagem: string) => {
       const id = ++proximoId.current;
-      setToasts((lista) => [...lista.slice(-2), { id, tipo, mensagem }]);
+      setToasts((lista) =>
+        lista.some((t) => t.tipo === tipo && t.mensagem === mensagem)
+          ? lista
+          : [...lista.slice(-2), { id, tipo, mensagem }],
+      );
       window.setTimeout(() => fechar(id), DURACAO_MS[tipo]);
     },
     [fechar],
