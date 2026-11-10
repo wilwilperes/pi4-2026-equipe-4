@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import logo from '../assets/logo-integrare.png';
 
@@ -35,6 +35,8 @@ function EyeIcon({ off }: { off: boolean }) {
 export default function Login() {
   const { user, carregando, login, error } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const aviso = (location.state as { aviso?: string } | null)?.aviso ?? null;
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -65,6 +67,12 @@ export default function Login() {
         </header>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          {aviso && !error && (
+            <div className="login-success" role="status">
+              {aviso}
+            </div>
+          )}
+
           {error && (
             <div className="login-error" role="alert">
               {error}
@@ -119,6 +127,10 @@ export default function Login() {
           <button type="submit" className="login-submit" disabled={enviando}>
             {enviando ? 'Entrando…' : 'Entrar'}
           </button>
+
+          <Link to="/recuperar-senha" className="login-forgot">
+            Esqueci minha senha
+          </Link>
         </form>
 
         {import.meta.env.DEV && (
