@@ -93,7 +93,7 @@ const criarCenario = async (opcoes: CenarioOpcoes = {}) => {
       nome: 'Dr. Teste',
       email: 'dentista@teste.com',
       cro: '12345-CE',
-      especialidade: 'Clínica geral',
+      especialidade: ['Clínica geral'],
       ativo: profissionalAtivo,
       criadoEm: new Date(),
       contratos: comContrato

@@ -26,5 +26,7 @@ export interface IFinanceService {
     query: PendingTransfersQuery,
   ): Response<PendingTransfersResult>;
   payTransfer(id: string, dto: PayTransferDto): Response<PayTransferResult>;
-  financialReport(query: FinancialReportQuery): Response<FinancialReportResult>;
+  financialReport(
+    query: FinancialReportQuery,
+  ): Promise<Response<FinancialReportResult>>;
 }

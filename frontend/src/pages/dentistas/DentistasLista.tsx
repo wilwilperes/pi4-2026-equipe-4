@@ -1,0 +1,183 @@
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import Layout from '../../components/Layout';
+import { PlusIcon, SearchIcon, UserIcon } from '../../components/icons';
+import { useAuth } from '../../context/AuthContext';
+import { ApiError } from '../../services/api';
+import { normalizarBusca } from '../../services/comum';
+import { listarDentistas } from '../../services/dentistas';
+import type { Profissional } from '../../types';
+
+export default function DentistasLista() {
+  const { user } = useAuth();
+  const isAdmin = user?.funcoes.includes('ADMIN') ?? false;
+  const navigate = useNavigate();
+
+  const [dentistas, setDentistas] = useState<Profissional[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
+  const [busca, setBusca] = useState('');
+
+  const buscar = useCallback(() => {
+    setCarregando(true);
+    setErro(null);
+
+    listarDentistas()
+      .then(setDentistas)
+      .catch((e) => {
+        setErro(
+          e instanceof ApiError
+            ? e.message
+            : 'Não foi possível carregar os dentistas.',
+        );
+      })
+      .finally(() => setCarregando(false));
+  }, []);
+
+  useEffect(() => {
+    buscar();
+  }, [buscar]);
+
+  const visiveis = useMemo(() => {
+    const termo = normalizarBusca(busca);
+
+    return dentistas
+      .filter((dentista) =>
+        !termo ||
+        normalizarBusca(
+          `${dentista.nome} ${dentista.cro} ${dentista.email ?? ''} ${dentista.especialidade.join(' ')}`,
+        ).includes(termo),
+      )
+      .sort(
+        (a, b) =>
+          Number(b.ativo) - Number(a.ativo) ||
+          a.nome.localeCompare(b.nome, 'pt-BR'),
+      );
+  }, [dentistas, busca]);
+
+  const vazio = !carregando && !erro && dentistas.length === 0;
+
+  return (
+    <Layout
+      title="Cirurgiões Dentistas"
+      subtitle="Lista de dentistas cadastrados no sistema"
+    >
+      <div className="proc-page dentist-page">
+        <div className="proc-toolbar">
+          <h2 className="proc-section-title">Dentistas</h2>
+
+          {isAdmin && (
+            <Link to="/dentistas/novo" className="proc-btn">
+              <PlusIcon className="proc-btn-icon" />
+              Cadastrar dentista
+            </Link>
+          )}
+        </div>
+
+        <label className="proc-search">
+          <SearchIcon className="proc-search-icon" />
+          <span className="sr-only">Buscar dentista</span>
+          <input
+            type="search"
+            placeholder="Buscar dentista..."
+            value={busca}
+            onChange={(event) => setBusca(event.target.value)}
+            disabled={vazio}
+          />
+        </label>
+
+        {erro && (
+          <div className="proc-alert" role="alert">
+            <span>{erro}</span>
+            <button
+              type="button"
+              className="proc-link-btn"
+              onClick={buscar}
+            >
+              Tentar novamente
+            </button>
+          </div>
+        )}
+
+        {carregando && (
+          <ul
+            className="proc-list"
+            aria-busy="true"
+            aria-label="Carregando dentistas"
+          >
+            {[0, 1, 2].map((item) => (
+              <li key={item} className="proc-row proc-row-skeleton">
+                <span className="skeleton-bar" />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {vazio && (
+          <section className="proc-empty">
+            <span className="proc-empty-icon">
+              <UserIcon />
+            </span>
+            <h3>Nenhum dentista cadastrado</h3>
+            <p>
+              Cadastre o primeiro dentista para começar a gerenciar os
+              profissionais da clínica.
+            </p>
+
+            {isAdmin && (
+              <Link to="/dentistas/novo" className="proc-btn">
+                <PlusIcon className="proc-btn-icon" />
+                Cadastrar dentista
+              </Link>
+            )}
+          </section>
+        )}
+
+        {!carregando && !erro && dentistas.length > 0 && (
+          visiveis.length === 0 ? (
+            <p className="proc-no-results">
+              Nenhum dentista encontrado para "{busca.trim()}".
+            </p>
+          ) : (
+            <ul className="proc-list dentist-list">
+              {visiveis.map((dentista) => (
+                <li key={dentista.id}>
+                  <div
+                    className={'proc-row' + (dentista.ativo ? '' : ' inativo')}
+                    role="link"
+                    tabIndex={0}
+                    onClick={() => navigate(`/dentistas/${dentista.id}`)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        navigate(`/dentistas/${dentista.id}`);
+                      }
+                    }}
+                    aria-label={`${dentista.nome}${dentista.ativo ? '' : ' (desativado)'} — ver detalhes`}
+                  >
+                    <div className="dentist-row-info">
+                      <span className="proc-row-name">
+                        {dentista.nome}
+                      </span>
+                      <span>
+                        {dentista.especialidade.length > 0
+                          ? dentista.especialidade.join(', ')
+                          : dentista.cro}
+                      </span>
+                    </div>
+
+                    <div className="proc-row-end">
+                      {!dentista.ativo && (
+                        <span className="badge-off">Desativado</span>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )
+        )}
+      </div>
+    </Layout>
+  );
+}

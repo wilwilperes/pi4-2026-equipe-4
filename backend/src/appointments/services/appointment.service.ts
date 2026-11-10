@@ -5,7 +5,11 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { StatusRepasse } from '@prisma/client';
 import { parseDateBr } from '../../commons/date/date-br.js';
+import type { AppointmentHistoryQueryDto } from '../DTOs/appointment-history-query.dto.js';
+import type { PatientAppointmentsQueryDto } from '../DTOs/patient-appointments-query.dto.js';
+import type { RevertPayoutDto } from '../DTOs/revert-payout.dto.js';
 import { roundCurrency } from '../../commons/currency/round-currency.js';
 import { Response } from '../../commons/response/response.js';
 import { CreateAppointmentDto } from '../DTOs/create-appointment.dto.js';
@@ -29,6 +33,7 @@ import {
 import {
   APPOINTMENT_REPOSITORY_TOKEN,
   type IAppointmentRepository,
+  type AppointmentFilters,
 } from '../interfaces/appointment.repository.interface.js';
 
 @Injectable()
@@ -51,48 +56,63 @@ export class AppointmentService implements IAppointmentService {
   ): Promise<Response<AppointmentResponse>> {
     const dataAtendimento = parseDateBr(dto.dataAtendimento);
     if (!dataAtendimento) {
-      throw new BadRequestException(
-        'Data de atendimento inexistente. Use o formato DD/MM/AAAA.',
-      );
+      throw new BadRequestException({
+        codigo: 'DATA_INVALIDA',
+        mensagem: 'Data de atendimento inexistente. Use o formato DD/MM/AAAA.',
+      });
     }
 
     const professional = await this.professionalRepository.findById(
       ids.profissionalId,
     );
     if (!professional) {
-      throw new NotFoundException('Profissional não encontrado.');
+      throw new NotFoundException({ codigo: 'PROFISSIONAL_NAO_ENCONTRADO', mensagem: 'Profissional não encontrado.' });
     }
 
     const procedure = await this.procedureRepository.findById(
       ids.procedimentoId,
     );
     if (!procedure) {
-      throw new NotFoundException('Procedimento não encontrado.');
+      throw new NotFoundException({ codigo: 'PROCEDIMENTO_NAO_ENCONTRADO', mensagem: 'Procedimento não encontrado.' });
     }
 
     const patient = await this.patientRepository.findById(ids.pacienteId);
     if (!patient) {
-      throw new NotFoundException('Paciente não encontrado.');
+      throw new NotFoundException({ codigo: 'PACIENTE_NAO_ENCONTRADO', mensagem: 'Paciente não encontrado.' });
     }
 
     if (!professional.ativo) {
-      throw new UnprocessableEntityException(
-        'Profissional inativo não pode receber novos serviços.',
-      );
+      throw new UnprocessableEntityException({
+        codigo: 'PROFISSIONAL_INATIVO',
+        mensagem: 'Profissional inativo não pode receber novos serviços.',
+      });
     }
     if (!procedure.ativo) {
-      throw new UnprocessableEntityException(
-        'Procedimento inativo não pode ser usado em novos serviços.',
-      );
+      throw new UnprocessableEntityException({
+        codigo: 'PROCEDIMENTO_INATIVO',
+        mensagem: 'Procedimento inativo não pode ser usado em novos serviços.',
+      });
     }
 
     const regra = professional.contratos.find(
       (contrato) => contrato.procedimentoId === ids.procedimentoId,
     );
     if (!regra) {
-      throw new UnprocessableEntityException(
-        'É necessário configurar o repasse do profissional para este procedimento.',
-      );
+      throw new UnprocessableEntityException({
+        codigo: 'REGRA_REPASSE_NAO_CONFIGURADA',
+        mensagem: 'É necessário configurar o repasse do profissional para este procedimento.',
+      });
+    }
+
+    const percentuaisValidos = [
+      regra.porcentagemPadrao,
+      regra.porcentagemComInsumoClinica,
+    ].every((percentual) => Number.isFinite(percentual) && percentual >= 0 && percentual <= 100);
+    if (!percentuaisValidos) {
+      throw new UnprocessableEntityException({
+        codigo: 'REGRA_REPASSE_INVALIDA',
+        mensagem: 'Os percentuais cadastrados para esta regra devem estar entre 0 e 100.',
+      });
     }
 
     const percentualAplicado = dto.insumosClinica
@@ -128,5 +148,228 @@ export class AppointmentService implements IAppointmentService {
       AppointmentResponse.fromAppointment(appointment, professional.nome),
       'Serviço registrado com sucesso.',
     );
+  }
+
+  async getHistory(
+    query: AppointmentHistoryQueryDto,
+  ): Promise<Response<{ total: number; servicos: AppointmentResponse[]; mensagem?: string }>> {
+    const filters = this.toFilters(query);
+    const records = await this.appointmentRepository.findMany(filters);
+    const servicos = records.map((record) =>
+      AppointmentResponse.fromAppointment(record, record.profissional.nome),
+    );
+    return Response.Ok(
+      {
+        total: servicos.length,
+        servicos,
+        ...(servicos.length === 0 ? { mensagem: 'Não há registros para os filtros aplicados.' } : {}),
+      },
+      'Histórico de serviços consultado com sucesso.',
+    );
+  }
+
+  async getPendingRepasse(
+    query: AppointmentHistoryQueryDto,
+  ): Promise<Response<{ total: number; servicos: AppointmentResponse[]; mensagem?: string }>> {
+    const filters = this.toFilters(query);
+    const records = await this.appointmentRepository.findPending({
+      ...(filters.inicio ? { inicio: filters.inicio } : {}),
+      ...(filters.fim ? { fim: filters.fim } : {}),
+      ...(filters.profissionalId ? { profissionalId: filters.profissionalId } : {}),
+    });
+    const servicos = records.map((record) =>
+      AppointmentResponse.fromAppointment(record, record.profissional.nome),
+    );
+    return Response.Ok(
+      {
+        total: servicos.length,
+        servicos,
+        ...(servicos.length === 0 ? { mensagem: 'Não há repasses pendentes.' } : {}),
+      },
+      'Repasses pendentes consultados com sucesso.',
+    );
+  }
+
+  async findById(id: string): Promise<Response<AppointmentResponse>> {
+    const record = await this.appointmentRepository.findById(id);
+    if (!record) {
+      throw new NotFoundException({
+        codigo: 'SERVICO_NAO_ENCONTRADO',
+        mensagem: 'Serviço realizado não encontrado.',
+      });
+    }
+    return Response.Ok(
+      AppointmentResponse.fromAppointment(record, record.profissional.nome),
+      'Serviço consultado com sucesso.',
+    );
+  }
+
+  async getHistoryByPatient(
+    pacienteId: string,
+    query: PatientAppointmentsQueryDto,
+  ): Promise<Response<{ total: number; servicos: AppointmentResponse[]; mensagem?: string }>> {
+    const patient = await this.patientRepository.findById(pacienteId);
+    if (!patient) {
+      throw new NotFoundException({
+        codigo: 'PACIENTE_NAO_ENCONTRADO',
+        mensagem: 'Paciente não encontrado.',
+      });
+    }
+
+    const filters = this.toFilters({
+      inicio: query.inicio,
+      fim: query.fim,
+      pacienteId,
+    });
+    const records = await this.appointmentRepository.findMany(filters);
+    const servicos = records.map((record) =>
+      AppointmentResponse.fromAppointment(record, record.profissional.nome),
+    );
+    return Response.Ok(
+      {
+        total: servicos.length,
+        servicos,
+        ...(servicos.length === 0 ? { mensagem: 'Não há registros para o paciente informado.' } : {}),
+      },
+      'Histórico do paciente consultado com sucesso.',
+    );
+  }
+
+  async cancel(id: string): Promise<Response<{ id: string; cancelado: boolean }>> {
+    const record = await this.appointmentRepository.findById(id);
+    if (!record) {
+      throw new NotFoundException({
+        codigo: 'SERVICO_NAO_ENCONTRADO',
+        mensagem: 'Serviço realizado não encontrado.',
+      });
+    }
+    if (record.cancelado) {
+      throw new UnprocessableEntityException({
+        codigo: 'SERVICO_JA_CANCELADO',
+        mensagem: 'O serviço já se encontra cancelado.',
+      });
+    }
+    if (record.statusRepasse === StatusRepasse.PAGO) {
+      throw new UnprocessableEntityException({
+        codigo: 'REPASSE_JA_PAGO_NAO_PODE_CANCELAR',
+        mensagem: 'Não é possível cancelar um serviço cujo repasse já foi pago.',
+      });
+    }
+
+    await this.appointmentRepository.cancel(id);
+    return Response.Ok(
+      { id, cancelado: true },
+      'Serviço cancelado com sucesso.',
+    );
+  }
+
+  async payRepasse(id: string): Promise<Response<AppointmentResponse>> {
+    const record = await this.appointmentRepository.findById(id);
+    if (!record) {
+      throw new NotFoundException({
+        codigo: 'SERVICO_NAO_ENCONTRADO',
+        mensagem: 'Serviço realizado não encontrado.',
+      });
+    }
+    if (record.cancelado) {
+      throw new UnprocessableEntityException({
+        codigo: 'SERVICO_CANCELADO',
+        mensagem: 'Não é possível pagar o repasse de um serviço cancelado.',
+      });
+    }
+    if (record.statusRepasse !== StatusRepasse.PENDENTE) {
+      throw new UnprocessableEntityException({
+        codigo: 'REPASSE_NAO_ESTA_PENDENTE',
+        mensagem: 'Apenas repasses com status PENDENTE podem ser marcados como pagos.',
+      });
+    }
+
+    const updated = await this.appointmentRepository.markAsPaid(id, new Date());
+    return Response.Ok(
+      AppointmentResponse.fromAppointment(
+        {
+          ...updated,
+          pacienteSnapshot: updated.pacienteSnapshot,
+          procedimentoSnapshot: updated.procedimentoSnapshot,
+          pagamento: updated.pagamento,
+          regraAplicada: updated.regraAplicada,
+          financeiroCalculado: updated.financeiroCalculado,
+        },
+        record.profissional.nome,
+      ),
+      'Repasse marcado como pago com sucesso.',
+    );
+  }
+
+  async revertRepasse(
+    id: string,
+    dto: RevertPayoutDto,
+    userId: string,
+  ): Promise<Response<AppointmentResponse>> {
+    const record = await this.appointmentRepository.findById(id);
+    if (!record) {
+      throw new NotFoundException({
+        codigo: 'SERVICO_NAO_ENCONTRADO',
+        mensagem: 'Serviço realizado não encontrado.',
+      });
+    }
+    if (record.statusRepasse !== StatusRepasse.PAGO) {
+      throw new UnprocessableEntityException({
+        codigo: 'REPASSE_NAO_PAGO',
+        mensagem: 'Apenas repasses com status PAGO podem ser estornados.',
+      });
+    }
+
+    const updated = await this.appointmentRepository.revertPayout(id, {
+      motivo: dto.motivo,
+      estornadoPorId: userId,
+      dataHora: new Date(),
+    });
+
+    return Response.Ok(
+      AppointmentResponse.fromAppointment(
+        {
+          ...updated,
+          pacienteSnapshot: updated.pacienteSnapshot,
+          procedimentoSnapshot: updated.procedimentoSnapshot,
+          pagamento: updated.pagamento,
+          regraAplicada: updated.regraAplicada,
+          financeiroCalculado: updated.financeiroCalculado,
+        },
+        record.profissional.nome,
+      ),
+      'Repasse estornado com sucesso.',
+    );
+  }
+
+  private toFilters(
+    query: Partial<AppointmentHistoryQueryDto> & { pacienteId?: string },
+  ): AppointmentFilters {
+    const inicio = query.inicio ? parseDateBr(query.inicio) : undefined;
+    const fimDia = query.fim ? parseDateBr(query.fim) : undefined;
+
+    if (query.inicio && !inicio) {
+      throw new BadRequestException({ codigo: 'DATA_INVALIDA', mensagem: 'A data inicial deve ser uma data real no formato DD/MM/AAAA.' });
+    }
+    if (query.fim && !fimDia) {
+      throw new BadRequestException({ codigo: 'DATA_INVALIDA', mensagem: 'A data final deve ser uma data real no formato DD/MM/AAAA.' });
+    }
+
+    let fim: Date | undefined;
+    if (fimDia) {
+      fim = new Date(Date.UTC(fimDia.getUTCFullYear(), fimDia.getUTCMonth(), fimDia.getUTCDate() + 1) - 1);
+    }
+    if (inicio && fim && inicio.getTime() > fim.getTime()) {
+      throw new BadRequestException({ codigo: 'PERIODO_INVALIDO', mensagem: 'A data inicial deve ser anterior ou igual à data final.' });
+    }
+
+    return {
+      ...(inicio ? { inicio } : {}),
+      ...(fim ? { fim } : {}),
+      ...(query.profissionalId ? { profissionalId: query.profissionalId } : {}),
+      ...(query.procedimentoId ? { procedimentoId: query.procedimentoId } : {}),
+      ...(query.pacienteId ? { pacienteId: query.pacienteId } : {}),
+      ...(query.statusRepasse ? { statusRepasse: query.statusRepasse } : {}),
+    };
   }
 }

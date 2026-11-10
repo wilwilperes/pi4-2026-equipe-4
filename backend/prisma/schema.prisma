@@ -79,7 +79,7 @@ model Profissional {
   nome             String
   email            String             @unique
   cro              String
-  especialidade    String
+  especialidade    String[]
   ativo            Boolean            @default(true)
   anonimizado      Boolean            @default(false)
   criadoEm         DateTime           @map("criado_em")
@@ -147,6 +147,7 @@ model ServicoRealizado {
   dataRepasse          DateTime?           @map("data_repasse")
   repasseEstorno       RepasseEstorno?     @map("repasse_estorno")
   criadoEm             DateTime            @map("criado_em")
+  cancelado            Boolean             @default(false)
 
   // Índices para os filtros das rotas financeiras (ver docs/indices-filtros.pdf)
   @@index([dataAtendimento, profissionalId])

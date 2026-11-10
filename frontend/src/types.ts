@@ -1,6 +1,4 @@
-// ---------- Tipos da API (espelham os DTOs do backend) ----------
-
-export type Funcao = 'ADMIN' | 'ATENDENTE';
+export type Funcao = 'ADMIN' | 'ATENDENTE' | 'MEDICO';
 
 export interface Usuario {
   id: string;
@@ -11,17 +9,49 @@ export interface Usuario {
   criadoEm: string;
 }
 
+export interface DadosUsuario {
+  nome: string;
+  email: string;
+  senha?: string;
+  funcoes: Funcao[];
+}
+
 export interface LoginResponse {
   token: string;
   user: Usuario;
 }
 
+export interface ContratoProfissional {
+  procedimentoId: string;
+  porcentagemPadrao: number;
+  porcentagemComInsumoClinica: number;
+}
+
+export interface DadosBancarios {
+  banco?: string;
+  agencia?: string;
+  conta?: string;
+  pix?: string;
+}
+
 export interface Profissional {
   id: string;
   nome: string;
+  email?: string;
   cro: string;
-  especialidade: string;
+  especialidade: string[];
   ativo: boolean;
+  dadosBancarios?: DadosBancarios | null;
+  contratos?: ContratoProfissional[];
+}
+
+export interface DadosDentista {
+  nome: string;
+  email: string;
+  cro: string;
+  especialidade: string[];
+  dadosBancarios?: DadosBancarios;
+  contratos: ContratoProfissional[];
 }
 
 export interface Procedimento {
@@ -30,6 +60,18 @@ export interface Procedimento {
   descricao: string;
   valorBase: number;
   ativo: boolean;
+}
+
+export interface DadosProcedimento {
+  nome: string;
+  descricao: string;
+  valorBase: number;
+}
+
+export interface Paciente {
+  id: string;
+  nome: string;
+  cpf: string;
 }
 
 export type TipoPaciente = 'PARTICULAR' | 'CONVENIO';
@@ -43,10 +85,7 @@ export type FormaPagamento =
   | 'BOLETO';
 
 export interface CreateAtendimento {
-  profissionalId: string;
-  procedimentoId: string;
   dataAtendimento: string; // DD/MM/AAAA
-  pacienteNome: string;
   pacienteTipo: TipoPaciente;
   formaPagamento: FormaPagamento;
   valorBruto: number;
@@ -59,7 +98,9 @@ export interface Atendimento {
   dataAtendimento: string; // DD/MM/AAAA
   professional: { id: string; nome: string };
   procedure: { id: string; nome: string };
+  pacienteId: string;
   pacienteNome: string;
+  pacienteCpf: string; // mascarado pelo backend: ***.222.333-**
   pacienteTipo: TipoPaciente;
   formaPagamento: FormaPagamento;
   valorBruto: number;
@@ -72,8 +113,6 @@ export interface Atendimento {
   statusRepasse: StatusRepasse;
   dataRepasse: string | null;
 }
-
-// ---------- Tipos dos dados mockados (telas ainda sem rota no backend) ----------
 
 export type StatusRepasse = 'PENDENTE' | 'PAGO' | 'ESTORNADO';
 
@@ -96,7 +135,7 @@ export interface Servico {
   valorLiquido: number;
   valorMedico: number;
   valorClinica: number;
-  statusPagamento: StatusPagamento; // pagamento do paciente à clínica
+  statusPagamento: StatusPagamento;
   valorPago: number;
   statusRepasse: StatusRepasse;
   registradoEm: string; // ISO datetime

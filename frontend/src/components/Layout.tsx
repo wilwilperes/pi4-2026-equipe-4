@@ -10,7 +10,8 @@ function perfilLabel(funcoes: Funcao[]): string {
 
 interface NavItem {
   label: string;
-  to?: string; // sem rota = tela ainda não implementada
+  to?: string;
+  somenteAdmin?: boolean;
 }
 
 const NAV_GROUPS: { titulo: string; itens: NavItem[] }[] = [
@@ -24,16 +25,16 @@ const NAV_GROUPS: { titulo: string; itens: NavItem[] }[] = [
       { to: '/registrar-servico', label: 'Registrar serviço' },
       { to: '/repasses-pendentes', label: 'Repasses pendentes' },
       { to: '/historico-servicos', label: 'Histórico de serviços' },
-      { label: 'Relatório por período' },
+      { to: '/relatorio-periodo', label: 'Relatório por período' },
     ],
   },
   {
     titulo: 'Cadastros',
-    itens: [{ label: 'Cirurgião dentista' }, { label: 'Procedimento' }, { label: 'Usuários' }],
+    itens: [{ to: '/dentistas', label: 'Cirurgião dentista' }, { to: '/procedimentos', label: 'Procedimento' }, { to: '/usuarios', label: 'Usuários', somenteAdmin: true }],
   },
   {
     titulo: 'Sistema',
-    itens: [{ label: 'Auditoria' }],
+    itens: [{ to: '/auditoria', label: 'Auditoria', somenteAdmin: true }],
   },
 ];
 
@@ -69,22 +70,24 @@ export default function Layout({ children, title, subtitle }: LayoutProps) {
           {NAV_GROUPS.map((grupo) => (
             <div key={grupo.titulo} className="side-group">
               <div className="side-group-title">{grupo.titulo}</div>
-              {grupo.itens.map((item) =>
-                item.to ? (
-                  <NavLink
-                    key={item.label}
-                    to={item.to}
-                    onClick={() => setMenuAberto(false)}
-                    className={({ isActive }) => 'side-item' + (isActive ? ' active' : '')}
-                  >
-                    {item.label}
-                  </NavLink>
-                ) : (
-                  <span key={item.label} className="side-item disabled" aria-disabled="true" title="Em breve">
-                    {item.label}
-                  </span>
-                ),
-              )}
+              {grupo.itens
+                .filter((item) => !item.somenteAdmin || user?.funcoes.includes('ADMIN'))
+                .map((item) =>
+                  item.to ? (
+                    <NavLink
+                      key={item.label}
+                      to={item.to}
+                      onClick={() => setMenuAberto(false)}
+                      className={({ isActive }) => 'side-item' + (isActive ? ' active' : '')}
+                    >
+                      {item.label}
+                    </NavLink>
+                  ) : (
+                    <span key={item.label} className="side-item disabled" aria-disabled="true" title="Em breve">
+                      {item.label}
+                    </span>
+                  ),
+                )}
             </div>
           ))}
         </nav>

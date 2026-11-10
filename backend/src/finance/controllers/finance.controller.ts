@@ -8,7 +8,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Funcao } from '@prisma/client';
 import { ParseMongoIdPipe } from '../../commons/pipes/parse-mongo-id.pipe.js';
 import type { Response } from '../../commons/response/response.js';
@@ -32,6 +32,7 @@ import type {
 import type { IFinanceService } from '../interfaces/finance.service.interface.js';
 import { FINANCE_SERVICE_TOKEN } from '../interfaces/finance.service.interface.js';
 
+@ApiTags('Financeiro')
 @ApiBearerAuth()
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -41,16 +42,24 @@ export class FinanceController {
     private readonly financeService: IFinanceService,
   ) {}
 
-  /** Contrato 06 - histórico geral de serviços (Administrador). */
-  @Get('servicos')
+  @Get('servicos/getall-services')
   @Roles(Funcao.ADMIN)
+  @ApiResponse({ status: 200, description: 'Lista de serviços retornada com sucesso.' })
+  @ApiResponse({ status: 400, description: 'DATA_INVALIDA ou PERIODO_INVALIDO.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente ADMIN pode listar todos os serviços.' })
   listServices(@Query() query: ListServicesQuery): Response<ServiceListResult> {
     return this.financeService.listServices(query);
   }
 
-  /** Contrato 07 - histórico por dentista (Administrador e Atendente). */
-  @Get('dentistas/:profissionalId/servicos')
+  @Get('profissionais/get-professional-services/:profissionalId')
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
+  @ApiParam({ name: 'profissionalId', description: 'ObjectId do profissional' })
+  @ApiResponse({ status: 200, description: 'Serviços do profissional retornados com sucesso.' })
+  @ApiResponse({ status: 400, description: 'ID_INVALIDO, DATA_INVALIDA ou PERIODO_INVALIDO.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  @ApiResponse({ status: 404, description: 'Profissional não encontrado.' })
   listByProfessional(
     @Param('profissionalId', new ParseMongoIdPipe('profissionalId'))
     profissionalId: string,
@@ -59,18 +68,27 @@ export class FinanceController {
     return this.financeService.listByProfessional(profissionalId, query);
   }
 
-  /** Contrato 08 - repasses pendentes (Administrador e Atendente). */
-  @Get('repasses/pendentes')
+  @Get('repasses/get-pending-repasses')
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
+  @ApiResponse({ status: 200, description: 'Lista de repasses pendentes retornada com sucesso.' })
+  @ApiResponse({ status: 400, description: 'DATA_INVALIDA ou PERIODO_INVALIDO.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
   listPendingTransfers(
     @Query() query: PendingTransfersQuery,
   ): Response<PendingTransfersResult> {
     return this.financeService.listPendingTransfers(query);
   }
 
-  /** Contrato 09 - quitar repasse (Administrador e Atendente). */
-  @Patch('servicos/:servicoId/repasse')
+  @Patch('servicos/pay-repasse/:servicoId')
   @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
+  @ApiParam({ name: 'servicoId', description: 'ObjectId do serviço realizado' })
+  @ApiResponse({ status: 200, description: 'Repasse marcado como PAGO com sucesso.' })
+  @ApiResponse({ status: 400, description: 'DATA_INVALIDA ou dataRepasse em formato inválido.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  @ApiResponse({ status: 404, description: 'Serviço realizado não encontrado.' })
+  @ApiResponse({ status: 409, description: 'REPASSE_JA_PAGO ou REPASSE_ESTORNADO.' })
   payTransfer(
     @Param('servicoId', new ParseMongoIdPipe('servicoId')) servicoId: string,
     @Body() dto: PayTransferDto,
@@ -78,12 +96,15 @@ export class FinanceController {
     return this.financeService.payTransfer(servicoId, dto);
   }
 
-  /** Contrato 10 - relatório financeiro por período (Administrador). */
-  @Get('relatorios/financeiro')
-  @Roles(Funcao.ADMIN)
-  financialReport(
+  @Get('relatorios/get-financial-report')
+  @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
+  @ApiResponse({ status: 200, description: 'Relatório financeiro consolidado do período gerado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'DATA_INVALIDA ou PERIODO_INVALIDO.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  async financialReport(
     @Query() query: FinancialReportQuery,
-  ): Response<FinancialReportResult> {
+  ): Promise<Response<FinancialReportResult>> {
     return this.financeService.financialReport(query);
   }
 }

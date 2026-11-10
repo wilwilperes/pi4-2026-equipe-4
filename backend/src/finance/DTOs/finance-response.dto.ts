@@ -1,4 +1,5 @@
 import type { StatusRepasse } from '@prisma/client';
+import type { AppointmentResponse } from '../../appointments/DTOs/appointment-response.dto.js';
 
 export interface ServiceHistoryItem {
   id: string;
@@ -66,5 +67,6 @@ export interface FinancialReportResult {
   totalProfissionais: number;
   totalRepassesPagos: number;
   totalRepassesPendentes: number;
+  servicos: AppointmentResponse[];
   mensagem?: string;
 }
