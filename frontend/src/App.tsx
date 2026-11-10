@@ -63,7 +63,7 @@ export default function App() {
             <Route
               path="/relatorio-periodo"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute somenteAdmin>
                   <RelatorioPeriodo />
                 </ProtectedRoute>
               }
@@ -88,7 +88,7 @@ export default function App() {
             <Route
               path="/procedimentos/novo"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute somenteAdmin>
                   <ProcedimentoCadastro />
                 </ProtectedRoute>
               }

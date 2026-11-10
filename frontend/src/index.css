@@ -3415,3 +3415,265 @@ tr:last-child td {
     width: 100%;
   }
 }
+
+
+.repasses-filtros {
+  margin-bottom: 14px;
+  padding: 20px;
+  border: 1px solid #e0e2e6;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04),
+    0 8px 24px -14px rgba(15, 25, 70, 0.2);
+}
+
+.repasses-filtros h2 {
+  margin: 0 0 16px;
+  color: #171a20;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.repasses-filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+.repasses-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  color: #343943;
+  font-size: 12px;
+}
+
+.repasses-campo input,
+.repasses-campo select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid #c9ccd3;
+  border-radius: 8px;
+  background: #efefef;
+  color: #171a20;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.repasses-campo input:focus,
+.repasses-campo select:focus {
+  outline: none;
+  border-color: var(--brand-sky);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(90, 194, 249, 0.2);
+}
+
+.repasses-filtros-acoes {
+  grid-column: 2 / 4;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.repasses-btn-limpar,
+.repasses-btn-aplicar {
+  width: 184px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.repasses-btn-limpar {
+  border: none;
+  background: #fff;
+  color: #1b20c4;
+}
+
+.repasses-btn-limpar:hover {
+  background: #f1f2ff;
+}
+
+.repasses-btn-aplicar {
+  border: 1px solid #1b20c4;
+  background: #1b20c4;
+  color: #fff;
+}
+
+.repasses-btn-aplicar:hover {
+  background: #15199e;
+}
+
+.repasses-btn-limpar:focus-visible,
+.repasses-btn-aplicar:focus-visible {
+  outline: 3px solid rgba(26, 31, 194, 0.3);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .repasses-filtros-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .repasses-filtros-acoes {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .repasses-filtros {
+    padding: 16px;
+  }
+
+  .repasses-filtros-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .repasses-filtros-acoes {
+    grid-column: 1;
+    flex-direction: column-reverse;
+  }
+
+  .repasses-btn-limpar,
+  .repasses-btn-aplicar {
+    width: 100%;
+  }
+}
+
+
+.historico-filter-card {
+  padding: 16px;
+  border: 1px solid #e0e2e6;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(20, 30, 60, 0.06);
+}
+
+.historico-filter-card h2 {
+  margin: 0 0 12px;
+  color: #555;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.historico-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.historico-filter-fields .report-field {
+  min-width: 0;
+  gap: 4px;
+}
+
+.historico-filter-fields .report-field span {
+  color: #666;
+  font-size: 11px;
+}
+
+.historico-filter-fields .report-field input,
+.historico-filter-fields .report-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #d5d5d5;
+  border-radius: 6px;
+  background-color: #efefef;
+  color: #222;
+  font-size: 12px;
+}
+
+.historico-campo-dentista {
+  grid-column: span 2;
+}
+
+.historico-campo-status {
+  grid-column: span 2;
+}
+
+.historico-campo-procedimento {
+  grid-column: span 2;
+}
+
+.historico-campo-inicio,
+.historico-campo-fim {
+  grid-column: span 1;
+}
+
+.historico-filter-card .repasses-filtros-acoes {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.historico-filter-card .repasses-btn-limpar,
+.historico-filter-card .repasses-btn-aplicar {
+  width: auto;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.historico-filter-card .repasses-btn-limpar {
+  border: none;
+  background: transparent;
+  color: #1b20c4;
+}
+
+.historico-filter-card .repasses-btn-limpar:hover {
+  background: #f1f2ff;
+}
+
+.historico-filter-card .repasses-btn-aplicar {
+  background: #1b20c4;
+  border-color: #1b20c4;
+  color: #fff;
+}
+
+.historico-filter-card .repasses-btn-aplicar:hover {
+  background: #15199e;
+}
+
+@media (max-width: 640px) {
+  .historico-filter-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .historico-campo-dentista,
+  .historico-campo-status,
+  .historico-campo-procedimento {
+    grid-column: span 2;
+  }
+
+  .historico-filter-card .repasses-filtros-acoes {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .historico-filter-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .historico-campo-dentista,
+  .historico-campo-status,
+  .historico-campo-procedimento,
+  .historico-campo-inicio,
+  .historico-campo-fim {
+    grid-column: span 1;
+  }
+}
