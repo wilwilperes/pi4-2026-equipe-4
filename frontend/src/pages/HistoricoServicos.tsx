@@ -1,5 +1,6 @@
-
 import { useEffect, useState } from 'react';
+import { AlertaErro, LinhaErro, LinhasCarregando, LinhaVazia } from '../components/EstadosTela';
+import { SearchIcon } from '../components/icons';
 import Layout from '../components/Layout';
 import { api } from '../services/api';
 import { listarProcedimentos } from '../services/procedimentos';
@@ -53,7 +54,12 @@ export default function HistoricoServicos() {
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
   const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
-  const [carregandoServicos, setCarregandoServicos] = useState(false);
+  const [carregandoFiltros, setCarregandoFiltros] = useState(true);
+  const [erroFiltros, setErroFiltros] = useState<string | null>(null);
+  const [tentativaFiltros, setTentativaFiltros] = useState(0);
+  const [carregandoServicos, setCarregandoServicos] = useState(true);
+  const [erroServicos, setErroServicos] = useState<string | null>(null);
+  const [tentativaServicos, setTentativaServicos] = useState(0);
 
   const [dataInicio, setDataInicio] = useState(primeiroDiaMes);
   const [dataFim, setDataFim] = useState(hojeIso);
@@ -69,12 +75,13 @@ export default function HistoricoServicos() {
     status: '',
   });
 
-  const [erro, setErro] = useState<string | null>(null);
-
   useEffect(() => {
     let ativo = true;
 
     async function carregarFiltros() {
+      setCarregandoFiltros(true);
+      setErroFiltros(null);
+
       const [resultadoProfissionais, resultadoProcedimentos] =
         await Promise.allSettled([
           api.get<Profissional[]>('/professionals/getall-professionals'),
@@ -99,10 +106,10 @@ export default function HistoricoServicos() {
         resultadoProfissionais.status === 'rejected' ||
         resultadoProcedimentos.status === 'rejected'
       ) {
-        setErro('Não foi possível carregar todos os filtros.');
+        setErroFiltros('Não foi possível carregar a lista de dentistas e procedimentos.');
       }
 
-      setCarregandoServicos(false);
+      setCarregandoFiltros(false);
     }
 
     void carregarFiltros();
@@ -110,23 +117,20 @@ export default function HistoricoServicos() {
     return () => {
       ativo = false;
     };
-  }, []);
+  }, [tentativaFiltros]);
 
   const intervaloInvalido =
     Boolean(filtrosAplicados.dataInicio && filtrosAplicados.dataFim) &&
     filtrosAplicados.dataInicio > filtrosAplicados.dataFim;
 
   useEffect(() => {
-    if (intervaloInvalido) {
-      setServicos([]);
-      return;
-    }
+    if (intervaloInvalido) return;
 
     let ativo = true;
 
     async function carregarServicos() {
       setCarregandoServicos(true);
-      setErro(null);
+      setErroServicos(null);
 
       try {
         const resultado = await listarServicos({
@@ -147,7 +151,7 @@ export default function HistoricoServicos() {
       } catch (error) {
         if (ativo) {
           setServicos([]);
-          setErro(
+          setErroServicos(
             error instanceof Error
               ? error.message
               : 'Não foi possível carregar o histórico de serviços.',
@@ -163,9 +167,12 @@ export default function HistoricoServicos() {
     return () => {
       ativo = false;
     };
-  }, [filtrosAplicados, intervaloInvalido]);
+  }, [filtrosAplicados, intervaloInvalido, tentativaServicos]);
+
+  const carregandoTabela = carregandoServicos && !intervaloInvalido;
+  const servicosVisiveis = intervaloInvalido || erroServicos ? [] : servicos;
+
   function aplicarFiltros() {
-    setErro(null);
     setFiltrosAplicados({
       dataInicio,
       dataFim,
@@ -181,7 +188,6 @@ export default function HistoricoServicos() {
     setProfissionalId('');
     setProcedimentoId('');
     setStatus('');
-    setErro(null);
 
     setFiltrosAplicados({
       dataInicio: '',
@@ -214,9 +220,10 @@ export default function HistoricoServicos() {
               <select
                 id="historico-profissional"
                 value={profissionalId}
+                disabled={carregandoFiltros}
                 onChange={(event) => setProfissionalId(event.target.value)}
               >
-                <option value="">Todos os dentistas</option>
+                <option value="">{carregandoFiltros ? 'Carregando…' : 'Todos os dentistas'}</option>
                 {profissionais.map((profissional) => (
                   <option key={profissional.id} value={profissional.id}>
                     {profissional.nome}
@@ -250,9 +257,10 @@ export default function HistoricoServicos() {
               <select
                 id="historico-procedimento"
                 value={procedimentoId}
+                disabled={carregandoFiltros}
                 onChange={(event) => setProcedimentoId(event.target.value)}
               >
-                <option value="">Todos os procedimentos</option>
+                <option value="">{carregandoFiltros ? 'Carregando…' : 'Todos os procedimentos'}</option>
                 {procedimentos.map((procedimento) => (
                   <option key={procedimento.id} value={procedimento.id}>
                     {procedimento.nome}
@@ -313,30 +321,28 @@ export default function HistoricoServicos() {
           Histórico de serviços consultado na API da clínica.
         </p>
 
-        {carregandoServicos && <p>Carregando histórico de serviços...</p>}
-
-        {erro && (
-          <div className="login-error" role="alert" style={{ marginTop: 14 }}>
-            {erro}
-          </div>
+        {erroFiltros && (
+          <AlertaErro mensagem={erroFiltros} onTentarNovamente={() => setTentativaFiltros((n) => n + 1)} />
         )}
 
         {intervaloInvalido && (
-          <div className="proc-alert" role="alert">
-            A data inicial deve ser anterior ou igual à data final.
-          </div>
+          <AlertaErro mensagem="A data inicial deve ser anterior ou igual à data final." />
         )}
 
         <section aria-labelledby="historico-servicos-titulo">
           <div className="page-header">
             <div>
               <h2 id="historico-servicos-titulo">Serviços encontrados</h2>
-              <p>{servicos.length} registro(s) encontrado(s)</p>
+              <p aria-live="polite">
+                {carregandoTabela
+                  ? 'Carregando serviços…'
+                  : `${servicosVisiveis.length} registro(s) encontrado(s)`}
+              </p>
             </div>
           </div>
 
           <div className="report-table-wrap">
-            <table className="report-table">
+            <table className="report-table" aria-busy={carregandoTabela}>
               <thead>
                 <tr>
                   <th>Data</th>
@@ -353,7 +359,9 @@ export default function HistoricoServicos() {
               </thead>
 
               <tbody>
-                {servicos.map((servico) => (
+                {carregandoTabela && <LinhasCarregando colunas={10} />}
+
+                {!carregandoTabela && servicosVisiveis.map((servico) => (
                   <tr key={servico.id}>
                     <td>{dataBr(servico.dataAtendimento)}</td>
                     <td title={servico.professional.nome}>{servico.professional.nome}</td>
@@ -376,14 +384,26 @@ export default function HistoricoServicos() {
                   </tr>
                 ))}
 
-                {servicos.length === 0 && (
-                  <tr>
-                    <td colSpan={10} className="report-empty">
-                      {intervaloInvalido
-                        ? 'Corrija o período selecionado.'
-                        : 'Nenhum serviço encontrado para os filtros selecionados.'}
-                    </td>
-                  </tr>
+                {!carregandoTabela && !erroServicos && servicosVisiveis.length === 0 && (
+                  <LinhaVazia
+                    colunas={10}
+                    icone={<SearchIcon />}
+                    titulo={intervaloInvalido ? 'Período inválido' : 'Nenhum serviço encontrado'}
+                    descricao={
+                      intervaloInvalido
+                        ? 'Corrija as datas do filtro para consultar os serviços.'
+                        : 'Ajuste ou limpe os filtros para ver outros serviços registrados.'
+                    }
+                  />
+                )}
+
+                {!carregandoTabela && erroServicos && !intervaloInvalido && (
+                  <LinhaErro
+                    colunas={10}
+                    titulo="Não foi possível carregar os serviços"
+                    mensagem={erroServicos}
+                    onTentarNovamente={() => setTentativaServicos((n) => n + 1)}
+                  />
                 )}
               </tbody>
             </table>
