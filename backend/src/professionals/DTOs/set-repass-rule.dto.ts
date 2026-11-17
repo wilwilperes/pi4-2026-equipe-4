@@ -1,6 +1,5 @@
-
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsDefined, IsNumber, Max, Min } from 'class-validator';
 
 export class SetRepassRuleDto {
@@ -10,6 +9,7 @@ export class SetRepassRuleDto {
     maximum: 100,
     description: 'Percentual padrão do profissional, de 0 a 100.',
   })
+  @Transform(({ value, obj }) => value ?? obj?.porcentagemPadrao ?? obj?.percentual_padrao)
   @IsDefined({
     message: 'PERCENTUAL_INVALIDO: percentualPadrao é obrigatório.',
   })
@@ -33,6 +33,10 @@ export class SetRepassRuleDto {
     description:
       'Percentual aplicado quando a clínica fornece os insumos, de 0 a 100.',
   })
+  @Transform(
+    ({ value, obj }) =>
+      value ?? obj?.porcentagemComInsumoClinica ?? obj?.percentual_insumos_clinica,
+  )
   @IsDefined({
     message:
       'PERCENTUAL_INVALIDO: percentualComInsumoClinica é obrigatório.',
