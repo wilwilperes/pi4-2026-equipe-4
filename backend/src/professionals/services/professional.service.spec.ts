@@ -27,6 +27,14 @@ describe('ProfessionalService', () => {
     contratos: [],
   };
 
+  const mockProcedure = {
+    id: '670000000000000000000001',
+    nome: 'Limpeza e Profilaxia',
+    descricao: 'Remoção de tártaro',
+    valorBase: 150,
+    ativo: true,
+  };
+
   beforeEach(() => {
     professionalRepository = {
       findById: vi.fn(),
@@ -293,6 +301,125 @@ describe('ProfessionalService', () => {
 
       await expect(service.activate(mockProfessional.id)).rejects.toThrow(
         UnprocessableEntityException,
+      );
+    });
+  });
+
+  describe('regras de repasse (RF005)', () => {
+    it('deve criar uma nova regra de repasse quando não existir', async () => {
+      vi.mocked(professionalRepository.findById).mockResolvedValue(mockProfessional);
+      vi.mocked(procedureRepository.findById).mockResolvedValue(mockProcedure);
+      vi.mocked(professionalRepository.updateRepassRules).mockResolvedValue(mockProfessional);
+
+      const response = await service.setRepassRule(
+        mockProfessional.id,
+        mockProcedure.id,
+        { percentualPadrao: 60, percentualComInsumoClinica: 50 },
+      );
+
+      expect(response.success).toBe(true);
+      expect(response.data?.percentualPadrao).toBe(60);
+      expect(response.data?.porcentagemPadrao).toBe(60);
+      expect(professionalRepository.updateRepassRules).toHaveBeenCalledWith(
+        mockProfessional.id,
+        [
+          {
+            procedimentoId: mockProcedure.id,
+            porcentagemPadrao: 60,
+            porcentagemComInsumoClinica: 50,
+          },
+        ],
+      );
+    });
+
+    it('deve atualizar a regra existente do mesmo procedimento sem duplicar', async () => {
+      vi.mocked(professionalRepository.findById).mockResolvedValue({
+        ...mockProfessional,
+        contratos: [
+          {
+            procedimentoId: mockProcedure.id,
+            porcentagemPadrao: 40,
+            porcentagemComInsumoClinica: 30,
+          },
+        ],
+      });
+      vi.mocked(procedureRepository.findById).mockResolvedValue(mockProcedure);
+      vi.mocked(professionalRepository.updateRepassRules).mockResolvedValue(mockProfessional);
+
+      await service.setRepassRule(mockProfessional.id, mockProcedure.id, {
+        percentualPadrao: 65,
+        percentualComInsumoClinica: 55,
+      });
+
+      expect(professionalRepository.updateRepassRules).toHaveBeenCalledWith(
+        mockProfessional.id,
+        [
+          {
+            procedimentoId: mockProcedure.id,
+            porcentagemPadrao: 65,
+            porcentagemComInsumoClinica: 55,
+          },
+        ],
+      );
+    });
+
+    it('deve rejeitar configuração se profissional ou procedimento estiver inativo', async () => {
+      vi.mocked(professionalRepository.findById).mockResolvedValue({
+        ...mockProfessional,
+        ativo: false,
+      });
+      vi.mocked(procedureRepository.findById).mockResolvedValue(mockProcedure);
+
+      await expect(
+        service.setRepassRule(mockProfessional.id, mockProcedure.id, {
+          percentualPadrao: 60,
+          percentualComInsumoClinica: 50,
+        }),
+      ).rejects.toThrow(UnprocessableEntityException);
+    });
+
+    it('deve listar as regras de repasse enriquecidas com dados do procedimento', async () => {
+      vi.mocked(professionalRepository.findById).mockResolvedValue({
+        ...mockProfessional,
+        contratos: [
+          {
+            procedimentoId: mockProcedure.id,
+            porcentagemPadrao: 60,
+            porcentagemComInsumoClinica: 50,
+          },
+        ],
+      });
+      vi.mocked(procedureRepository.findAll).mockResolvedValue([mockProcedure]);
+
+      const response = await service.getRepassRules(mockProfessional.id);
+
+      expect(response.success).toBe(true);
+      expect(response.data).toHaveLength(1);
+      expect(response.data?.[0].procedimentoNome).toBe(mockProcedure.nome);
+    });
+
+    it('deve remover uma regra de repasse existente', async () => {
+      vi.mocked(professionalRepository.findById).mockResolvedValue({
+        ...mockProfessional,
+        contratos: [
+          {
+            procedimentoId: mockProcedure.id,
+            porcentagemPadrao: 60,
+            porcentagemComInsumoClinica: 50,
+          },
+        ],
+      });
+      vi.mocked(professionalRepository.updateRepassRules).mockResolvedValue(mockProfessional);
+
+      const response = await service.removeRepassRule(
+        mockProfessional.id,
+        mockProcedure.id,
+      );
+
+      expect(response.data?.removido).toBe(true);
+      expect(professionalRepository.updateRepassRules).toHaveBeenCalledWith(
+        mockProfessional.id,
+        [],
       );
     });
   });

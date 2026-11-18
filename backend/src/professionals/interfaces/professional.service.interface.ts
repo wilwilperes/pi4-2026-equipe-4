@@ -6,6 +6,18 @@ import type { UpdateProfessionalDto } from '../DTOs/update-professional.dto.js';
 
 export const PROFESSIONAL_SERVICE_TOKEN = Symbol('IProfessionalService');
 
+export interface RepassRuleResponse {
+  profissionalId: string;
+  procedimentoId: string;
+  procedimentoNome?: string;
+  valorBase?: number;
+  procedimentoAtivo?: boolean;
+  percentualPadrao: number;
+  percentualComInsumoClinica: number;
+  porcentagemPadrao: number;
+  porcentagemComInsumoClinica: number;
+}
+
 export interface IProfessionalService {
   create(dto: CreateProfessionalDto): Promise<Response<ProfessionalResponse>>;
   getAll(): Promise<Response<ProfessionalResponse[]>>;
@@ -15,9 +27,14 @@ export interface IProfessionalService {
   update(id: string, dto: UpdateProfessionalDto): Promise<Response<ProfessionalResponse>>;
   deactivate(id: string): Promise<Response<{ id: string; ativo: boolean }>>;
   activate(id: string): Promise<Response<{ id: string; ativo: boolean }>>;
+  getRepassRules(profissionalId: string): Promise<Response<RepassRuleResponse[]>>;
   setRepassRule(
     profissionalId: string,
     procedimentoId: string,
     dto: SetRepassRuleDto,
-  ): Promise<Response<{ profissionalId: string; procedimentoId: string; percentualPadrao: number; percentualComInsumoClinica: number }>>;
+  ): Promise<Response<RepassRuleResponse>>;
+  removeRepassRule(
+    profissionalId: string,
+    procedimentoId: string,
+  ): Promise<Response<{ profissionalId: string; procedimentoId: string; removido: boolean }>>;
 }

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Inject,
   Param,
@@ -26,12 +27,15 @@ import { CreateProfessionalDto } from '../DTOs/create-professional.dto.js';
 import { ProfessionalResponse } from '../DTOs/professional-response.dto.js';
 import { SetRepassRuleDto } from '../DTOs/set-repass-rule.dto.js';
 import { UpdateProfessionalDto } from '../DTOs/update-professional.dto.js';
-import type { IProfessionalService } from '../interfaces/professional.service.interface.js';
+import type {
+  IProfessionalService,
+  RepassRuleResponse,
+} from '../interfaces/professional.service.interface.js';
 import { PROFESSIONAL_SERVICE_TOKEN } from '../interfaces/professional.service.interface.js';
 
 @ApiTags('Profissionais e regras de repasse')
 @ApiBearerAuth()
-@Controller('professionals')
+@Controller(['professionals', 'dentistas'])
 export class ProfessionalsController {
   constructor(
     @Inject(PROFESSIONAL_SERVICE_TOKEN)
@@ -144,6 +148,21 @@ export class ProfessionalsController {
     return this.professionalService.activate(id);
   }
 
+  @Get(':profissionalId/repasses')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
+  @ApiParam({ name: 'profissionalId', description: 'ObjectId do profissional', example: '507f1f77bcf86cd799439012' })
+  @ApiResponse({ status: 200, description: 'Regras de repasse do profissional listadas com sucesso.' })
+  @ApiResponse({ status: 400, description: 'ID_INVALIDO.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  @ApiResponse({ status: 404, description: 'Profissional não encontrado.' })
+  async getRepassRules(
+    @Param('profissionalId', new ParseMongoIdPipe('profissionalId')) profissionalId: string,
+  ): Promise<Response<RepassRuleResponse[]>> {
+    return this.professionalService.getRepassRules(profissionalId);
+  }
+
   @Put(':profissionalId/repasses/:procedimentoId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Funcao.ADMIN)
@@ -159,7 +178,24 @@ export class ProfessionalsController {
     @Param('profissionalId', new ParseMongoIdPipe('profissionalId')) profissionalId: string,
     @Param('procedimentoId', new ParseMongoIdPipe('procedimentoId')) procedimentoId: string,
     @Body() dto: SetRepassRuleDto,
-  ): Promise<Response<{ profissionalId: string; procedimentoId: string; percentualPadrao: number; percentualComInsumoClinica: number }>> {
+  ): Promise<Response<RepassRuleResponse>> {
     return this.professionalService.setRepassRule(profissionalId, procedimentoId, dto);
+  }
+
+  @Delete(':profissionalId/repasses/:procedimentoId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Funcao.ADMIN)
+  @ApiParam({ name: 'profissionalId', description: 'ObjectId do profissional', example: '507f1f77bcf86cd799439012' })
+  @ApiParam({ name: 'procedimentoId', description: 'ObjectId do procedimento', example: '507f1f77bcf86cd799439013' })
+  @ApiResponse({ status: 200, description: 'Regra de repasse removida com sucesso.' })
+  @ApiResponse({ status: 400, description: 'ID_INVALIDO.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente ADMIN pode remover regras de repasse.' })
+  @ApiResponse({ status: 404, description: 'Profissional ou regra de repasse não encontrada.' })
+  async removeRepassRule(
+    @Param('profissionalId', new ParseMongoIdPipe('profissionalId')) profissionalId: string,
+    @Param('procedimentoId', new ParseMongoIdPipe('procedimentoId')) procedimentoId: string,
+  ): Promise<Response<{ profissionalId: string; procedimentoId: string; removido: boolean }>> {
+    return this.professionalService.removeRepassRule(profissionalId, procedimentoId);
   }
 }

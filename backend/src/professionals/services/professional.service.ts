@@ -21,7 +21,10 @@ import {
   type ProfessionalRepassRule,
   type UpdateProfessionalData,
 } from '../interfaces/professional.repository.interface.js';
-import type { IProfessionalService } from '../interfaces/professional.service.interface.js';
+import type {
+  IProfessionalService,
+  RepassRuleResponse,
+} from '../interfaces/professional.service.interface.js';
 
 @Injectable()
 export class ProfessionalService implements IProfessionalService {
@@ -311,18 +314,52 @@ export class ProfessionalService implements IProfessionalService {
     );
   }
 
+  async getRepassRules(
+    profissionalId: string,
+  ): Promise<Response<RepassRuleResponse[]>> {
+    const profissional = await this.professionalRepository.findById(profissionalId);
+    if (!profissional) {
+      throw new NotFoundException({
+        codigo: 'PROFISSIONAL_NAO_ENCONTRADO',
+        mensagem: 'Profissional não encontrado.',
+      });
+    }
+
+    const allProcedures = await this.procedureRepository.findAll();
+    const procedureMap = new Map(allProcedures.map((p) => [p.id, p]));
+
+    const rules: RepassRuleResponse[] = (profissional.contratos ?? []).map(
+      (regra) => {
+        const proc = procedureMap.get(regra.procedimentoId);
+        return {
+          profissionalId,
+          procedimentoId: regra.procedimentoId,
+          ...(proc
+            ? {
+                procedimentoNome: proc.nome,
+                valorBase: proc.valorBase,
+                procedimentoAtivo: proc.ativo,
+              }
+            : {}),
+          percentualPadrao: regra.porcentagemPadrao,
+          percentualComInsumoClinica: regra.porcentagemComInsumoClinica,
+          porcentagemPadrao: regra.porcentagemPadrao,
+          porcentagemComInsumoClinica: regra.porcentagemComInsumoClinica,
+        };
+      },
+    );
+
+    return Response.Ok(
+      rules,
+      'Regras de repasse do profissional listadas com sucesso.',
+    );
+  }
+
   async setRepassRule(
     profissionalId: string,
     procedimentoId: string,
     dto: SetRepassRuleDto,
-  ): Promise<
-    Response<{
-      profissionalId: string;
-      procedimentoId: string;
-      percentualPadrao: number;
-      percentualComInsumoClinica: number;
-    }>
-  > {
+  ): Promise<Response<RepassRuleResponse>> {
     const profissional = await this.professionalRepository.findById(profissionalId);
     if (!profissional) {
       throw new NotFoundException({
@@ -361,10 +398,59 @@ export class ProfessionalService implements IProfessionalService {
       {
         profissionalId,
         procedimentoId,
+        procedimentoNome: procedimento.nome,
+        valorBase: procedimento.valorBase,
+        procedimentoAtivo: procedimento.ativo,
         percentualPadrao: dto.percentualPadrao,
         percentualComInsumoClinica: dto.percentualComInsumoClinica,
+        porcentagemPadrao: dto.percentualPadrao,
+        porcentagemComInsumoClinica: dto.percentualComInsumoClinica,
       },
       'Regra de repasse configurada com sucesso. Serviços já registrados não são alterados.',
+    );
+  }
+
+  async removeRepassRule(
+    profissionalId: string,
+    procedimentoId: string,
+  ): Promise<
+    Response<{
+      profissionalId: string;
+      procedimentoId: string;
+      removido: boolean;
+    }>
+  > {
+    const profissional = await this.professionalRepository.findById(profissionalId);
+    if (!profissional) {
+      throw new NotFoundException({
+        codigo: 'PROFISSIONAL_NAO_ENCONTRADO',
+        mensagem: 'Profissional não encontrado.',
+      });
+    }
+
+    const regraExiste = profissional.contratos.some(
+      (regra) => regra.procedimentoId === procedimentoId,
+    );
+    if (!regraExiste) {
+      throw new NotFoundException({
+        codigo: 'REGRA_REPASSE_NAO_ENCONTRADA',
+        mensagem: 'Regra de repasse não encontrada para este procedimento.',
+      });
+    }
+
+    const novasRegras = profissional.contratos.filter(
+      (regra) => regra.procedimentoId !== procedimentoId,
+    );
+
+    await this.professionalRepository.updateRepassRules(profissionalId, novasRegras);
+
+    return Response.Ok(
+      {
+        profissionalId,
+        procedimentoId,
+        removido: true,
+      },
+      'Regra de repasse removida com sucesso. Serviços já registrados não são alterados.',
     );
   }
 }

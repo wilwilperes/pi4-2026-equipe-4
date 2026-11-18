@@ -27,7 +27,9 @@ describe('ProfessionalsController', () => {
       update: vi.fn(),
       deactivate: vi.fn(),
       activate: vi.fn(),
+      getRepassRules: vi.fn(),
       setRepassRule: vi.fn(),
+      removeRepassRule: vi.fn(),
     };
 
     controller = new ProfessionalsController(service);
@@ -102,5 +104,66 @@ describe('ProfessionalsController', () => {
     const result = await controller.activate('660000000000000000000001');
     expect(result.data?.ativo).toBe(true);
     expect(service.activate).toHaveBeenCalledWith('660000000000000000000001');
+  });
+
+  it('deve chamar getRepassRules do service', async () => {
+    const rule = {
+      profissionalId: '660000000000000000000001',
+      procedimentoId: '670000000000000000000001',
+      percentualPadrao: 60,
+      percentualComInsumoClinica: 50,
+      porcentagemPadrao: 60,
+      porcentagemComInsumoClinica: 50,
+    };
+    vi.mocked(service.getRepassRules).mockResolvedValue(Response.Ok([rule]));
+
+    const result = await controller.getRepassRules('660000000000000000000001');
+    expect(result.data).toHaveLength(1);
+    expect(service.getRepassRules).toHaveBeenCalledWith('660000000000000000000001');
+  });
+
+  it('deve chamar setRepassRule do service', async () => {
+    const dto = { percentualPadrao: 60, percentualComInsumoClinica: 50 };
+    const expected = {
+      profissionalId: '660000000000000000000001',
+      procedimentoId: '670000000000000000000001',
+      percentualPadrao: 60,
+      percentualComInsumoClinica: 50,
+      porcentagemPadrao: 60,
+      porcentagemComInsumoClinica: 50,
+    };
+    vi.mocked(service.setRepassRule).mockResolvedValue(Response.Ok(expected));
+
+    const result = await controller.setRepassRule(
+      '660000000000000000000001',
+      '670000000000000000000001',
+      dto,
+    );
+    expect(result.data?.percentualPadrao).toBe(60);
+    expect(service.setRepassRule).toHaveBeenCalledWith(
+      '660000000000000000000001',
+      '670000000000000000000001',
+      dto,
+    );
+  });
+
+  it('deve chamar removeRepassRule do service', async () => {
+    vi.mocked(service.removeRepassRule).mockResolvedValue(
+      Response.Ok({
+        profissionalId: '660000000000000000000001',
+        procedimentoId: '670000000000000000000001',
+        removido: true,
+      }),
+    );
+
+    const result = await controller.removeRepassRule(
+      '660000000000000000000001',
+      '670000000000000000000001',
+    );
+    expect(result.data?.removido).toBe(true);
+    expect(service.removeRepassRule).toHaveBeenCalledWith(
+      '660000000000000000000001',
+      '670000000000000000000001',
+    );
   });
 });
