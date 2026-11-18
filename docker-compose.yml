@@ -3,7 +3,7 @@ services:
   db:
     image: mongo:latest
     container_name: mongodb
-    command: mongod --replSet rs0 --quiet
+    command: mongod --replSet rs0 --quiet --logpath /var/log/mongodb/mongod.log --logappend
     ports:
       - "27017:27017"
     volumes:
@@ -15,8 +15,9 @@ services:
         max-file: "3"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.hello().isWritablePrimary"]
-      interval: 5s
+      test: ["CMD", "mongosh", "mongodb://127.0.0.1:27017/admin?directConnection=true", "--quiet", "--eval", "db.hello().isWritablePrimary"]
+      interval: 30s
+      start_interval: 2s
       timeout: 5s
       retries: 10
       start_period: 10s
@@ -57,15 +58,30 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      target: development
     container_name: backend
     ports:
       - "3000:3000"
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/prisma:/app/prisma
     environment:
       - DATABASE_URL=mongodb://db:27017/pi4?directConnection=true
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - JWT_SECRET=${JWT_SECRET:-mude-para-um-segredo-forte}
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-3600}
+      - SMTP_HOST=${SMTP_HOST:-localhost}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_SECURE=${SMTP_SECURE:-false}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-noreply@example.com}
+      - DENTIST_REPORT_CRON=${DENTIST_REPORT_CRON:-0 8 1 * *}
+      - DENTIST_REPORT_INTERVAL_MS=${DENTIST_REPORT_INTERVAL_MS:-}
+      - PASSWORD_RESET_CODE_TTL=${PASSWORD_RESET_CODE_TTL:-600}
+      - PASSWORD_RESET_TOKEN_TTL=${PASSWORD_RESET_TOKEN_TTL:-900}
+      - PASSWORD_RESET_MAX_ATTEMPTS=${PASSWORD_RESET_MAX_ATTEMPTS:-5}
     logging:
       driver: json-file
       options:

@@ -13,7 +13,6 @@ export interface UpdatePatientData {
 }
 
 export interface IPatientRepository {
-  /** Pacientes anonimizados não são considerados disponíveis para novos atendimentos. */
   findById(id: string): Promise<Paciente | null>;
   findAll(): Promise<Paciente[]>;
   create(data: CreatePatientData): Promise<Paciente>;

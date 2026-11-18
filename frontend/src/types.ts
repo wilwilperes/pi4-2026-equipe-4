@@ -21,29 +21,37 @@ export interface LoginResponse {
   user: Usuario;
 }
 
+export interface ContratoProfissional {
+  procedimentoId: string;
+  porcentagemPadrao: number;
+  porcentagemComInsumoClinica: number;
+}
+
+export interface DadosBancarios {
+  banco?: string;
+  agencia?: string;
+  conta?: string;
+  pix?: string;
+}
+
 export interface Profissional {
   id: string;
   nome: string;
-  email: string;
+  email?: string;
   cro: string;
-  especialidade: string;
-  observacoes: string | null;
-  fotoPerfil: string | null;
+  especialidade: string[];
   ativo: boolean;
-  porcentagemRepasse: number;
-  procedimentoIds: string[];
-  quantidadesRealizadas: { procedimentoId: string; quantidade: number }[];
+  dadosBancarios?: DadosBancarios | null;
+  contratos?: ContratoProfissional[];
 }
 
 export interface DadosDentista {
   nome: string;
   email: string;
   cro: string;
-  especialidade: string;
-  observacoes: string;
-  fotoPerfil: string | null;
-  porcentagemRepasse: number;
-  procedimentoIds: string[];
+  especialidade: string[];
+  dadosBancarios?: DadosBancarios;
+  contratos: ContratoProfissional[];
 }
 
 export interface Procedimento {
@@ -62,6 +70,11 @@ export interface DadosProcedimento {
 
 export interface Paciente {
   id: string;
+  nome: string;
+  cpf: string;
+}
+
+export interface DadosPaciente {
   nome: string;
   cpf: string;
 }

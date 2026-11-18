@@ -1,6 +1,9 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
 const TOKEN_KEY = 'integrare.token';
 
+export const MENSAGEM_SESSAO_EXPIRADA = 'Sessão expirada. Faça login novamente.';
+export const MENSAGEM_ACESSO_NEGADO = 'Acesso negado para a função informada.';
+
 interface ApiEnvelope<T> {
   data: T | null;
   status: number;
@@ -74,7 +77,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (!res.ok || body?.success === false) {
-    if (res.status === 401 && token) onUnauthorized?.();
+    if (token && res.status === 401) {
+      if (token === tokenStorage.get()) onUnauthorized?.();
+      throw new ApiError(401, MENSAGEM_SESSAO_EXPIRADA);
+    }
+    if (token && res.status === 403) {
+      throw new ApiError(403, MENSAGEM_ACESSO_NEGADO);
+    }
     throw new ApiError(res.status, body?.message ?? `Erro ${res.status}.`);
   }
 

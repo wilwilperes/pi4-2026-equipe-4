@@ -10,9 +10,25 @@ export interface CreateUserData {
   funcoes: Funcao[];
 }
 
+export interface UpdateUserData {
+  nome?: string;
+  email?: string;
+  senhaHash?: string;
+  salt?: string;
+  funcoes?: Funcao[];
+  ativo?: boolean;
+}
+
 export interface IUserRepository {
   findByEmail(email: string): Promise<Usuario | null>;
   findById(id: string): Promise<Usuario | null>;
+  findAll(): Promise<Usuario[]>;
   create(data: CreateUserData): Promise<Usuario>;
+  update(id: string, data: UpdateUserData): Promise<Usuario>;
   updateActive(id: string, ativo: boolean): Promise<Usuario>;
+  updatePassword(
+    id: string,
+    senhaHash: string,
+    salt: string,
+  ): Promise<Usuario>;
 }

@@ -1,10 +1,19 @@
-import { BadRequestException, Injectable, PipeTransform } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Optional,
+  PipeTransform,
+} from '@nestjs/common';
 
 const MONGO_ID_PATTERN = /^[0-9a-fA-F]{24}$/;
 
 @Injectable()
 export class ParseMongoIdPipe implements PipeTransform<string, string> {
-  constructor(private readonly fieldName = 'id') {}
+  private readonly fieldName: string;
+
+  constructor(@Optional() fieldName?: string) {
+    this.fieldName = fieldName ?? 'id';
+  }
 
   transform(value: string): string {
     if (typeof value !== 'string' || !MONGO_ID_PATTERN.test(value)) {

@@ -1,114 +1,141 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## Tecnologias
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+| Tecnologia | Função |
+|---|---|
+| [NestJS](https://nestjs.com/) | Framework principal para construção da API (módulos, controllers, services, DI). |
+| [TypeScript](https://www.typescriptlang.org/) | Linguagem utilizada no backend. |
+| [Prisma ORM](https://www.prisma.io/) | ORM para acesso e modelagem do banco de dados MongoDB. |
+| [MongoDB](https://www.mongodb.com/) | Banco de dados NoSQL utilizado pela aplicação. |
+| [Express](https://expressjs.com/) | Plataforma HTTP utilizada pelo NestJS (`@nestjs/platform-express`). |
+| [Passport](https://www.passportjs.org/) / [passport-jwt](https://github.com/mikenicholson/passport-jwt) | Autenticação e autorização via JWT. |
+| [@nestjs/jwt](https://docs.nestjs.com/security/authentication) | Geração e validação de tokens JWT. |
+| [bcrypt](https://github.com/kelektiv/node.bcrypt.js) | Hashing de senhas. |
+| [class-validator](https://github.com/typestack/class-validator) / [class-transformer](https://github.com/typestack/class-transformer) | Validação e transformação de DTOs. |
+| [@nestjs/swagger](https://docs.nestjs.com/openapi/introduction) | Documentação da API com Swagger/OpenAPI. |
+| [@nestjs/config](https://docs.nestjs.com/techniques/configuration) | Gerenciamento de variáveis de ambiente. |
+| [BullMQ](https://docs.bullmq.io/) / [@nestjs/bullmq](https://docs.nestjs.com/techniques/queues) | Filas e processamento assíncrono (jobs). |
+| [ioredis](https://github.com/luin/ioredis) | Cliente Redis utilizado pelo BullMQ. |
+| [Nodemailer](https://nodemailer.com/) | Envio de e-mails (SMTP). |
+| [dotenv](https://github.com/motdotla/dotenv) | Carregamento de variáveis de ambiente. |
+| [RxJS](https://rxjs.dev/) | Programação reativa utilizada pelo NestJS. |
+| [Vitest](https://vitest.dev/) | Testes unitários e e2e. |
+| [oxlint](https://oxc.rs/) | Linting. |
+| [Prettier](https://prettier.io/) | Formatação de código. |
+| [tsx](https://tsx.is/) | Execução de arquivos TypeScript em tempo de execução (seeds/cleanups). |
+| [Nest CLI](https://docs.nestjs.com/cli/overview) | Build, desenvolvimento e deploy da aplicação NestJS. |
 
-## Description
+## Executando localmente
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
+### Configurando e Inicializando
 ```bash
-$ npm install
+# 1) Instalar dependências
+npm install
+
+# 2) Configurar variáveis de ambiente
+cp .env.example .env
+
+# 3) Gerar cliente Prisma
+npx prisma generate
+
+# 4) Subir aplicação em modo dev
+npm run start:dev
 ```
 
-## Compile and run the project
+### Comandos Úteis
+
+| Comando | Descrição |
+|---|---|
+| `npm run start` | Inicia a API |
+| `npm run start:dev` | Inicia a API em modo desenvolvimento com watch |
+| `npm run start:debug` | Inicia a API em modo debug com watch |
+| `npm run start:prod` | Inicia a API em modo produção (`node dist/main`) |
+| `npm run build` | Compila a aplicação com `nest build` |
+| `npm run lint` | Executa o lint com `oxlint` |
+| `npm run format` | Formata os arquivos com `prettier` |
+| `npm run test` | Executa os testes unitários com `vitest` |
+| `npm run test:watch` | Executa os testes em modo watch |
+| `npm run test:cov` | Executa os testes com cobertura |
+| `npm run test:debug` | Executa os testes em modo debug |
+| `npm run test:e2e` | Executa os testes e2e |
+| `npm run deploy` | Executa o deploy com NestJS CLI |
+
+### Executando as Seeds
+
+| Seed | Comando | O que é subido |
+|---|---|---|
+| `admin` | `npm run seed:admin` | Usuário administrador com base em `ADMIN_NOME`, `ADMIN_EMAIL` e `ADMIN_SENHA`. Caso já exista, não é sobrescrito. |
+| `users` | `npm run seed:users` | Usuários de teste `U01`-`U10` (funções `ADMIN`/`ATENDENTE`), com alguns inativos. Utiliza hashes pré-definidos e senha padrão `integrare123`. |
+| `procedures` | `npm run seed:procedures` | Procedimentos `PROC01`-`PROC10` com nome, descrição, `valorBase` e status `ativo`. |
+| `patients` | `npm run seed:patients` | Pacientes de teste para utilização nos atendimentos. |
+| `professionals` | `npm run seed:professionals` | Profissionais, especialidades, CRO, dados bancários e contratos por procedimento (`porcentagemPadrao` e `porcentagemComInsumoClinica`). |
+| `appointments` | `npm run seed:appointments` | `servicos_realizados` com snapshots de paciente e procedimento, dados de pagamento, regra aplicada, financeiro calculado e status de repasse. |
+| `all` | `npm run seed:all` | Executa todos os seeds na ordem: `admin` → `users` → `procedures` → `patients` → `professionals` → `appointments`. |
+
+### Limpando as Seeds
+
+| Cleanup | Comando | O que é removido |
+|---|---|---|
+| `admin` | `npm run cleanup:admin` | Usuário com o e-mail definido em `ADMIN_EMAIL`. |
+| `users` | `npm run cleanup:users` | Usuários de teste populados pelos seeds. |
+| `procedures` | `npm run cleanup:procedures` | Procedimentos de teste populados pelos seeds. |
+| `patients` | `npm run cleanup:patients` | Pacientes de teste populados pelos seeds. |
+| `professionals` | `npm run cleanup:professionals` | Profissionais de teste populados pelos seeds. |
+| `appointments` | `npm run cleanup:appointments` | Registros de `servicos_realizados` populados pelos seeds. |
+| `all` | `npm run cleanup:all` | Remove tudo na ordem inversa: `appointments` → `professionals` → `patients` → `procedures` → `users` → `admin`. |
+
+## Executando via Docker
+
+### Configurando e Inicializando os Conteineres
+
+Na raiz do projeto:
 
 ```bash
-# development
-$ npm run start
+# 1) Configurar variáveis de ambiente
+cp backend/.env.example backend/.env
 
-# watch mode
-$ npm run start:dev
+# 2) Subir apenas os containers necessários para o backend
+docker compose up -d db db-init redis backend
 
-# production mode
-$ npm run start:prod
+# 3) Gerar o Prisma Client dentro do container
+docker compose exec backend npx prisma generate
 ```
 
-## Run tests
+### Comandos Úteis
 
-```bash
-# unit tests
-$ npm run test
+| Comando | Descrição |
+|---|---|
+| `docker compose ps` | Lista os containers em execução |
+| `docker compose logs -f backend` | Exibe os logs do backend em tempo real |
+| `docker compose restart backend` | Reinicia o container do backend |
+| `docker compose stop backend db redis db-init` | Para os containers relacionados ao backend |
+| `docker compose down` | Para e remove todos os containers |
+| `docker compose exec backend bash` | Acessa o shell dentro do container do backend |
+| `docker compose exec backend npx prisma studio` | Abre o Prisma Studio dentro do container |
+| `docker compose exec backend npx prisma generate` | Gera o Prisma Client dentro do container |
 
-# e2e tests
-$ npm run test:e2e
+### Executando as Seeds
 
-# test coverage
-$ npm run test:cov
-```
+| Seed | Comando | O que é subido |
+|---|---|---|
+| `admin` | `docker compose exec backend npm run seed:admin` | Usuário administrador com base em `ADMIN_NOME`, `ADMIN_EMAIL` e `ADMIN_SENHA`. Caso já exista, não é sobrescrito. |
+| `users` | `docker compose exec backend npm run seed:users` | Usuários de teste `U01`-`U10` (funções `ADMIN`/`ATENDENTE`), com alguns inativos. Utiliza hashes pré-definidos e senha padrão `integrare123`. |
+| `procedures` | `docker compose exec backend npm run seed:procedures` | Procedimentos `PROC01`-`PROC10` com nome, descrição, `valorBase` e status `ativo`. |
+| `patients` | `docker compose exec backend npm run seed:patients` | Pacientes de teste para utilização nos atendimentos. |
+| `professionals` | `docker compose exec backend npm run seed:professionals` | Profissionais, especialidades, CRO, dados bancários e contratos por procedimento (`porcentagemPadrao` e `porcentagemComInsumoClinica`). |
+| `appointments` | `docker compose exec backend npm run seed:appointments` | `servicos_realizados` com snapshots de paciente e procedimento, dados de pagamento, regra aplicada, financeiro calculado e status de repasse. |
+| `all` | `docker compose exec backend npm run seed:all` | Executa todos os seeds na ordem: `admin` → `users` → `procedures` → `patients` → `professionals` → `appointments`. |
 
-## Deployment
+### Limpando as Seeds
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+| Cleanup | Comando | O que é removido |
+|---|---|---|
+| `admin` | `docker compose exec backend npm run cleanup:admin` | Usuário com o e-mail definido em `ADMIN_EMAIL`. |
+| `users` | `docker compose exec backend npm run cleanup:users` | Usuários de teste populados pelos seeds. |
+| `procedures` | `docker compose exec backend npm run cleanup:procedures` | Procedimentos de teste populados pelos seeds. |
+| `patients` | `docker compose exec backend npm run cleanup:patients` | Pacientes de teste populados pelos seeds. |
+| `professionals` | `docker compose exec backend npm run cleanup:professionals` | Profissionais de teste populados pelos seeds. |
+| `appointments` | `docker compose exec backend npm run cleanup:appointments` | Registros de `servicos_realizados` populados pelos seeds. |
+| `all` | `docker compose exec backend npm run cleanup:all` | Remove tudo na ordem inversa: `appointments` → `professionals` → `patients` → `procedures` → `users` → `admin`. |
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).

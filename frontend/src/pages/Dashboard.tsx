@@ -1,13 +1,30 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AlertaErro, LinhasCarregando, LinhaVazia } from '../components/EstadosTela';
+import { AlertIcon, UserIcon } from '../components/icons';
 import Layout from '../components/Layout';
-import { MOCK_SERVICOS } from '../data/mockData';
+import { useAuth } from '../context/AuthContext';
+import {
+  listarServicos,
+  listarRepassesPendentes,
+  type ServicoAtendimento,
+} from '../services/servicos';
 
 function formatMoney(n: number): string {
   return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-function formatDate(iso: string): string {
-  const [ano, mes, dia] = iso.split('-');
+function dataParaISO(data: string): string {
+  if (data.includes('/')) {
+    const [dia, mes, ano] = data.split('/');
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  return data.split('T')[0];
+}
+
+function formatDate(data: string): string {
+  const [ano, mes, dia] = dataParaISO(data).split('-');
   return `${dia}/${mes}/${ano}`;
 }
 
@@ -29,51 +46,171 @@ function ToothIcon() {
 }
 
 export default function Dashboard() {
-  const servicos = MOCK_SERVICOS;
+  const { user } = useAuth();
+
+  const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
+  const [repasses, setRepasses] = useState<ServicoAtendimento[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
+  const [tentativa, setTentativa] = useState(0);
+
+  const ehAdmin = user?.funcoes.includes('ADMIN') ?? false;
+  const ehAtendente = user?.funcoes.includes('ATENDENTE') ?? false;
+
+  useEffect(() => {
+    let ativo = true;
+
+    async function carregarDados() {
+      setCarregando(true);
+      setErro('');
+
+      try {
+        const resultados = await Promise.all([
+          ehAdmin ? listarServicos() : Promise.resolve(null),
+          ehAdmin || ehAtendente
+            ? listarRepassesPendentes()
+            : Promise.resolve(null),
+        ]);
+
+        if (!ativo) return;
+
+        setServicos(resultados[0]?.servicos ?? []);
+        setRepasses(resultados[1]?.servicos ?? []);
+      } catch (error) {
+        if (!ativo) return;
+
+        setErro(
+          error instanceof Error
+            ? error.message
+            : 'Não foi possível carregar os dados do painel.',
+        );
+      } finally {
+        if (ativo) setCarregando(false);
+      }
+    }
+
+    carregarDados();
+
+    return () => {
+      ativo = false;
+    };
+  }, [ehAdmin, ehAtendente, tentativa]);
+
+  const tentarNovamente = () => setTentativa((n) => n + 1);
 
   const hoje = new Date();
   const mesAtual = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
   const mesLabel = `${mesAtual.slice(5)}/${mesAtual.slice(0, 4)}`;
 
-  const doMes = servicos.filter((s) => s.data.startsWith(mesAtual));
-  const movimentacaoMensal = doMes.reduce((acc, s) => acc + s.valorBruto, 0);
-  const repassesMensal = doMes.reduce((acc, s) => acc + s.valorMedico, 0);
-  const valoresAReceber = servicos
-    .filter((s) => s.statusPagamento !== 'PAGO')
-    .reduce((acc, s) => acc + (s.valorLiquido - s.valorPago), 0);
-  const pendentes = servicos.filter((s) => s.statusRepasse === 'PENDENTE');
-  const totalPendente = pendentes.reduce((acc, s) => acc + s.valorMedico, 0);
+  const servicosValidos = servicos.filter((s) => !s.cancelado);
 
-  const porProfissional = new Map<string, { nome: string; qtd: number; ultimoProc: string; ultimaData: string }>();
-  servicos.forEach((s) => {
-    const atual = porProfissional.get(s.medicoId);
+  const doMes = servicosValidos.filter(
+    (s) => dataParaISO(s.dataAtendimento).startsWith(mesAtual),
+  );
+
+  const movimentacaoMensal = doMes.reduce(
+    (acc, s) => acc + s.valorBruto,
+    0,
+  );
+
+  const repassesMensal = doMes.reduce(
+    (acc, s) => acc + s.valorProfissional,
+    0,
+  );
+
+  const valoresAReceber = null;
+
+  const pendentes = repasses.filter(
+    (s) => !s.cancelado && s.statusRepasse === 'PENDENTE',
+  );
+
+  const totalPendente = pendentes.reduce(
+    (acc, s) => acc + s.valorProfissional,
+    0,
+  );
+
+  const porProfissional = new Map<
+    string,
+    { nome: string; qtd: number; ultimoProc: string; ultimaData: string }
+  >();
+
+  servicosValidos.forEach((s) => {
+    const data = dataParaISO(s.dataAtendimento);
+    const atual = porProfissional.get(s.professional.id);
+
     if (!atual) {
-      porProfissional.set(s.medicoId, { nome: s.medicoNome, qtd: 1, ultimoProc: s.procedimentoNome, ultimaData: s.data });
+      porProfissional.set(s.professional.id, {
+        nome: s.professional.nome,
+        qtd: 1,
+        ultimoProc: s.procedure.nome,
+        ultimaData: data,
+      });
       return;
     }
+
     atual.qtd += 1;
-    if (s.data > atual.ultimaData) {
-      atual.ultimoProc = s.procedimentoNome;
-      atual.ultimaData = s.data;
+
+    if (data > atual.ultimaData) {
+      atual.ultimoProc = s.procedure.nome;
+      atual.ultimaData = data;
     }
   });
-  const desempenho = [...porProfissional.values()].sort((a, b) => b.ultimaData.localeCompare(a.ultimaData));
+
+  const desempenho = [...porProfissional.values()].sort(
+    (a, b) => b.ultimaData.localeCompare(a.ultimaData),
+  );
+
+  const contagem = (texto: string) => (carregando ? 'Carregando…' : erro ? 'Dados indisponíveis' : texto);
 
   const stats = [
-    { titulo: 'Movimentação Mensal', desc: `${doMes.length} serviço(s) registrados em ${mesLabel}`, valor: movimentacaoMensal },
-    { titulo: 'Repasses Mensal', desc: 'Valor destinado aos colaboradores', valor: repassesMensal },
-    { titulo: 'Valores a receber', desc: 'Valor a receber de pacientes', valor: valoresAReceber },
-    { titulo: 'Repasses pendentes', desc: `${pendentes.length} serviço(s) a pagar`, valor: totalPendente },
+    {
+      titulo: 'Movimentação Mensal',
+      desc: ehAdmin
+        ? contagem(`${doMes.length} serviço(s) registrados em ${mesLabel}`)
+        : 'Disponível somente para administradores',
+      valor: ehAdmin ? movimentacaoMensal : null,
+    },
+    {
+      titulo: 'Repasses Mensal',
+      desc: ehAdmin
+        ? 'Valor destinado aos colaboradores'
+        : 'Disponível somente para administradores',
+      valor: ehAdmin ? repassesMensal : null,
+    },
+    {
+      titulo: 'Valores a receber',
+      desc: 'Não disponível na API atual',
+      valor: valoresAReceber,
+    },
+    {
+      titulo: 'Repasses pendentes',
+      desc: ehAdmin || ehAtendente
+        ? contagem(`${pendentes.length} serviço(s) a pagar`)
+        : 'Sem permissão para consultar',
+      valor: ehAdmin || ehAtendente ? totalPendente : null,
+    },
   ];
 
   return (
     <Layout title="Painel financeiro" subtitle="Visão geral de todos os atendimentos registrados">
-      <section className="dash-stats" aria-label="Indicadores">
+      {erro && (
+        <AlertaErro mensagem={erro} onTentarNovamente={tentarNovamente} />
+      )}
+
+      <section className="dash-stats" aria-label="Indicadores" aria-busy={carregando}>
         {stats.map((s) => (
           <article key={s.titulo} className="dash-stat">
             <h2 className="dash-stat-title">{s.titulo}</h2>
             <p className="dash-stat-desc">{s.desc}</p>
-            <p className="dash-stat-value">{formatMoney(s.valor)}</p>
+            <p className="dash-stat-value">
+              {carregando && s.valor !== null ? (
+                <span className="skeleton-bar value" aria-hidden="true" />
+              ) : erro || s.valor === null ? (
+                'Indisponível'
+              ) : (
+                formatMoney(s.valor)
+              )}
+            </p>
           </article>
         ))}
       </section>
@@ -115,7 +252,7 @@ export default function Dashboard() {
         </header>
 
         <div className="dash-table-wrap">
-          <table className="dash-table">
+          <table className="dash-table" aria-busy={carregando && ehAdmin}>
             <thead>
               <tr>
                 <th>Dentista responsável</th>
@@ -125,7 +262,7 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {desempenho.map((p) => (
+              {!carregando && !erro && desempenho.map((p) => (
                 <tr key={p.nome}>
                   <td>{p.nome}</td>
                   <td className="num">{p.qtd}</td>
@@ -133,12 +270,33 @@ export default function Dashboard() {
                   <td className="center">{formatDate(p.ultimaData)}</td>
                 </tr>
               ))}
-              {desempenho.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="dash-empty">
-                    Nenhum atendimento registrado.
-                  </td>
-                </tr>
+              {ehAdmin && carregando && <LinhasCarregando colunas={4} linhas={3} />}
+
+              {ehAdmin && !carregando && erro && (
+                <LinhaVazia
+                  colunas={4}
+                  icone={<AlertIcon />}
+                  titulo="Atendimentos indisponíveis"
+                  descricao="Os dados não puderam ser carregados. Use a opção Tentar novamente no aviso do topo da página."
+                />
+              )}
+
+              {ehAdmin && !carregando && !erro && desempenho.length === 0 && (
+                <LinhaVazia
+                  colunas={4}
+                  icone={<UserIcon />}
+                  titulo="Nenhum atendimento registrado"
+                  descricao="O desempenho dos profissionais aparece aqui assim que o primeiro serviço for registrado."
+                />
+              )}
+
+              {!ehAdmin && (
+                <LinhaVazia
+                  colunas={4}
+                  icone={<UserIcon />}
+                  titulo="Disponível somente para administradores"
+                  descricao="O desempenho por profissional é exibido apenas para usuários com perfil de administrador."
+                />
               )}
             </tbody>
           </table>

@@ -18,14 +18,20 @@ import DentistaCadastro from './pages/dentistas/DentistaCadastro';
 import DentistaDetalhe from './pages/dentistas/DentistaDetalhe';
 import RelatorioPeriodo from './pages/RelatorioPeriodo';
 import Auditoria from './pages/Auditoria';
+import RecuperarSenha from './pages/RecuperarSenha';
+import EnvioRelatorio from './pages/EnvioRelatorio';
+import PacientesLista from './pages/pacientes/PacientesLista';
+import PacienteCadastro from './pages/pacientes/PacienteCadastro';
+import PacienteDetalhe from './pages/pacientes/PacienteDetalhe';
 
 export default function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
+    <ToastProvider>
+      <AuthProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Login />} />
+            <Route path="/recuperar-senha" element={<RecuperarSenha />} />
             <Route
               path="/dashboard"
               element={
@@ -63,7 +69,7 @@ export default function App() {
             <Route
               path="/relatorio-periodo"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute somenteAdmin>
                   <RelatorioPeriodo />
                 </ProtectedRoute>
               }
@@ -88,7 +94,7 @@ export default function App() {
             <Route
               path="/procedimentos/novo"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute somenteAdmin>
                   <ProcedimentoCadastro />
                 </ProtectedRoute>
               }
@@ -152,10 +158,44 @@ export default function App() {
               }
             />
 
+            <Route
+              path="/pacientes"
+              element={
+                <ProtectedRoute>
+                  <PacientesLista />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pacientes/novo"
+              element={
+                <ProtectedRoute>
+                  <PacienteCadastro />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pacientes/:id"
+              element={
+                <ProtectedRoute>
+                  <PacienteDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/envio-relatorio"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <EnvioRelatorio />
+                </ProtectedRoute>
+              }
+            />
+
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
-      </ToastProvider>
-    </AuthProvider>
+      </AuthProvider>
+    </ToastProvider>
   );
 }

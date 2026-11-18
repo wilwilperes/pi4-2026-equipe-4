@@ -9,7 +9,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Funcao } from '@prisma/client';
 import type { Response } from '../../commons/response/response.js';
 import { ParseMongoIdPipe } from '../../commons/pipes/parse-mongo-id.pipe.js';
@@ -35,27 +35,46 @@ export class PatientsController {
     private readonly patientService: IPatientService,
   ) {}
 
-  @Post(['', 'create-patient'])
+  @Post('create-patient')
+  @ApiResponse({ status: 201, description: 'Paciente cadastrado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  @ApiResponse({ status: 409, description: 'Já existe um paciente cadastrado com este CPF.' })
   async create(
     @Body() dto: CreatePatientDto,
   ): Promise<Response<PatientResponse>> {
     return this.patientService.create(dto);
   }
 
-  // O frontend já consome /patients/getall-patients.
-  @Get(['', 'getall-patients'])
+  @Get('getall-patients')
+  @ApiResponse({ status: 200, description: 'Lista de pacientes retornada com sucesso.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
   async getAll(): Promise<Response<PatientResponse[]>> {
     return this.patientService.getAll();
   }
 
   @Get('get-patient/:id')
+  @ApiParam({ name: 'id', description: 'ObjectId do paciente' })
+  @ApiResponse({ status: 200, description: 'Paciente encontrado com sucesso.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  @ApiResponse({ status: 404, description: 'Paciente não encontrado.' })
   async getById(
     @Param('id', ParseMongoIdPipe) id: string,
   ): Promise<Response<PatientResponse>> {
     return this.patientService.getById(id);
   }
 
-  @Patch([':id', 'update-patient/:id'])
+  @Patch('update-patient/:id')
+  @ApiParam({ name: 'id', description: 'ObjectId do paciente' })
+  @ApiResponse({ status: 200, description: 'Dados do paciente atualizados com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  @ApiResponse({ status: 404, description: 'Paciente não encontrado.' })
+  @ApiResponse({ status: 409, description: 'Já existe um paciente cadastrado com este CPF.' })
   async update(
     @Param('id', ParseMongoIdPipe) id: string,
     @Body() dto: UpdatePatientDto,
@@ -63,7 +82,12 @@ export class PatientsController {
     return this.patientService.update(id, dto);
   }
 
-  @Delete([':id', 'delete-patient/:id'])
+  @Delete('delete-patient/:id')
+  @ApiParam({ name: 'id', description: 'ObjectId do paciente' })
+  @ApiResponse({ status: 200, description: 'Paciente removido com sucesso.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  @ApiResponse({ status: 404, description: 'Paciente não encontrado.' })
   async remove(
     @Param('id', ParseMongoIdPipe) id: string,
   ): Promise<Response<null>> {
