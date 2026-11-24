@@ -120,28 +120,3 @@ export interface Atendimento {
 }
 
 export type StatusRepasse = 'PENDENTE' | 'PAGO' | 'ESTORNADO';
-
-export type StatusPagamento = 'PENDENTE' | 'PARCIAL' | 'PAGO';
-
-export interface Servico {
-  id: string;
-  medicoId: string;
-  medicoNome: string;
-  procedimentoId: string;
-  procedimentoNome: string;
-  data: string; // ISO date (yyyy-mm-dd)
-  pacienteNome: string;
-  pacienteTipo: string;
-  formaPagamento: string;
-  valorBruto: number;
-  taxaDesconto: number;
-  insumoClinica: boolean;
-  percentualAplicado: number;
-  valorLiquido: number;
-  valorMedico: number;
-  valorClinica: number;
-  statusPagamento: StatusPagamento;
-  valorPago: number;
-  statusRepasse: StatusRepasse;
-  registradoEm: string; // ISO datetime
-}

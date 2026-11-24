@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import RegistrarServico from './pages/RegistrarServico';
 import RepassesPendentes from './pages/RepassesPendentes';
+import ServicoDetalhe from './pages/ServicoDetalhe';
 import HistoricoServicos from './pages/HistoricoServicos';
 import ProcedimentosLista from './pages/procedimentos/ProcedimentosLista';
 import ProcedimentoCadastro from './pages/procedimentos/ProcedimentoCadastro';
@@ -59,6 +60,42 @@ export default function App() {
             />
 
             <Route
+              path="/repasses-pendentes/:id"
+              element={
+                <ProtectedRoute>
+                  <ServicoDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/historico-servicos/:id"
+              element={
+                <ProtectedRoute>
+                  <ServicoDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/dentistas/:dentistaId/servicos/:id"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <ServicoDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/pacientes/:pacienteId/atendimentos/:id"
+              element={
+                <ProtectedRoute>
+                  <ServicoDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
               path="/historico-servicos"
               element={
                 <ProtectedRoute>
@@ -71,6 +108,15 @@ export default function App() {
               element={
                 <ProtectedRoute somenteAdmin>
                   <RelatorioPeriodo />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/relatorio-periodo/:id"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <ServicoDetalhe />
                 </ProtectedRoute>
               }
             />
