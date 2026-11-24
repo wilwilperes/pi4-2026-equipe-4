@@ -35,7 +35,7 @@ import { PROFESSIONAL_SERVICE_TOKEN } from '../interfaces/professional.service.i
 
 @ApiTags('Profissionais e regras de repasse')
 @ApiBearerAuth()
-@Controller(['professionals', 'dentistas'])
+@Controller('professionals')
 export class ProfessionalsController {
   constructor(
     @Inject(PROFESSIONAL_SERVICE_TOKEN)

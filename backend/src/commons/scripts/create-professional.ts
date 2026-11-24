@@ -59,7 +59,6 @@ async function main(): Promise<void> {
               descricao: dp.descricao,
               valorBase: dp.valorBase,
               ativo: true,
-              criadoEm: new Date(),
             },
           });
           procedures.push(created);
