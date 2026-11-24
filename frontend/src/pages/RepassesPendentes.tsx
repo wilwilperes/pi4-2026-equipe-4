@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertaErro, LinhaErro, LinhasCarregando } from '../components/EstadosTela';
 import { SearchIcon } from '../components/icons';
 import Layout from '../components/Layout';
-import { listarDentistas } from '../services/dentistas';
+import { listarDentistasAtivos } from '../services/dentistas';
 import { listarProcedimentos } from '../services/procedimentos';
 import {
   formatarMoeda as moeda,
@@ -62,14 +62,14 @@ export default function RepassesPendentes() {
       setErroFiltros(null);
 
       const [resultadoProfissionais, resultadoProcedimentos] = await Promise.allSettled([
-        listarDentistas(),
+        listarDentistasAtivos(),
         listarProcedimentos(),
       ]);
 
       if (!ativo) return;
 
       if (resultadoProfissionais.status === 'fulfilled') {
-        setProfissionais(resultadoProfissionais.value.filter((p) => p.ativo));
+        setProfissionais(resultadoProfissionais.value);
       }
 
       if (resultadoProcedimentos.status === 'fulfilled') {
