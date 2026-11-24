@@ -39,8 +39,11 @@ export default function ProcedimentoDetalhe() {
 
   useEffect(() => {
     buscarProcedimento(id)
-      .then((p) => (p ? setProcedimento(p) : setErro('Procedimento não encontrado.')))
-      .catch((e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível carregar o procedimento.'))
+      .then(setProcedimento)
+      .catch((e) => {
+        if (e instanceof ApiError && (e.status === 404 || e.status === 400)) setErro('Procedimento não encontrado.');
+        else setErro(e instanceof ApiError ? e.message : 'Não foi possível carregar o procedimento.');
+      })
       .finally(() => setCarregando(false));
   }, [id]);
 
