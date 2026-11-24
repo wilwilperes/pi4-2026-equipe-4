@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AlertaErro, LinhaErro, LinhasCarregando, LinhaVazia } from '../components/EstadosTela';
 import { SearchIcon } from '../components/icons';
 import Layout from '../components/Layout';
@@ -6,22 +7,13 @@ import { api } from '../services/api';
 import { listarProcedimentos } from '../services/procedimentos';
 import type { Profissional, Procedimento } from '../types';
 import {
+  formatarMoeda as moeda,
   listarServicos,
+  ROTULO_FORMA_PAGAMENTO,
+  ROTULO_STATUS_REPASSE,
+  ROTULO_TIPO_PACIENTE,
   type ServicoAtendimento,
 } from '../services/servicos';
-
-function hojeIso(): string {
-  const data = new Date();
-  const ano = data.getFullYear();
-  const mes = String(data.getMonth() + 1).padStart(2, '0');
-  const dia = String(data.getDate()).padStart(2, '0');
-  return `${ano}-${mes}-${dia}`;
-}
-
-function primeiroDiaMes(): string {
-  const data = new Date();
-  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-01`;
-}
 
 function dataParaApi(data: string): string | undefined {
   if (!data) return undefined;
@@ -37,23 +29,11 @@ function dataBr(data: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
-function moeda(valor: number): string {
-  return valor.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
-}
-
-function statusTexto(status: ServicoAtendimento['statusRepasse']): string {
-  if (status === 'PAGO') return 'Pago';
-  if (status === 'ESTORNADO') return 'Estornado';
-  return 'Pendente';
-}
-
 export default function HistoricoServicos() {
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
   const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
+  const navigate = useNavigate();
   const [carregandoFiltros, setCarregandoFiltros] = useState(true);
   const [erroFiltros, setErroFiltros] = useState<string | null>(null);
   const [tentativaFiltros, setTentativaFiltros] = useState(0);
@@ -61,15 +41,15 @@ export default function HistoricoServicos() {
   const [erroServicos, setErroServicos] = useState<string | null>(null);
   const [tentativaServicos, setTentativaServicos] = useState(0);
 
-  const [dataInicio, setDataInicio] = useState(primeiroDiaMes);
-  const [dataFim, setDataFim] = useState(hojeIso);
+  const [dataInicio, setDataInicio] = useState('');
+  const [dataFim, setDataFim] = useState('');
   const [profissionalId, setProfissionalId] = useState('');
   const [procedimentoId, setProcedimentoId] = useState('');
   const [status, setStatus] = useState('');
 
   const [filtrosAplicados, setFiltrosAplicados] = useState({
-    dataInicio: primeiroDiaMes(),
-    dataFim: hojeIso(),
+    dataInicio: '',
+    dataFim: '',
     profissionalId: '',
     procedimentoId: '',
     status: '',
@@ -171,6 +151,10 @@ export default function HistoricoServicos() {
 
   const carregandoTabela = carregandoServicos && !intervaloInvalido;
   const servicosVisiveis = intervaloInvalido || erroServicos ? [] : servicos;
+
+  function abrir(servico: ServicoAtendimento) {
+    navigate(`/historico-servicos/${servico.id}`, { state: { servico } });
+  }
 
   function aplicarFiltros() {
     setFiltrosAplicados({
@@ -362,15 +346,27 @@ export default function HistoricoServicos() {
                 {carregandoTabela && <LinhasCarregando colunas={10} />}
 
                 {!carregandoTabela && servicosVisiveis.map((servico) => (
-                  <tr key={servico.id}>
+                  <tr
+                    key={servico.id}
+                    className="clickable-row"
+                    tabIndex={0}
+                    onClick={() => abrir(servico)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        abrir(servico);
+                      }
+                    }}
+                    aria-label={`Abrir serviço de ${servico.pacienteNome} com ${servico.professional.nome} em ${dataBr(servico.dataAtendimento)}`}
+                  >
                     <td>{dataBr(servico.dataAtendimento)}</td>
                     <td title={servico.professional.nome}>{servico.professional.nome}</td>
                     <td title={servico.procedure.nome}>
                       {servico.procedure.nome}
                     </td>
                     <td title={servico.pacienteNome}>{servico.pacienteNome}</td>
-                    <td>{servico.pacienteTipo}</td>
-                    <td>{servico.formaPagamento}</td>
+                    <td>{ROTULO_TIPO_PACIENTE[servico.pacienteTipo] ?? servico.pacienteTipo}</td>
+                    <td>{ROTULO_FORMA_PAGAMENTO[servico.formaPagamento] ?? servico.formaPagamento}</td>
                     <td>{moeda(servico.valorBruto)}</td>
                     <td>{moeda(servico.valorBruto - servico.valorLiquido)}</td>
                     <td>{moeda(servico.valorProfissional)}</td>
@@ -378,7 +374,7 @@ export default function HistoricoServicos() {
                       <span
                         className={`report-status ${servico.statusRepasse.toLowerCase()}`}
                       >
-                        {statusTexto(servico.statusRepasse)}
+                        {ROTULO_STATUS_REPASSE[servico.statusRepasse]}
                       </span>
                     </td>
                   </tr>
