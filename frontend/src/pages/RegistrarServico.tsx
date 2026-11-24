@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { AlertaErro } from '../components/EstadosTela';
 import Layout from '../components/Layout';
 import { api, ApiError } from '../services/api';
+import { listarDentistasAtivos } from '../services/dentistas';
 import { listarPacientes, mascararCpf } from '../services/pacientes';
 import { listarProcedimentos } from '../services/procedimentos';
 import type {
@@ -68,14 +69,14 @@ export default function RegistrarServico() {
       setErroListas(null);
 
       const [profs, procs, pacs] = await Promise.allSettled([
-        api.get<Profissional[]>('/professionals/getall-professionals'),
+        listarDentistasAtivos(),
         listarProcedimentos(),
         listarPacientes(),
       ]);
 
       if (!ativo) return;
 
-      if (profs.status === 'fulfilled') setProfissionais(profs.value.filter((p) => p.ativo));
+      if (profs.status === 'fulfilled') setProfissionais(profs.value);
       if (procs.status === 'fulfilled') setProcedimentos(procs.value.filter((p) => p.ativo));
       if (pacs.status === 'fulfilled') setPacientes(pacs.value);
 
