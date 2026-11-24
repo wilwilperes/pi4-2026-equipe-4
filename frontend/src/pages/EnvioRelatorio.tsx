@@ -4,8 +4,9 @@ import { AlertaErro } from '../components/EstadosTela';
 import { AlertIcon, CheckCircleIcon } from '../components/icons';
 import Layout from '../components/Layout';
 import { useToast } from '../context/ToastContext';
-import { api, ApiError } from '../services/api';
+import { ApiError } from '../services/api';
 import { mensagemErro } from '../services/comum';
+import { listarDentistasAtivos } from '../services/dentistas';
 import { enviarRelatoriosDentistas, type ResumoEnvioRelatorios } from '../services/relatorios';
 import type { Profissional } from '../types';
 
@@ -50,8 +51,8 @@ export default function EnvioRelatorio() {
       setCarregandoDentistas(true);
       setErroDentistas(null);
       try {
-        const lista = await api.get<Profissional[]>('/professionals/getall-professionals');
-        if (ativo) setDentistas(lista.filter((d) => d.ativo).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')));
+        const lista = await listarDentistasAtivos();
+        if (ativo) setDentistas([...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')));
       } catch (e) {
         if (ativo) setErroDentistas(e instanceof ApiError ? e.message : 'Não foi possível carregar a lista de dentistas.');
       } finally {
