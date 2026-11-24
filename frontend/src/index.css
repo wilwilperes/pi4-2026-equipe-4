@@ -496,11 +496,19 @@ a.side-item:hover {
   flex-direction: column;
 }
 
+html:has(.shell) {
+  scroll-padding-top: 136px;
+}
+
 .hero {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: 16px;
   min-height: 120px;
+  box-shadow: 0 6px 18px -12px rgba(10, 15, 60, 0.55);
   padding: 20px clamp(16px, 9vw - 60px, 112px);
   background: linear-gradient(170deg, var(--brand-sky) 0%, #3d7fe8 45%, var(--brand-indigo) 100%);
   color: #fff;

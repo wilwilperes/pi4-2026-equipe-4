@@ -1,6 +1,5 @@
-import { PACIENTES_SEED } from '../data/pacientesSeed';
 import type { DadosPaciente, Paciente } from '../types';
-import { api, ApiError } from './api';
+import { api } from './api';
 import type { ListaServicos } from './servicos';
 
 const ROTAS = {
@@ -12,21 +11,8 @@ const ROTAS = {
   atendimentos: (id: string) => `/appointments/get-patient-appointments/${id}`,
 };
 
-export interface ListaPacientes {
-  pacientes: Paciente[];
-  local: boolean;
-}
-
-export async function listarPacientes(): Promise<ListaPacientes> {
-  try {
-    const pacientes = await api.get<Paciente[]>(ROTAS.listar);
-    return { pacientes, local: false };
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 404) {
-      return { pacientes: PACIENTES_SEED, local: true };
-    }
-    throw e;
-  }
+export function listarPacientes(): Promise<Paciente[]> {
+  return api.get<Paciente[]>(ROTAS.listar);
 }
 
 export function buscarPaciente(id: string): Promise<Paciente> {

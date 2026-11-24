@@ -30,7 +30,7 @@ export default function PacientesLista() {
       setCarregando(true);
       setErro(null);
       try {
-        const { pacientes: lista } = await listarPacientes();
+        const lista = await listarPacientes();
         if (ativo) setPacientes(lista);
       } catch (e) {
         if (ativo) setErro(e instanceof ApiError ? e.message : 'Não foi possível carregar os pacientes.');

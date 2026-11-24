@@ -45,7 +45,6 @@ export default function RegistrarServico() {
   const [erroListas, setErroListas] = useState<string | null>(null);
   const [falhas, setFalhas] = useState({ profissionais: false, procedimentos: false, pacientes: false });
   const [tentativaListas, setTentativaListas] = useState(0);
-  const [pacientesLocais, setPacientesLocais] = useState(false);
 
   const [profissionalId, setProfissionalId] = useState('');
   const [procedimentoId, setProcedimentoId] = useState('');
@@ -78,10 +77,7 @@ export default function RegistrarServico() {
 
       if (profs.status === 'fulfilled') setProfissionais(profs.value.filter((p) => p.ativo));
       if (procs.status === 'fulfilled') setProcedimentos(procs.value.filter((p) => p.ativo));
-      if (pacs.status === 'fulfilled') {
-        setPacientes(pacs.value.pacientes);
-        setPacientesLocais(pacs.value.local);
-      }
+      if (pacs.status === 'fulfilled') setPacientes(pacs.value);
 
       setFalhas({
         profissionais: profs.status === 'rejected',
@@ -259,11 +255,6 @@ export default function RegistrarServico() {
               </select>
               {semPacientes && (
                 <small className="field-hint">Cadastre um paciente para registrar serviços.</small>
-              )}
-              {pacientesLocais && (
-                <small className="field-hint">
-                  Lista provisória (seed): o backend ainda não tem rota de listagem de pacientes.
-                </small>
               )}
             </div>
             <div className="field">
