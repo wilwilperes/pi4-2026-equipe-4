@@ -69,3 +69,61 @@ export function listarRepassesPendentes(
     `/repasses/pendentes${montarQuery(filtros)}`,
   );
 }
+
+export function buscarServico(id: string): Promise<ServicoAtendimento> {
+  return api.get<ServicoAtendimento>(`/appointments/get-appointment/${id}`);
+}
+
+export function cancelarServico(id: string): Promise<{ id: string; cancelado: boolean }> {
+  return api.patch<{ id: string; cancelado: boolean }>(`/appointments/cancel-appointment/${id}`);
+}
+
+export function pagarRepasse(id: string): Promise<ServicoAtendimento> {
+  return api.patch<ServicoAtendimento>(`/repasses/pay-repasse/${id}`);
+}
+
+export function estornarRepasse(id: string, motivo: string): Promise<ServicoAtendimento> {
+  return api.patch<ServicoAtendimento>(`/repasses/revert-repasse/${id}`, { motivo });
+}
+
+export type AcaoServico = 'pagar' | 'estornar' | 'cancelar';
+
+export function acoesDisponiveis(servico: ServicoAtendimento): AcaoServico[] {
+  if (servico.cancelado) return [];
+  if (servico.statusRepasse === 'PENDENTE') return ['pagar', 'cancelar'];
+  if (servico.statusRepasse === 'PAGO') return ['estornar'];
+  return ['cancelar'];
+}
+
+export const ROTULO_STATUS_REPASSE: Record<ServicoAtendimento['statusRepasse'], string> = {
+  PENDENTE: 'Pendente',
+  PAGO: 'Pago',
+  ESTORNADO: 'Estornado',
+};
+
+export const ROTULO_FORMA_PAGAMENTO: Record<string, string> = {
+  PIX: 'PIX',
+  DINHEIRO: 'Dinheiro',
+  CARTAO_DEBITO: 'Cartão de débito',
+  CARTAO_CREDITO: 'Cartão de crédito',
+  CONVENIO: 'Convênio',
+  BOLETO: 'Boleto',
+};
+
+export const ROTULO_FORMA_PAGAMENTO_CURTO: Record<string, string> = {
+  PIX: 'PIX',
+  DINHEIRO: 'Dinheiro',
+  CARTAO_DEBITO: 'Débito',
+  CARTAO_CREDITO: 'Crédito',
+  CONVENIO: '-',
+  BOLETO: 'Boleto',
+};
+
+export const ROTULO_TIPO_PACIENTE: Record<string, string> = {
+  PARTICULAR: 'Particular',
+  CONVENIO: 'Convênio',
+};
+
+export function formatarMoeda(valor: number): string {
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
