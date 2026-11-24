@@ -3,6 +3,7 @@ import { api } from './api';
 
 const ROTAS = {
   listar: '/professionals/getall-professionals',
+  listarAtivos: '/professionals/get-all-activated-professionals',
   buscar: (id: string) => `/professionals/get-professional/${id}`,
   cadastrar: '/professionals/create-professional',
   editar: (id: string) => `/professionals/update-professional/${id}`,
@@ -21,6 +22,10 @@ export interface DadosCadastraisDentista {
 
 export async function listarDentistas(): Promise<Profissional[]> {
   return api.get<Profissional[]>(ROTAS.listar);
+}
+
+export function listarDentistasAtivos(): Promise<Profissional[]> {
+  return api.get<Profissional[]>(ROTAS.listarAtivos);
 }
 
 export function buscarDentista(id: string): Promise<Profissional> {

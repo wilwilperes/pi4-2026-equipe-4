@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertaErro, LinhaErro, LinhasCarregando, LinhaVazia } from '../components/EstadosTela';
 import { SearchIcon } from '../components/icons';
 import Layout from '../components/Layout';
-import { api } from '../services/api';
+import { listarDentistasAtivos } from '../services/dentistas';
 import { listarProcedimentos } from '../services/procedimentos';
 import type { Profissional, Procedimento } from '../types';
 import {
@@ -64,16 +64,14 @@ export default function HistoricoServicos() {
 
       const [resultadoProfissionais, resultadoProcedimentos] =
         await Promise.allSettled([
-          api.get<Profissional[]>('/professionals/getall-professionals'),
+          listarDentistasAtivos(),
           listarProcedimentos(),
         ]);
 
       if (!ativo) return;
 
       if (resultadoProfissionais.status === 'fulfilled') {
-        setProfissionais(
-          resultadoProfissionais.value.filter((item) => item.ativo),
-        );
+        setProfissionais(resultadoProfissionais.value);
       }
 
       if (resultadoProcedimentos.status === 'fulfilled') {
