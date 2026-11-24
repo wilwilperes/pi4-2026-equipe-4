@@ -392,7 +392,7 @@ export default function DentistaForm({
                             <input
                               type="checkbox"
                               checked={selecionado}
-                              disabled={!procedimento.ativo}
+                              disabled={!procedimento.ativo && !selecionado}
                               onChange={() =>
                                 alternarProcedimento(procedimento.id)
                               }
@@ -407,6 +407,12 @@ export default function DentistaForm({
                         )}
                       </label>
 
+                      {selecionado && !somenteLeitura && !procedimento.ativo && (
+                        <p className="dentist-inline-hint">
+                          Procedimento desativado: os percentuais não podem ser alterados, apenas desvinculados.
+                        </p>
+                      )}
+
                       {selecionado && (
                         <div className="dentist-fields-grid">
                           <div className="proc-field">
@@ -419,7 +425,7 @@ export default function DentistaForm({
                               id={`repasse-padrao-${procedimento.id}`}
                               inputMode="decimal"
                               value={contrato.porcentagemPadrao}
-                              readOnly={somenteLeitura}
+                              readOnly={somenteLeitura || !procedimento.ativo}
                               aria-invalid={
                                 tentouEnviar &&
                                 !percentualValido(
@@ -446,7 +452,7 @@ export default function DentistaForm({
                               id={`repasse-insumo-${procedimento.id}`}
                               inputMode="decimal"
                               value={contrato.porcentagemComInsumoClinica}
-                              readOnly={somenteLeitura}
+                              readOnly={somenteLeitura || !procedimento.ativo}
                               aria-invalid={
                                 tentouEnviar &&
                                 !percentualValido(
