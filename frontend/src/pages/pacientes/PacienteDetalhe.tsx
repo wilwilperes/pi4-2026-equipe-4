@@ -9,28 +9,14 @@ import { useToast } from '../../context/ToastContext';
 import { ApiError } from '../../services/api';
 import { mensagemErro } from '../../services/comum';
 import { buscarPaciente, editarPaciente, excluirPaciente, listarAtendimentosPaciente } from '../../services/pacientes';
-import type { ServicoAtendimento } from '../../services/servicos';
+import {
+  formatarMoeda as moeda,
+  ROTULO_FORMA_PAGAMENTO as FORMAS_PAGAMENTO,
+  ROTULO_STATUS_REPASSE as STATUS_REPASSE,
+  type ServicoAtendimento,
+} from '../../services/servicos';
 import type { DadosPaciente, Paciente } from '../../types';
 import PacienteForm from './PacienteForm';
-
-const FORMAS_PAGAMENTO: Record<string, string> = {
-  PIX: 'PIX',
-  DINHEIRO: 'Dinheiro',
-  CARTAO_DEBITO: 'Cartão de débito',
-  CARTAO_CREDITO: 'Cartão de crédito',
-  CONVENIO: 'Convênio',
-  BOLETO: 'Boleto',
-};
-
-const STATUS_REPASSE: Record<ServicoAtendimento['statusRepasse'], string> = {
-  PENDENTE: 'Pendente',
-  PAGO: 'Pago',
-  ESTORNADO: 'Estornado',
-};
-
-function moeda(valor: number): string {
-  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-}
 
 export default function PacienteDetalhe() {
   const { id = '' } = useParams();
@@ -108,6 +94,10 @@ export default function PacienteDetalhe() {
       ativo = false;
     };
   }, [id, tentativaAtendimentos]);
+
+  function abrirAtendimento(servico: ServicoAtendimento) {
+    navigate(`/pacientes/${id}/atendimentos/${servico.id}`, { state: { servico } });
+  }
 
   async function salvar(dados: DadosPaciente) {
     if (!paciente) return;
@@ -231,7 +221,19 @@ export default function PacienteDetalhe() {
                   {carregandoAtendimentos && <LinhasCarregando colunas={6} linhas={3} />}
 
                   {!carregandoAtendimentos && !erroAtendimentos && atendimentos.map((s) => (
-                    <tr key={s.id}>
+                    <tr
+                      key={s.id}
+                      className="clickable-row"
+                      tabIndex={0}
+                      onClick={() => abrirAtendimento(s)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          abrirAtendimento(s);
+                        }
+                      }}
+                      aria-label={`Abrir atendimento de ${s.dataAtendimento} (${s.procedure.nome}) com ${s.professional.nome}`}
+                    >
                       <td>{s.dataAtendimento}</td>
                       <td title={s.professional.nome}>{s.professional.nome}</td>
                       <td title={s.procedure.nome}>{s.procedure.nome}</td>
