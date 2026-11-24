@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../../components/Layout';
 import { PlusIcon, SearchIcon, UserIcon } from '../../components/icons';
@@ -19,25 +19,30 @@ export default function DentistasLista() {
   const [erro, setErro] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
 
-  const buscar = useCallback(() => {
-    setCarregando(true);
-    setErro(null);
-
-    listarDentistas()
-      .then(setDentistas)
-      .catch((e) => {
-        setErro(
-          e instanceof ApiError
-            ? e.message
-            : 'Não foi possível carregar os dentistas.',
-        );
-      })
-      .finally(() => setCarregando(false));
-  }, []);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
-    buscar();
-  }, [buscar]);
+    let ativo = true;
+
+    async function buscar() {
+      setCarregando(true);
+      setErro(null);
+      try {
+        const lista = await listarDentistas();
+        if (ativo) setDentistas(lista);
+      } catch (e) {
+        if (ativo) setErro(e instanceof ApiError ? e.message : 'Não foi possível carregar os dentistas.');
+      } finally {
+        if (ativo) setCarregando(false);
+      }
+    }
+
+    void buscar();
+
+    return () => {
+      ativo = false;
+    };
+  }, [tentativa]);
 
   const visiveis = useMemo(() => {
     const termo = normalizarBusca(busca);
@@ -93,7 +98,7 @@ export default function DentistasLista() {
             <button
               type="button"
               className="proc-link-btn"
-              onClick={buscar}
+              onClick={() => setTentativa((n) => n + 1)}
             >
               Tentar novamente
             </button>
