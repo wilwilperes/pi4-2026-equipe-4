@@ -5,6 +5,7 @@ import type { AppointmentHistoryQueryDto } from '../DTOs/appointment-history-que
 import type { PatientAppointmentsQueryDto } from '../DTOs/patient-appointments-query.dto.js';
 import type { RevertPayoutDto } from '../DTOs/revert-payout.dto.js';
 import type { FinancialReportQueryDto } from '../DTOs/financial-report-query.dto.js';
+import type { RegisterServicePaymentDto } from '../DTOs/register-service-payment.dto.js';
 
 export const APPOINTMENT_SERVICE_TOKEN = Symbol('IAppointmentService');
 
@@ -47,4 +48,8 @@ export interface IAppointmentService {
     userId: string,
   ): Promise<Response<AppointmentResponse>>;
   getFinancialReport(query: FinancialReportQueryDto): Promise<Response<FinancialReportResult>>;
+  registerPayment(
+    id: string,
+    dto: RegisterServicePaymentDto,
+  ): Promise<Response<AppointmentResponse>>;
 }

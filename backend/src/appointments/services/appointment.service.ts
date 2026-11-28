@@ -5,8 +5,9 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { StatusRepasse } from '@prisma/client';
+import { StatusPagamento, StatusRepasse } from '@prisma/client';
 import type { FinancialReportQueryDto } from '../DTOs/financial-report-query.dto.js';
+import type { RegisterServicePaymentDto } from '../DTOs/register-service-payment.dto.js';
 import type { FinancialReportResult } from '../interfaces/appointment.service.interface.js';
 import { parseDateBr } from '../../commons/date/date-br.js';
 import type { AppointmentHistoryQueryDto } from '../DTOs/appointment-history-query.dto.js';
@@ -385,6 +386,90 @@ export class AppointmentService implements IAppointmentService {
     };
 
     return Response.Ok<FinancialReportResult>(resultado, 'Relatório financeiro gerado com sucesso.');
+  }
+
+  async registerPayment(
+    id: string,
+    dto: RegisterServicePaymentDto,
+  ): Promise<Response<AppointmentResponse>> {
+    const record = await this.appointmentRepository.findById(id);
+    if (!record) {
+      throw new NotFoundException({
+        codigo: 'SERVICO_NAO_ENCONTRADO',
+        mensagem: 'Serviço realizado não encontrado.',
+      });
+    }
+
+    if (record.cancelado) {
+      throw new UnprocessableEntityException({
+        codigo: 'SERVICO_CANCELADO',
+        mensagem: 'Não é possível registrar pagamento para um serviço cancelado.',
+      });
+    }
+
+    const valorBruto = record.pagamento.valorBruto;
+    const taxaDesconto = record.pagamento.taxaDesconto;
+    const valorLiquido = roundCurrency(valorBruto - (valorBruto * taxaDesconto) / 100);
+
+    const valorPagoAtual = record.pagamento.valorPago ?? 0;
+    if (record.pagamento.status === StatusPagamento.PAGO || valorPagoAtual >= valorLiquido) {
+      throw new UnprocessableEntityException({
+        codigo: 'SERVICO_JA_QUITADO',
+        mensagem: 'O valor deste serviço já foi integralmente quitado.',
+      });
+    }
+
+    const novoValorPagoTotal = roundCurrency(valorPagoAtual + dto.valorPago);
+    if (novoValorPagoTotal > valorLiquido) {
+      throw new BadRequestException({
+        codigo: 'VALOR_EXCEDE_TOTAL',
+        mensagem: `O valor informado excede o saldo restante a pagar de R$ ${roundCurrency(valorLiquido - valorPagoAtual)}.`,
+      });
+    }
+
+    let dataPagamento = new Date();
+    if (dto.dataPagamento) {
+      const parsed = parseDateBr(dto.dataPagamento);
+      if (!parsed) {
+        throw new BadRequestException({
+          codigo: 'DATA_INVALIDA',
+          mensagem: 'Data de pagamento deve usar o formato DD/MM/AAAA.',
+        });
+      }
+      dataPagamento = parsed;
+    }
+
+    const statusPagamento =
+      novoValorPagoTotal >= valorLiquido
+        ? StatusPagamento.PAGO
+        : StatusPagamento.PARCIAL;
+
+    const percentualProfissional = record.regraAplicada.porcentagemProfissional;
+    const novoValorProfissional = roundCurrency((novoValorPagoTotal * percentualProfissional) / 100);
+    const novoValorClinica = roundCurrency(novoValorPagoTotal - novoValorProfissional);
+
+    const updated = await this.appointmentRepository.updatePayment(id, {
+      valorPago: novoValorPagoTotal,
+      formaPagamento: dto.formaPagamento,
+      statusPagamento,
+      dataPagamento,
+      valorProfissional: novoValorProfissional,
+      valorClinica: novoValorClinica,
+    });
+
+    const response = AppointmentResponse.fromAppointment(
+      {
+        ...updated,
+        pacienteSnapshot: updated.pacienteSnapshot,
+        procedimentoSnapshot: updated.procedimentoSnapshot,
+        pagamento: updated.pagamento,
+        regraAplicada: updated.regraAplicada,
+        financeiroCalculado: updated.financeiroCalculado,
+      },
+      record.profissional.nome,
+    );
+
+    return Response.Ok(response, 'Pagamento registrado com sucesso.');
   }
 
   private toFilters(

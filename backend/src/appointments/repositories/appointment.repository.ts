@@ -6,6 +6,7 @@ import type {
   CreateAppointmentData,
   IAppointmentRepository,
   RevertPayoutData,
+  UpdateServicePaymentData,
 } from '../interfaces/appointment.repository.interface.js';
 import { PrismaService } from '../../prisma/services/prisma.service.js';
 
@@ -73,6 +74,28 @@ export class AppointmentRepository implements IAppointmentRepository {
           motivo: data.motivo,
           estornadoPorId: data.estornadoPorId,
           dataHora: data.dataHora,
+        },
+      },
+    });
+  }
+
+  updatePayment(id: string, data: UpdateServicePaymentData) {
+    return this.prisma.servicoRealizado.update({
+      where: { id },
+      data: {
+        pagamento: {
+          update: {
+            valorPago: data.valorPago,
+            forma: data.formaPagamento,
+            status: data.statusPagamento,
+            dataPagamento: data.dataPagamento,
+          },
+        },
+        financeiroCalculado: {
+          update: {
+            valorProfissional: data.valorProfissional,
+            valorClinica: data.valorClinica,
+          },
         },
       },
     });

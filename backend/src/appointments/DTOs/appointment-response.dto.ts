@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import type {
   FormaPagamento,
+  StatusPagamento,
   StatusRepasse,
   TipoPaciente,
 } from '@prisma/client';
@@ -49,6 +50,12 @@ export class AppointmentResponse {
   @ApiProperty({ example: 180.0 })
   valorLiquido: number;
 
+  @ApiProperty({ example: 0.0 })
+  valorPago: number;
+
+  @ApiProperty({ example: 'PENDENTE' })
+  statusPagamento: StatusPagamento;
+
   @ApiProperty({ example: true })
   insumosClinica: boolean;
 
@@ -83,6 +90,8 @@ export class AppointmentResponse {
         forma: FormaPagamento;
         valorBruto: number;
         taxaDesconto: number;
+        status?: StatusPagamento;
+        valorPago?: number | null;
       };
       regraAplicada: {
         usouInsumosClinica: boolean;
@@ -119,6 +128,8 @@ export class AppointmentResponse {
     response.valorLiquido = roundCurrency(
       valorBruto - (valorBruto * taxaDesconto) / 100,
     );
+    response.valorPago = appointment.pagamento.valorPago ?? 0;
+    response.statusPagamento = appointment.pagamento.status ?? 'PENDENTE';
     response.insumosClinica = appointment.regraAplicada.usouInsumosClinica;
     response.percentualAplicado =
       appointment.regraAplicada.porcentagemProfissional;

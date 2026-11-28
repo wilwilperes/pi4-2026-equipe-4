@@ -2,6 +2,7 @@ import type {
   FormaPagamento,
   Prisma,
   ServicoRealizado,
+  StatusPagamento,
   StatusRepasse,
   TipoPaciente,
 } from '@prisma/client';
@@ -49,6 +50,15 @@ export interface RevertPayoutData {
   dataHora: Date;
 }
 
+export interface UpdateServicePaymentData {
+  valorPago: number;
+  formaPagamento: FormaPagamento;
+  statusPagamento: StatusPagamento;
+  dataPagamento: Date;
+  valorProfissional: number;
+  valorClinica: number;
+}
+
 export interface IAppointmentRepository {
   create(data: CreateAppointmentData): Promise<ServicoRealizado>;
   findMany(filters: AppointmentFilters): Promise<AppointmentWithRelations[]>;
@@ -57,4 +67,5 @@ export interface IAppointmentRepository {
   cancel(id: string): Promise<ServicoRealizado>;
   markAsPaid(id: string, dataRepasse: Date): Promise<ServicoRealizado>;
   revertPayout(id: string, data: RevertPayoutData): Promise<ServicoRealizado>;
+  updatePayment(id: string, data: UpdateServicePaymentData): Promise<ServicoRealizado>;
 }
