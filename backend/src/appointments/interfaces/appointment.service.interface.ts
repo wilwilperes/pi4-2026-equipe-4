@@ -4,6 +4,7 @@ import type { AppointmentResponse } from '../DTOs/appointment-response.dto.js';
 import type { AppointmentHistoryQueryDto } from '../DTOs/appointment-history-query.dto.js';
 import type { PatientAppointmentsQueryDto } from '../DTOs/patient-appointments-query.dto.js';
 import type { RevertPayoutDto } from '../DTOs/revert-payout.dto.js';
+import type { FinancialReportQueryDto } from '../DTOs/financial-report-query.dto.js';
 
 export const APPOINTMENT_SERVICE_TOKEN = Symbol('IAppointmentService');
 
@@ -11,6 +12,18 @@ export interface AppointmentIdentifiers {
   profissionalId: string;
   procedimentoId: string;
   pacienteId: string;
+}
+
+export interface FinancialReportResult {
+  periodo: { inicio: string; fim: string };
+  quantidadeServicos: number;
+  totalLiquido: number;
+  totalClinica: number;
+  totalProfissionais: number;
+  totalRepassesPagos: number;
+  totalRepassesPendentes: number;
+  servicos: AppointmentResponse[];
+  mensagem?: string;
 }
 
 export interface IAppointmentService {
@@ -33,4 +46,5 @@ export interface IAppointmentService {
     dto: RevertPayoutDto,
     userId: string,
   ): Promise<Response<AppointmentResponse>>;
+  getFinancialReport(query: FinancialReportQueryDto): Promise<Response<FinancialReportResult>>;
 }

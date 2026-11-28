@@ -6,6 +6,8 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { StatusRepasse } from '@prisma/client';
+import type { FinancialReportQueryDto } from '../DTOs/financial-report-query.dto.js';
+import type { FinancialReportResult } from '../interfaces/appointment.service.interface.js';
 import { parseDateBr } from '../../commons/date/date-br.js';
 import type { AppointmentHistoryQueryDto } from '../DTOs/appointment-history-query.dto.js';
 import type { PatientAppointmentsQueryDto } from '../DTOs/patient-appointments-query.dto.js';
@@ -340,6 +342,49 @@ export class AppointmentService implements IAppointmentService {
       ),
       'Repasse estornado com sucesso.',
     );
+  }
+
+  async getFinancialReport(query: FinancialReportQueryDto): Promise<Response<FinancialReportResult>> {
+    const filters = this.toFilters({ inicio: query.inicio, fim: query.fim, profissionalId: query.profissionalId });
+    const records = await this.appointmentRepository.findMany(filters);
+    const servicos = records.map((record) =>
+      AppointmentResponse.fromAppointment(record, record.profissional.nome),
+    );
+
+    let totalLiquido = 0;
+    let totalClinica = 0;
+    let totalProfissionais = 0;
+    let totalRepassesPagos = 0;
+    let totalRepassesPendentes = 0;
+
+    for (const s of servicos) {
+      totalLiquido += s.valorLiquido;
+      if (s.statusRepasse === StatusRepasse.ESTORNADO) {
+        totalClinica += s.valorClinica + s.valorProfissional;
+      } else {
+        totalClinica += s.valorClinica;
+        totalProfissionais += s.valorProfissional;
+        if (s.statusRepasse === StatusRepasse.PAGO) {
+          totalRepassesPagos += s.valorProfissional;
+        } else if (s.statusRepasse === StatusRepasse.PENDENTE) {
+          totalRepassesPendentes += s.valorProfissional;
+        }
+      }
+    }
+
+    const resultado: FinancialReportResult = {
+      periodo: { inicio: query.inicio, fim: query.fim },
+      quantidadeServicos: servicos.length,
+      totalLiquido: roundCurrency(totalLiquido),
+      totalClinica: roundCurrency(totalClinica),
+      totalProfissionais: roundCurrency(totalProfissionais),
+      totalRepassesPagos: roundCurrency(totalRepassesPagos),
+      totalRepassesPendentes: roundCurrency(totalRepassesPendentes),
+      servicos,
+      ...(servicos.length === 0 ? { mensagem: 'Não existem serviços realizados no período selecionado.' } : {}),
+    };
+
+    return Response.Ok<FinancialReportResult>(resultado, 'Relatório financeiro gerado com sucesso.');
   }
 
   private toFilters(
