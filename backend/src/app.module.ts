@@ -11,6 +11,7 @@ import { ProfessionalsModule } from './professionals/modules/professionals.modul
 import { PatientsModule } from './patients/modules/patients.module.js';
 import { AppointmentsModule } from './appointments/modules/appointments.module.js';
 import { EmailModule } from './email/modules/email.module.js';
+import { LgpdModule } from './lgpd/modules/lgpd.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { EmailModule } from './email/modules/email.module.js';
     PatientsModule,
     AppointmentsModule,
     EmailModule,
+    LgpdModule,
   ],
   controllers: [AppController],
   providers: [AppService],
