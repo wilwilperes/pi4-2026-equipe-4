@@ -110,6 +110,7 @@ async function main(): Promise<void> {
             email,
             cro: `CRO-SP ${croNumber}`,
             especialidade: ['Clínica Geral', 'Ortodontia'],
+            fotoUrl: '/uploads/defaults/destista_homem_01.jpg',
             ativo: true,
             anonimizado: false,
             criadoEm: new Date(),

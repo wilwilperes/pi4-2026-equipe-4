@@ -66,6 +66,7 @@ model Usuario {
   funcoes             Funcao[]
   ativo               Boolean            @default(true)
   anonimizado         Boolean            @default(false)
+  fotoUrl             String?            @map("foto_url")
   criadoEm            DateTime           @map("criado_em")
   servicosRegistrados ServicoRealizado[] @relation("AtendenteRegistro")
   solicitacoesLgpd    SolicitacaoLgpd[]  @relation("SolicitacoesUsuario")
@@ -82,6 +83,7 @@ model Profissional {
   especialidade    String[]
   ativo            Boolean            @default(true)
   anonimizado      Boolean            @default(false)
+  fotoUrl          String?            @map("foto_url")
   criadoEm         DateTime           @map("criado_em")
   dadosBancarios   DadosBancarios?    @map("dados_bancarios")
   contratos        Contrato[]
@@ -120,6 +122,7 @@ model Paciente {
   id           String             @id @default(auto()) @map("_id") @db.ObjectId
   nome         String
   cpf          String
+  fotoUrl      String?            @map("foto_url")
   anonimizado  Boolean            @default(false)
   criadoEm     DateTime           @map("criado_em")
   servicos     ServicoRealizado[]

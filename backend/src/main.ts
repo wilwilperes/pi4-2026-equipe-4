@@ -1,6 +1,8 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import express from 'express';
+import { resolve } from 'path';
 import { AppModule } from './app.module.js';
 import { ResponseExceptionFilter } from './commons/response/response-exception.filter.js';
 
@@ -10,6 +12,9 @@ async function bootstrap() {
   app.enableCors({
     origin: 'http://localhost:5173',
   });
+
+  const uploadsPath = resolve(process.cwd(), 'uploads');
+  app.use('/uploads', express.static(uploadsPath));
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.useGlobalFilters(new ResponseExceptionFilter());

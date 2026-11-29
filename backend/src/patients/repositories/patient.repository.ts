@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/services/prisma.service.js';
+import { deletePhysicalPhoto } from '../../commons/utils/upload.utils.js';
 import type {
   CreatePatientData,
   IPatientRepository,
@@ -40,16 +41,30 @@ export class PatientRepository implements IPatientRepository {
       data: {
         ...(data.nome !== undefined ? { nome: data.nome } : {}),
         ...(data.cpf !== undefined ? { cpf: data.cpf.replace(/\D/g, '') } : {}),
+        ...(data.fotoUrl !== undefined ? { fotoUrl: data.fotoUrl } : {}),
       },
     });
   }
 
-  anonymize(id: string) {
+  updatePhoto(id: string, fotoUrl: string | null) {
+    return this.prisma.paciente.update({
+      where: { id },
+      data: { fotoUrl },
+    });
+  }
+
+  async anonymize(id: string) {
+    const paciente = await this.prisma.paciente.findUnique({ where: { id } });
+    if (paciente?.fotoUrl) {
+      deletePhysicalPhoto(paciente.fotoUrl);
+    }
+
     return this.prisma.paciente.update({
       where: { id },
       data: {
         nome: 'Paciente anonimizado',
         cpf: `ANONIMIZADO-${id}`,
+        fotoUrl: null,
         anonimizado: true,
       },
     });

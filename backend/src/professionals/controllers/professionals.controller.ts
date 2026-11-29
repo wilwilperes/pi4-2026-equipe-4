@@ -8,10 +8,16 @@ import {
   Patch,
   Post,
   Put,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
 import {
   ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
   ApiParam,
   ApiResponse,
   ApiTags,
@@ -19,6 +25,13 @@ import {
 import { Funcao } from '@prisma/client';
 import type { Response } from '../../commons/response/response.js';
 import { ParseMongoIdPipe } from '../../commons/pipes/parse-mongo-id.pipe.js';
+import {
+  UPLOADS_DIR,
+  ensureUploadsDirs,
+  generatePhotoFilename,
+  imageFileFilter,
+} from '../../commons/utils/upload.utils.js';
+import type { UploadedFileDto } from '../../commons/utils/uploaded-file.dto.js';
 import { Roles } from '../../users/decorators/roles.decorator.js';
 import { AdminGuard } from '../../users/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../users/guards/jwt-auth.guard.js';
@@ -197,5 +210,59 @@ export class ProfessionalsController {
     @Param('procedimentoId', new ParseMongoIdPipe('procedimentoId')) procedimentoId: string,
   ): Promise<Response<{ profissionalId: string; procedimentoId: string; removido: boolean }>> {
     return this.professionalService.removeRepassRule(profissionalId, procedimentoId);
+  }
+
+  @Post('upload-professional-photo/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Funcao.ADMIN)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (_req: unknown, _file: unknown, cb: (error: Error | null, destination: string) => void) => {
+          ensureUploadsDirs();
+          cb(null, UPLOADS_DIR);
+        },
+        filename: (req: any, file: any, cb: (error: Error | null, filename: string) => void) => {
+          cb(null, generatePhotoFilename('prof', req.params.id, file.originalname));
+        },
+      }),
+      fileFilter: imageFileFilter as any,
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @ApiParam({ name: 'id', description: 'ObjectId do profissional' })
+  @ApiResponse({ status: 200, description: 'Foto do profissional atualizada com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Arquivo inválido ou ausente.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente ADMIN pode alterar foto do profissional.' })
+  @ApiResponse({ status: 404, description: 'Profissional não encontrado.' })
+  async uploadPhoto(
+    @Param('id', ParseMongoIdPipe) id: string,
+    @UploadedFile() file: UploadedFileDto,
+  ): Promise<Response<ProfessionalResponse>> {
+    return this.professionalService.updatePhoto(id, file);
+  }
+
+  @Delete('remove-professional-photo/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Funcao.ADMIN)
+  @ApiParam({ name: 'id', description: 'ObjectId do profissional' })
+  @ApiResponse({ status: 200, description: 'Foto do profissional removida com sucesso.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente ADMIN pode remover foto do profissional.' })
+  @ApiResponse({ status: 404, description: 'Profissional não encontrado.' })
+  async removePhoto(
+    @Param('id', ParseMongoIdPipe) id: string,
+  ): Promise<Response<ProfessionalResponse>> {
+    return this.professionalService.deletePhoto(id);
   }
 }

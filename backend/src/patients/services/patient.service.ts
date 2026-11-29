@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Response } from '../../commons/response/response.js';
+import { deletePhysicalPhoto } from '../../commons/utils/upload.utils.js';
+import type { UploadedFileDto } from '../../commons/utils/uploaded-file.dto.js';
 import { CreatePatientDto } from '../DTOs/create-patient.dto.js';
 import { PatientResponse } from '../DTOs/patient-response.dto.js';
 import { UpdatePatientDto } from '../DTOs/update-patient.dto.js';
@@ -76,6 +78,50 @@ export class PatientService implements IPatientService {
     return Response.Ok(
       PatientResponse.fromPatient(patient),
       'Paciente atualizado com sucesso.',
+    );
+  }
+
+  async updatePhoto(
+    id: string,
+    file?: UploadedFileDto,
+  ): Promise<Response<PatientResponse>> {
+    if (!file) {
+      throw new BadRequestException('Nenhum arquivo de imagem enviado.');
+    }
+
+    const existingPatient = await this.patientRepository.findById(id);
+    if (!existingPatient) {
+      throw new NotFoundException('Paciente não encontrado.');
+    }
+
+    if (existingPatient.fotoUrl) {
+      deletePhysicalPhoto(existingPatient.fotoUrl);
+    }
+
+    const relativeUrl = `/uploads/${file.filename}`;
+    const updated = await this.patientRepository.updatePhoto(id, relativeUrl);
+
+    return Response.Ok(
+      PatientResponse.fromPatient(updated),
+      'Foto do paciente atualizada com sucesso.',
+    );
+  }
+
+  async deletePhoto(id: string): Promise<Response<PatientResponse>> {
+    const existingPatient = await this.patientRepository.findById(id);
+    if (!existingPatient) {
+      throw new NotFoundException('Paciente não encontrado.');
+    }
+
+    if (existingPatient.fotoUrl) {
+      deletePhysicalPhoto(existingPatient.fotoUrl);
+    }
+
+    const updated = await this.patientRepository.updatePhoto(id, null);
+
+    return Response.Ok(
+      PatientResponse.fromPatient(updated),
+      'Foto do paciente removida com sucesso.',
     );
   }
 

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/services/prisma.service.js';
+import { deletePhysicalPhoto } from '../../commons/utils/upload.utils.js';
 import {
   CreateUserData,
   IUserRepository,
@@ -47,7 +48,15 @@ export class UserRepository implements IUserRepository {
         ...(data.salt !== undefined ? { salt: data.salt } : {}),
         ...(data.funcoes !== undefined ? { funcoes: data.funcoes } : {}),
         ...(data.ativo !== undefined ? { ativo: data.ativo } : {}),
+        ...(data.fotoUrl !== undefined ? { fotoUrl: data.fotoUrl } : {}),
       },
+    });
+  }
+
+  updatePhoto(id: string, fotoUrl: string | null) {
+    return this.prisma.usuario.update({
+      where: { id },
+      data: { fotoUrl },
     });
   }
 
@@ -59,6 +68,26 @@ export class UserRepository implements IUserRepository {
     return this.prisma.usuario.update({
       where: { id },
       data: { senhaHash, salt },
+    });
+  }
+
+  async anonymize(id: string) {
+    const user = await this.prisma.usuario.findUnique({ where: { id } });
+    if (user?.fotoUrl) {
+      deletePhysicalPhoto(user.fotoUrl);
+    }
+
+    return this.prisma.usuario.update({
+      where: { id },
+      data: {
+        nome: 'Usuário Anonimizado',
+        email: `anonimizado-${id}@anonimizado.com`,
+        senhaHash: 'ANONIMIZADO',
+        salt: 'ANONIMIZADO',
+        fotoUrl: null,
+        ativo: false,
+        anonimizado: true,
+      },
     });
   }
 }

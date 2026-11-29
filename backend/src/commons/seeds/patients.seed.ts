@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
+import { ensureUploadsDirs } from '../utils/upload.utils.js';
 import { objectIdFromCode } from './seed-helpers.ts';
 
 export const patientsData = [
@@ -66,12 +67,22 @@ export const patientsData = [
 ];
 
 export async function seedPatients(prisma: PrismaClient): Promise<void> {
-  for (const row of patientsData) {
+  ensureUploadsDirs();
+  const defaultPhotos = [
+    '/uploads/defaults/destista_homem_01.jpg',
+    '/uploads/defaults/dentista_mulher_01.jpg',
+    '/uploads/defaults/dentista_mulher_02.png',
+  ];
+
+  for (let index = 0; index < patientsData.length; index++) {
+    const row = patientsData[index];
     const id = objectIdFromCode('paciente', row._id);
+    const fotoUrl = defaultPhotos[index % defaultPhotos.length];
 
     const scalarData = {
       nome: row.nome,
       cpf: row.cpf,
+      fotoUrl,
       anonimizado: false,
       criadoEm: new Date(row.criado_em),
     };

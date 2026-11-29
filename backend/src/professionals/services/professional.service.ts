@@ -7,6 +7,8 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { Response } from '../../commons/response/response.js';
+import { deletePhysicalPhoto } from '../../commons/utils/upload.utils.js';
+import type { UploadedFileDto } from '../../commons/utils/uploaded-file.dto.js';
 import {
   PROCEDURE_REPOSITORY_TOKEN,
   type IProcedureRepository,
@@ -451,6 +453,50 @@ export class ProfessionalService implements IProfessionalService {
         removido: true,
       },
       'Regra de repasse removida com sucesso. Serviços já registrados não são alterados.',
+    );
+  }
+
+  async updatePhoto(
+    id: string,
+    file?: UploadedFileDto,
+  ): Promise<Response<ProfessionalResponse>> {
+    if (!file) {
+      throw new BadRequestException('Nenhum arquivo de imagem enviado.');
+    }
+
+    const existingProf = await this.professionalRepository.findById(id);
+    if (!existingProf) {
+      throw new NotFoundException('Profissional não encontrado.');
+    }
+
+    if (existingProf.fotoUrl) {
+      deletePhysicalPhoto(existingProf.fotoUrl);
+    }
+
+    const relativeUrl = `/uploads/${file.filename}`;
+    const updated = await this.professionalRepository.updatePhoto(id, relativeUrl);
+
+    return Response.Ok(
+      ProfessionalResponse.fromProfessional(updated),
+      'Foto do profissional atualizada com sucesso.',
+    );
+  }
+
+  async deletePhoto(id: string): Promise<Response<ProfessionalResponse>> {
+    const existingProf = await this.professionalRepository.findById(id);
+    if (!existingProf) {
+      throw new NotFoundException('Profissional não encontrado.');
+    }
+
+    if (existingProf.fotoUrl) {
+      deletePhysicalPhoto(existingProf.fotoUrl);
+    }
+
+    const updated = await this.professionalRepository.updatePhoto(id, null);
+
+    return Response.Ok(
+      ProfessionalResponse.fromProfessional(updated),
+      'Foto do profissional removida com sucesso.',
     );
   }
 }

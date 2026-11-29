@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/services/prisma.service.js';
+import { deletePhysicalPhoto } from '../../commons/utils/upload.utils.js';
 import type {
   CreateProfessionalData,
   IProfessionalRepository,
@@ -73,10 +74,20 @@ export class ProfessionalRepository implements IProfessionalRepository {
     if (data.contratos !== undefined) {
       updateData.contratos = { set: data.contratos };
     }
+    if (data.fotoUrl !== undefined) {
+      updateData.fotoUrl = data.fotoUrl;
+    }
 
     return this.prisma.profissional.update({
       where: { id },
       data: updateData,
+    });
+  }
+
+  updatePhoto(id: string, fotoUrl: string | null) {
+    return this.prisma.profissional.update({
+      where: { id },
+      data: { fotoUrl },
     });
   }
 
@@ -91,6 +102,24 @@ export class ProfessionalRepository implements IProfessionalRepository {
     return this.prisma.profissional.update({
       where: { id },
       data: { contratos: { set: rules } },
+    });
+  }
+
+  async anonymize(id: string) {
+    const prof = await this.prisma.profissional.findUnique({ where: { id } });
+    if (prof?.fotoUrl) {
+      deletePhysicalPhoto(prof.fotoUrl);
+    }
+
+    return this.prisma.profissional.update({
+      where: { id },
+      data: {
+        nome: 'Profissional Anonimizado',
+        email: `anonimizado-${id}@anonimizado.com`,
+        cro: `ANONIMIZADO-${id}`,
+        fotoUrl: null,
+        anonimizado: true,
+      },
     });
   }
 }

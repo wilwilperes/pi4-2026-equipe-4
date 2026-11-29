@@ -1,4 +1,5 @@
 import type { Response } from '../../commons/response/response.js';
+import type { UploadedFileDto } from '../../commons/utils/uploaded-file.dto.js';
 import type { CreateProfessionalDto } from '../DTOs/create-professional.dto.js';
 import type { ProfessionalResponse } from '../DTOs/professional-response.dto.js';
 import type { SetRepassRuleDto } from '../DTOs/set-repass-rule.dto.js';
@@ -25,6 +26,8 @@ export interface IProfessionalService {
   getAllInactive(): Promise<Response<ProfessionalResponse[]>>;
   getById(id: string): Promise<Response<ProfessionalResponse>>;
   update(id: string, dto: UpdateProfessionalDto): Promise<Response<ProfessionalResponse>>;
+  updatePhoto(id: string, file?: UploadedFileDto): Promise<Response<ProfessionalResponse>>;
+  deletePhoto(id: string): Promise<Response<ProfessionalResponse>>;
   deactivate(id: string): Promise<Response<{ id: string; ativo: boolean }>>;
   activate(id: string): Promise<Response<{ id: string; ativo: boolean }>>;
   getRepassRules(profissionalId: string): Promise<Response<RepassRuleResponse[]>>;
