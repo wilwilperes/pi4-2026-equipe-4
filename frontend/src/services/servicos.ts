@@ -20,6 +20,9 @@ export interface ServicoAtendimento {
   valorBruto: number;
   taxaDesconto: number;
   valorLiquido: number;
+  valorPago?: number;
+  statusPagamento?: string;
+  clienteQuitou?: boolean;
   insumosClinica: boolean;
   percentualAplicado: number;
   valorProfissional: number;
@@ -27,11 +30,41 @@ export interface ServicoAtendimento {
   statusRepasse: 'PENDENTE' | 'PAGO' | 'ESTORNADO';
   dataRepasse: string | null;
   cancelado: boolean;
+  repasses?: RepasseItem[];
+}
+
+// Adaptado para suportar o novo formato do backend onde repasses pendentes vêm na lista 'repasses'
+export interface RepassePendenteItem {
+  id: string;
+  servicoRealizadoId: string;
+  dataAtendimento: string;
+  dataGeracao: string;
+  professional: { id: string; nome: string };
+  procedure: { id: string; nome: string };
+  pacienteNome: string;
+  valorBaseRecebido: number;
+  percentualAplicado: number;
+  valorProfissional: number;
+  valorClinica: number;
+  status: 'PENDENTE' | 'PAGO' | 'ESTORNADO';
+  dataPagamento: string | null;
+}
+
+export interface RepasseItem {
+  id: string;
+  valorBaseRecebido: number;
+  percentualAplicado: number;
+  valorProfissional: number;
+  valorClinica: number;
+  status: 'PENDENTE' | 'PAGO' | 'ESTORNADO';
+  dataGeracao: string;
+  dataPagamento: string | null;
 }
 
 export interface ListaServicos {
   total: number;
   servicos: ServicoAtendimento[];
+  repasses?: RepassePendenteItem[];
   mensagem?: string;
 }
 
@@ -62,12 +95,52 @@ export function listarServicos(
   return api.get<ListaServicos>(`/servicos${montarQuery(filtros)}`);
 }
 
-export function listarRepassesPendentes(
+// Adaptado: no backend novo, a rota de repasses pendentes retorna a lista de repasses
+// individuais em 'repasses'. Fazemos a conversão aqui para manter compatibilidade com
+// as telas existentes sem precisar reescrever componentes visuais.
+export async function listarRepassesPendentes(
   filtros?: Pick<FiltrosServicos, 'inicio' | 'fim' | 'profissionalId'>,
 ): Promise<ListaServicos> {
-  return api.get<ListaServicos>(
+  const resposta = await api.get<ListaServicos>(
     `/repasses/pendentes${montarQuery(filtros)}`,
   );
+
+  if (Array.isArray(resposta.repasses)) {
+    const convertidos: ServicoAtendimento[] = resposta.repasses.map((r) => ({
+      id: r.id,
+      dataAtendimento: r.dataAtendimento,
+      professional: r.professional,
+      procedure: r.procedure,
+      pacienteId: '',
+      pacienteNome: r.pacienteNome,
+      pacienteCpf: '',
+      pacienteTipo: 'PARTICULAR',
+      formaPagamento: 'PIX',
+      valorBruto: r.valorBaseRecebido,
+      taxaDesconto: 0,
+      valorLiquido: r.valorBaseRecebido,
+      valorPago: r.valorBaseRecebido,
+      statusPagamento: 'PAGO',
+      clienteQuitou: true,
+      insumosClinica: false,
+      percentualAplicado: r.percentualAplicado,
+      valorProfissional: r.valorProfissional,
+      valorClinica: r.valorClinica,
+      statusRepasse: r.status,
+      dataRepasse: r.dataPagamento,
+      cancelado: false,
+    }));
+
+    return {
+      total: resposta.total,
+      servicos: convertidos,
+      repasses: resposta.repasses,
+      mensagem: resposta.mensagem,
+    };
+  }
+
+  // Garante que 'servicos' nunca seja undefined mesmo em respostas inesperadas
+  return { ...resposta, servicos: resposta.servicos ?? [] };
 }
 
 export function buscarServico(id: string): Promise<ServicoAtendimento> {

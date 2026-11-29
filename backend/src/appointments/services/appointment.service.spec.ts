@@ -47,6 +47,12 @@ describe('AppointmentService - registerPayment', () => {
     appointmentRepository = {
       findById: vi.fn(),
       updatePayment: vi.fn(),
+      createRepasse: vi.fn(),
+      findRepassesByServico: vi.fn().mockResolvedValue([]),
+      markAsPaid: vi.fn(),
+      markRepasseAsPaid: vi.fn(),
+      findRepasseById: vi.fn(),
+      findPendingRepasses: vi.fn().mockResolvedValue([]),
     };
     professionalRepository = {};
     procedureRepository = {};
@@ -163,6 +169,62 @@ describe('AppointmentService - registerPayment', () => {
       valorPago: 50,
       formaPagamento: 'PIX',
     })).rejects.toThrow(UnprocessableEntityException);
+  });
+
+  it('deve criar um novo registro de Repasse na collection dedicada e reabrir pendência se já estava pago', async () => {
+    const record = mockServiceRecord({
+      statusRepasse: StatusRepasse.PAGO,
+      dataRepasse: new Date('2026-11-15T10:00:00Z'),
+      pagamento: {
+        forma: 'PIX' as const,
+        valorBruto: 500,
+        taxaDesconto: 0,
+        status: StatusPagamento.PARCIAL,
+        valorPago: 200,
+        parcelas: [],
+      },
+    });
+    vi.mocked(appointmentRepository.findById!).mockResolvedValue(record as any);
+    vi.mocked(appointmentRepository.updatePayment!).mockImplementation(async (_id, data) => ({
+      ...record,
+      pagamento: { ...record.pagamento, valorPago: data.valorPago, status: data.statusPagamento },
+      financeiroCalculado: { valorProfissional: data.valorProfissional, valorClinica: data.valorClinica },
+      statusRepasse: data.statusRepasse ?? record.statusRepasse,
+    } as any));
+
+    const res = await service.registerPayment(record.id, {
+      valorPago: 100,
+      formaPagamento: 'PIX',
+    });
+
+    expect(appointmentRepository.createRepasse).toHaveBeenCalledWith({
+      servicoRealizadoId: record.id,
+      profissionalId: record.profissionalId,
+      valorBaseRecebido: 100,
+      percentualAplicado: 50,
+      valorProfissional: 50, // 50% de 100
+      valorClinica: 50,
+      status: StatusRepasse.PENDENTE,
+      dataGeracao: expect.any(Date),
+    });
+    expect(res.data?.statusRepasse).toBe(StatusRepasse.PENDENTE);
+  });
+
+  it('deve quitar os repasses pendentes ao chamar payRepasse', async () => {
+    const record = mockServiceRecord({
+      statusRepasse: StatusRepasse.PENDENTE,
+    });
+    vi.mocked(appointmentRepository.findById!).mockResolvedValue(record as any);
+    vi.mocked(appointmentRepository.markAsPaid!).mockResolvedValue(record as any);
+    vi.mocked(appointmentRepository.findRepassesByServico!).mockResolvedValue([
+      { id: 'rep1', status: StatusRepasse.PENDENTE, dataGeracao: new Date() } as any,
+      { id: 'rep2', status: StatusRepasse.PENDENTE, dataGeracao: new Date() } as any,
+    ]);
+
+    await service.payRepasse(record.id);
+
+    expect(appointmentRepository.markRepasseAsPaid).toHaveBeenCalledWith('rep1', expect.any(Date));
+    expect(appointmentRepository.markRepasseAsPaid).toHaveBeenCalledWith('rep2', expect.any(Date));
   });
 
   it('deve lançar NotFoundException se o serviço não existir', async () => {

@@ -4,7 +4,9 @@ import type {
   AppointmentFilters,
   AppointmentWithRelations,
   CreateAppointmentData,
+  CreateRepasseData,
   IAppointmentRepository,
+  RepasseWithRelations,
   RevertPayoutData,
   UpdateServicePaymentData,
 } from '../interfaces/appointment.repository.interface.js';
@@ -29,6 +31,7 @@ export class AppointmentRepository implements IAppointmentRepository {
       include: {
         profissional: { select: { id: true, nome: true } },
         procedimentoRef: { select: { id: true, nome: true } },
+        repasses: true,
       },
       orderBy: { dataAtendimento: 'desc' },
     });
@@ -38,12 +41,37 @@ export class AppointmentRepository implements IAppointmentRepository {
     return this.findMany({ ...filters, statusRepasse: StatusRepasse.PENDENTE });
   }
 
+  findPendingRepasses(filters: { inicio?: Date; fim?: Date; profissionalId?: string }): Promise<RepasseWithRelations[]> {
+    return this.prisma.repasse.findMany({
+      where: {
+        status: StatusRepasse.PENDENTE,
+        ...(filters.inicio || filters.fim
+          ? { dataGeracao: { ...(filters.inicio ? { gte: filters.inicio } : {}), ...(filters.fim ? { lte: filters.fim } : {}) } }
+          : {}),
+        ...(filters.profissionalId ? { profissionalId: filters.profissionalId } : {}),
+      },
+      include: {
+        profissional: { select: { id: true, nome: true } },
+        servicoRealizado: {
+          select: {
+            id: true,
+            dataAtendimento: true,
+            pacienteSnapshot: true,
+            procedimentoSnapshot: true,
+          },
+        },
+      },
+      orderBy: { dataGeracao: 'desc' },
+    });
+  }
+
   findById(id: string): Promise<AppointmentWithRelations | null> {
     return this.prisma.servicoRealizado.findUnique({
       where: { id },
       include: {
         profissional: { select: { id: true, nome: true } },
         procedimentoRef: { select: { id: true, nome: true } },
+        repasses: true,
       },
     });
   }
@@ -97,7 +125,47 @@ export class AppointmentRepository implements IAppointmentRepository {
             valorClinica: data.valorClinica,
           },
         },
+        ...(data.statusRepasse ? { statusRepasse: data.statusRepasse } : {}),
       },
+    });
+  }
+
+  createRepasse(data: CreateRepasseData) {
+    return this.prisma.repasse.create({
+      data: {
+        servicoRealizadoId: data.servicoRealizadoId,
+        profissionalId: data.profissionalId,
+        valorBaseRecebido: data.valorBaseRecebido,
+        percentualAplicado: data.percentualAplicado,
+        valorProfissional: data.valorProfissional,
+        valorClinica: data.valorClinica,
+        status: data.status ?? StatusRepasse.PENDENTE,
+        dataGeracao: data.dataGeracao,
+        dataPagamento: data.dataPagamento,
+      },
+    });
+  }
+
+  findRepasseById(id: string) {
+    return this.prisma.repasse.findUnique({
+      where: { id },
+    });
+  }
+
+  markRepasseAsPaid(id: string, dataPagamento: Date) {
+    return this.prisma.repasse.update({
+      where: { id },
+      data: {
+        status: StatusRepasse.PAGO,
+        dataPagamento,
+      },
+    });
+  }
+
+  findRepassesByServico(servicoRealizadoId: string) {
+    return this.prisma.repasse.findMany({
+      where: { servicoRealizadoId },
+      orderBy: { dataGeracao: 'asc' },
     });
   }
 

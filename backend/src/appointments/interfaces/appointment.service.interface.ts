@@ -1,6 +1,6 @@
 import type { Response } from '../../commons/response/response.js';
 import type { CreateAppointmentDto } from '../DTOs/create-appointment.dto.js';
-import type { AppointmentResponse } from '../DTOs/appointment-response.dto.js';
+import type { AppointmentResponse, RepasseListItemResponse } from '../DTOs/appointment-response.dto.js';
 import type { AppointmentHistoryQueryDto } from '../DTOs/appointment-history-query.dto.js';
 import type { PatientAppointmentsQueryDto } from '../DTOs/patient-appointments-query.dto.js';
 import type { RevertPayoutDto } from '../DTOs/revert-payout.dto.js';
@@ -34,7 +34,7 @@ export interface IAppointmentService {
     ids: AppointmentIdentifiers,
   ): Promise<Response<AppointmentResponse>>;
   getHistory(query: AppointmentHistoryQueryDto): Promise<Response<{ total: number; servicos: AppointmentResponse[]; mensagem?: string }>>;
-  getPendingRepasse(query: AppointmentHistoryQueryDto): Promise<Response<{ total: number; servicos: AppointmentResponse[]; mensagem?: string }>>;
+  getPendingRepasse(query: AppointmentHistoryQueryDto): Promise<Response<{ total: number; repasses: RepasseListItemResponse[]; mensagem?: string }>>;
   findById(id: string): Promise<Response<AppointmentResponse>>;
   getHistoryByPatient(
     pacienteId: string,
