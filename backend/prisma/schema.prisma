@@ -66,6 +66,7 @@ model Usuario {
   funcoes             Funcao[]
   ativo               Boolean            @default(true)
   anonimizado         Boolean            @default(false)
+  fotoUrl             String?            @map("foto_url")
   criadoEm            DateTime           @map("criado_em")
   servicosRegistrados ServicoRealizado[] @relation("AtendenteRegistro")
   solicitacoesLgpd    SolicitacaoLgpd[]  @relation("SolicitacoesUsuario")
@@ -82,10 +83,12 @@ model Profissional {
   especialidade    String[]
   ativo            Boolean            @default(true)
   anonimizado      Boolean            @default(false)
+  fotoUrl          String?            @map("foto_url")
   criadoEm         DateTime           @map("criado_em")
   dadosBancarios   DadosBancarios?    @map("dados_bancarios")
   contratos        Contrato[]
   servicos         ServicoRealizado[]
+  repasses         Repasse[]
   solicitacoesLgpd SolicitacaoLgpd[]  @relation("SolicitacoesProfissional")
 
   @@map("profissionais")
@@ -119,6 +122,7 @@ model Paciente {
   id           String             @id @default(auto()) @map("_id") @db.ObjectId
   nome         String
   cpf          String
+  fotoUrl      String?            @map("foto_url")
   anonimizado  Boolean            @default(false)
   criadoEm     DateTime           @map("criado_em")
   servicos     ServicoRealizado[]
@@ -148,6 +152,7 @@ model ServicoRealizado {
   repasseEstorno       RepasseEstorno?     @map("repasse_estorno")
   criadoEm             DateTime            @map("criado_em")
   cancelado            Boolean             @default(false)
+  repasses             Repasse[]
 
   // Índices para os filtros das rotas financeiras (ver docs/indices-filtros.pdf)
   @@index([dataAtendimento, profissionalId])
@@ -202,6 +207,27 @@ type RepasseEstorno {
   motivo         String   @map("motivo")
   estornadoPorId String   @map("estornado_por_id") @db.ObjectId
   dataHora       DateTime @map("data_hora")
+}
+
+model Repasse {
+  id                 String           @id @default(auto()) @map("_id") @db.ObjectId
+  servicoRealizadoId String           @map("servico_realizado_id") @db.ObjectId
+  servicoRealizado   ServicoRealizado @relation(fields: [servicoRealizadoId], references: [id], onDelete: Cascade)
+  profissionalId     String           @map("profissional_id") @db.ObjectId
+  profissional       Profissional     @relation(fields: [profissionalId], references: [id], onDelete: Restrict)
+  valorBaseRecebido  Float            @map("valor_base_recebido")
+  percentualAplicado Float            @map("percentual_aplicado")
+  valorProfissional  Float            @map("valor_profissional")
+  valorClinica       Float            @map("valor_clinica")
+  status             StatusRepasse    @default(PENDENTE)
+  dataGeracao        DateTime         @map("data_geracao")
+  dataPagamento      DateTime?        @map("data_pagamento")
+  repasseEstorno     RepasseEstorno?  @map("repasse_estorno")
+
+  @@index([profissionalId, status])
+  @@index([servicoRealizadoId])
+  @@index([status, dataGeracao])
+  @@map("repasses")
 }
 
 model SolicitacaoLgpd {

@@ -3,6 +3,7 @@ import { api } from './api';
 
 const ROTAS = {
   listar: '/procedures/getall-procedures',
+  buscar: (id: string) => `/procedures/get-procedure/${id}`,
   cadastrar: '/procedures/create-procedure',
   editar: (id: string) => `/procedures/update-procedure/${id}`,
   excluir: (id: string) => `/procedures/delete-procedure/${id}`,
@@ -12,9 +13,8 @@ export function listarProcedimentos(): Promise<Procedimento[]> {
   return api.get<Procedimento[]>(ROTAS.listar);
 }
 
-export async function buscarProcedimento(id: string): Promise<Procedimento | null> {
-  const lista = await listarProcedimentos();
-  return lista.find((p) => p.id === id) ?? null;
+export function buscarProcedimento(id: string): Promise<Procedimento> {
+  return api.get<Procedimento>(ROTAS.buscar(id));
 }
 
 export function cadastrarProcedimento(dados: DadosProcedimento): Promise<Procedimento> {

@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import type { EmailJobMetadata } from '../interfaces/email-job.interface.js';
 
 export class SendEmailDto {
   @ApiProperty({ example: 'user@example.com' })
@@ -26,4 +27,8 @@ export class SendEmailDto {
   @IsEmail()
   @IsOptional()
   from?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  metadata?: EmailJobMetadata;
 }

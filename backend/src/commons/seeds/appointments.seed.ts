@@ -90,8 +90,8 @@ export const appointmentsData = [
     procedimento_id: 'PROC03',
     paciente_id: 'PAC07',
     paciente_tipo: 'PARTICULAR',
-    status_repasse: 'PENDENTE',
-    data_repasse: 'null',
+    status_repasse: 'ESTORNADO',
+    data_repasse: '2026-09-26T17:00:00Z',
   },
   {
     _id: 'SR08',

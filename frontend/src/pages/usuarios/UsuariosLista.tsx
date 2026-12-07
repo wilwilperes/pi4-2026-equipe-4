@@ -24,7 +24,6 @@ export default function UsuariosLista() {
   const toast = useToast();
 
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
-  const [local, setLocal] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
@@ -33,10 +32,7 @@ export default function UsuariosLista() {
 
   const buscar = useCallback(() => {
     listarUsuarios()
-      .then((r) => {
-        setUsuarios(r.usuarios);
-        setLocal(r.local);
-      })
+      .then(setUsuarios)
       .catch((e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível carregar os usuários.'))
       .finally(() => setCarregando(false));
   }, []);
@@ -97,13 +93,6 @@ export default function UsuariosLista() {
             disabled={vazio}
           />
         </label>
-
-        {local && !carregando && !erro && (
-          <p className="proc-note" role="status">
-            Lista provisória com os usuários da base inicial e os cadastrados nesta sessão, até a rota de listagem
-            de usuários ficar disponível no servidor.
-          </p>
-        )}
 
         {erro && (
           <div className="proc-alert" role="alert">

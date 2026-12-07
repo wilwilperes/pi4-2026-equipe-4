@@ -1,12 +1,14 @@
 import 'dotenv/config';
 import { PrismaClient, Funcao } from '@prisma/client';
 import { genSalt, hash } from 'bcrypt';
+import { ensureUploadsDirs } from '../utils/upload.utils.js';
 
 const ADMIN_NOME = process.env.ADMIN_NOME ?? 'Administrador';
 export const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@integrare.com';
 const ADMIN_SENHA = process.env.ADMIN_SENHA ?? 'admin123';
 
 export async function seedAdmin(prisma: PrismaClient): Promise<void> {
+  ensureUploadsDirs();
   const existente = await prisma.usuario.findUnique({
     where: { email: ADMIN_EMAIL },
   });
@@ -27,6 +29,7 @@ export async function seedAdmin(prisma: PrismaClient): Promise<void> {
       senhaHash,
       salt,
       funcoes: [Funcao.ADMIN],
+      fotoUrl: '/uploads/defaults/logo-integrare.png',
       ativo: true,
       criadoEm: new Date(),
     },

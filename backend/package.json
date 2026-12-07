@@ -13,7 +13,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main",
+    "start:prod": "npx prisma db push --skip-generate && node dist/main",
     "lint": "oxlint src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -34,7 +34,9 @@
     "cleanup:professionals": "tsx src/commons/cleanup/professionals.cleanup.ts",
     "cleanup:appointments": "tsx src/commons/cleanup/appointments.cleanup.ts",
     "cleanup:all": "tsx src/commons/cleanup/all.cleanup.ts",
-    "script:create-user": "docker run --rm -it --network pi4-2026-equipe-4_default -v \"$(pwd):/app\" -w /app -e DATABASE_URL=mongodb://db:27017/pi4?directConnection=true node:22-slim node src/commons/scripts/create-user.ts"
+    "script:create-user": "docker run --rm -it --network pi4-2026-equipe-4_default -v \"$(pwd):/app\" -w /app -e DATABASE_URL=mongodb://db:27017/pi4?directConnection=true node:22-slim node src/commons/scripts/create-user.ts",
+    "script:create-professional": "tsx src/commons/scripts/create-professional.ts",
+    "script:create-professional:docker": "docker run --rm -it --network pi4-2026-equipe-4_default -v \"$(pwd):/app\" -w /app -e DATABASE_URL=mongodb://db:27017/pi4?directConnection=true node:22-slim npx tsx src/commons/scripts/create-professional.ts"
   },
   "dependencies": {
     "@nestjs/bullmq": "^12.0.0",

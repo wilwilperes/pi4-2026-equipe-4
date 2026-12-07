@@ -10,8 +10,8 @@ import { ProceduresModule } from './procedures/modules/procedures.module.js';
 import { ProfessionalsModule } from './professionals/modules/professionals.module.js';
 import { PatientsModule } from './patients/modules/patients.module.js';
 import { AppointmentsModule } from './appointments/modules/appointments.module.js';
-import { FinanceModule } from './finance/modules/finance.module.js';
 import { EmailModule } from './email/modules/email.module.js';
+import { LgpdModule } from './lgpd/modules/lgpd.module.js';
 
 @Module({
   imports: [
@@ -24,8 +24,8 @@ import { EmailModule } from './email/modules/email.module.js';
     ProfessionalsModule,
     PatientsModule,
     AppointmentsModule,
-    FinanceModule,
     EmailModule,
+    LgpdModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -11,11 +11,15 @@ export class PatientResponse {
   @ApiProperty({ example: '12345678900' })
   cpf: string;
 
+  @ApiProperty({ example: '/uploads/patient_123.jpg', nullable: true })
+  fotoUrl: string | null;
+
   static fromPatient(patient: Paciente): PatientResponse {
     const response = new PatientResponse();
     response.id = patient.id;
     response.nome = patient.nome;
     response.cpf = patient.cpf;
+    response.fotoUrl = patient.fotoUrl ?? null;
     return response;
   }
 }

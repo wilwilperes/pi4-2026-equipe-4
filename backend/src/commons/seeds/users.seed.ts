@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
+import { ensureUploadsDirs } from '../utils/upload.utils.js';
 import {
   SENHA_TESTE,
   objectIdFromCode,
@@ -111,6 +112,7 @@ export const usersData = [
 ];
 
 export async function seedUsers(prisma: PrismaClient): Promise<void> {
+  ensureUploadsDirs();
   for (const row of usersData) {
     const id = objectIdFromCode('usuario', row._id);
     const senhaHash = await resolvePasswordHash(row);
@@ -121,6 +123,7 @@ export async function seedUsers(prisma: PrismaClient): Promise<void> {
       senhaHash,
       salt: row.salt,
       funcoes: parseFuncoes(row.funcoes),
+      fotoUrl: '/uploads/defaults/logo-integrare.png',
       ativo: row.ativo,
       anonimizado: false,
       criadoEm: new Date(row.criado_em),

@@ -8,10 +8,7 @@ export function mensagemErro(e: unknown, acao: string): string {
   if (rotaInexistente(e)) {
     return `Não foi possível ${acao}: essa função ainda não está disponível no servidor.`;
   }
-  if (e instanceof ApiError) {
-    if (e.status === 403) return `Você não tem permissão para ${acao}.`;
-    return e.message;
-  }
+  if (e instanceof ApiError) return e.message;
   return `Não foi possível ${acao}. Tente novamente.`;
 }
 

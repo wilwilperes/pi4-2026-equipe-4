@@ -1,5 +1,5 @@
 import { Body, Controller, HttpCode, Inject, Post } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from '../../commons/response/response.js';
 import { ForgotPasswordDto } from '../DTOs/forgot-password.dto.js';
 import { ResetPasswordDto } from '../DTOs/reset-password.dto.js';
@@ -20,13 +20,8 @@ export class PasswordResetController {
 
   @Post('forgot-password')
   @HttpCode(200)
-  @ApiOperation({
-    summary: 'Request password reset verification code by email',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'If the email exists, a verification code has been dispatched.',
-  })
+  @ApiResponse({ status: 200, description: 'Se o e-mail existir, um código de verificação foi enviado.' })
+  @ApiResponse({ status: 400, description: 'E-mail em formato inválido.' })
   async forgotPassword(
     @Body() dto: ForgotPasswordDto,
   ): Promise<Response<null>> {
@@ -35,13 +30,8 @@ export class PasswordResetController {
 
   @Post('verify-reset-code')
   @HttpCode(200)
-  @ApiOperation({
-    summary: 'Verify code and receive a temporary single-use reset token',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Code verified successfully, reset token returned.',
-  })
+  @ApiResponse({ status: 200, description: 'Código verificado com sucesso. Token temporário de redefinição retornado.' })
+  @ApiResponse({ status: 400, description: 'Código inválido, expirado ou já utilizado.' })
   async verifyResetCode(
     @Body() dto: VerifyResetCodeDto,
   ): Promise<Response<VerifyResetCodeResult>> {
@@ -50,13 +40,8 @@ export class PasswordResetController {
 
   @Post('reset-password')
   @HttpCode(200)
-  @ApiOperation({
-    summary: 'Reset password using the single-use reset token',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Password reset successfully.',
-  })
+  @ApiResponse({ status: 200, description: 'Senha redefinida com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Token de redefinição inválido, expirado ou já utilizado.' })
   async resetPassword(
     @Body() dto: ResetPasswordDto,
   ): Promise<Response<null>> {
