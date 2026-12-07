@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
+const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 const TOKEN_KEY = 'integrare.token';
 
 export const MENSAGEM_SESSAO_EXPIRADA = 'Sessão expirada. Faça login novamente.';
