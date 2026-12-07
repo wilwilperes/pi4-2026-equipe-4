@@ -54,12 +54,14 @@ function buildService({
   records = [mockServiceRecord()],
   sendMailImpl = vi.fn().mockResolvedValue(undefined),
   logCreate = vi.fn().mockResolvedValue({}),
+  logFindMany = vi.fn().mockResolvedValue([]),
   adminUser = { id: 'admin-id-001', funcoes: [Funcao.ADMIN], ativo: true },
 }: {
   profissionais?: any[];
   records?: any[];
   sendMailImpl?: ReturnType<typeof vi.fn>;
   logCreate?: ReturnType<typeof vi.fn>;
+  logFindMany?: ReturnType<typeof vi.fn>;
   adminUser?: any;
 } = {}) {
   const prisma = {
@@ -68,6 +70,7 @@ function buildService({
     },
     logAuditoria: {
       create: logCreate,
+      findMany: logFindMany,
     },
     usuario: {
       findFirst: vi.fn().mockResolvedValue(adminUser),
@@ -379,5 +382,128 @@ describe('DentistReportService — RF010', () => {
       await expect(service.sendAutomaticMonthlyReports()).resolves.not.toThrow();
     });
   });
-});
 
+  describe('Seleção de dentistas pelo Administrador', () => {
+    it('consulta apenas os dentistas selecionados em profissionalIds (sem duplicar o profissionalId legado)', async () => {
+      const { service, prisma } = buildService();
+
+      await service.sendManualReports(
+        {
+          inicio: '01/09/2026',
+          fim: '30/09/2026',
+          profissionalIds: ['507f1f77bcf86cd799439012', '507f1f77bcf86cd799439013'],
+          profissionalId: '507f1f77bcf86cd799439012',
+        },
+        'admin-id-001',
+      );
+
+      expect(prisma.profissional.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: { in: ['507f1f77bcf86cd799439012', '507f1f77bcf86cd799439013'] } },
+        }),
+      );
+    });
+
+    it('avalia todos os dentistas quando nenhum é selecionado', async () => {
+      const { service, prisma } = buildService();
+
+      await service.sendManualReports({ inicio: '01/09/2026', fim: '30/09/2026' }, 'admin-id-001');
+
+      expect(prisma.profissional.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: {} }),
+      );
+    });
+
+    it('retorna destinatário e data de cada envio para auditoria', async () => {
+      const { service } = buildService({
+        profissionais: [mockProfissional({ email: ' dentista@test.com ' })],
+        records: [mockServiceRecord()],
+      });
+
+      const result = await service.sendManualReports(
+        { inicio: '01/09/2026', fim: '30/09/2026' },
+        'admin-id-001',
+      );
+
+      expect(result.data?.enviados).toHaveLength(1);
+      expect(result.data?.enviados[0]).toMatchObject({
+        profissionalId: '507f1f77bcf86cd799439012',
+        destinatario: 'dentista@test.com',
+      });
+      expect(Number.isNaN(Date.parse(result.data!.enviados[0].enviadoEm))).toBe(false);
+    });
+
+    it('FA01: bloqueia o dentista sem e-mail e segue enviando aos demais selecionados', async () => {
+      const sendMailImpl = vi.fn().mockResolvedValue(undefined);
+      const semEmail = mockProfissional({ id: '507f1f77bcf86cd799439013', nome: 'Dra. Sem E-mail', email: '   ' });
+      const comEmail = mockProfissional();
+
+      const { service } = buildService({
+        profissionais: [semEmail, comEmail],
+        records: [mockServiceRecord()],
+        sendMailImpl,
+      });
+
+      const result = await service.sendManualReports(
+        {
+          inicio: '01/09/2026',
+          fim: '30/09/2026',
+          profissionalIds: [semEmail.id, comEmail.id],
+        },
+        'admin-id-001',
+      );
+
+      expect(sendMailImpl).toHaveBeenCalledOnce();
+      expect(sendMailImpl).toHaveBeenCalledWith(expect.objectContaining({ to: comEmail.email }));
+      expect(result.data?.enviadosComSucesso).toBe(1);
+      expect(result.data?.pendenciasSemEmail).toEqual([
+        expect.objectContaining({ profissionalId: semEmail.id, nome: 'Dra. Sem E-mail' }),
+      ]);
+    });
+  });
+
+  describe('FA01 — listagem de pendências de e-mail para o Administrador', () => {
+    it('lista dentistas ativos sem e-mail com a data da última pendência registrada', async () => {
+      const ultima = new Date(Date.UTC(2026, 9, 1, 12));
+      const logFindMany = vi.fn().mockResolvedValue([
+        { registroId: '507f1f77bcf86cd799439013', criadoEm: ultima },
+        { registroId: '507f1f77bcf86cd799439013', criadoEm: new Date(Date.UTC(2026, 8, 1)) },
+      ]);
+
+      const { service, prisma } = buildService({
+        profissionais: [
+          mockProfissional(),
+          mockProfissional({ id: '507f1f77bcf86cd799439013', nome: 'Dra. Sem E-mail', email: '' }),
+          mockProfissional({ id: '507f1f77bcf86cd799439014', nome: 'Dr. Nunca Avisado', email: 'invalido' }),
+        ],
+        logFindMany,
+      });
+
+      const result = await service.listEmailPendencies();
+
+      expect(prisma.profissional.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { ativo: true } }),
+      );
+      expect(result.data).toEqual([
+        expect.objectContaining({
+          profissionalId: '507f1f77bcf86cd799439013',
+          ultimaPendenciaEm: ultima.toISOString(),
+        }),
+        expect.objectContaining({
+          profissionalId: '507f1f77bcf86cd799439014',
+          ultimaPendenciaEm: null,
+        }),
+      ]);
+    });
+
+    it('retorna lista vazia sem consultar a auditoria quando todos têm e-mail', async () => {
+      const logFindMany = vi.fn();
+      const { service } = buildService({ profissionais: [mockProfissional()], logFindMany });
+
+      const result = await service.listEmailPendencies();
+
+      expect(result.data).toEqual([]);
+      expect(logFindMany).not.toHaveBeenCalled();
+    });
+  });
+});

@@ -5,6 +5,7 @@ import { mensagemErro } from '../services/comum';
 import {
   enviarRelatoriosDentistas,
   gerarRelatorioFinanceiro,
+  temEmailValido,
   type RelatorioFinanceiro,
   type ResumoEnvioRelatorios,
 } from '../services/relatorios';
@@ -67,7 +68,7 @@ function montarPrevia(dentista: Profissional, relatorio: RelatorioFinanceiro): s
 
 function bloqueioEnvio(dentista: Profissional, relatorio: RelatorioFinanceiro | null): string | null {
   if (!dentista.ativo) return 'Dentistas desativados não recebem relatório.';
-  if (!dentista.email?.includes('@')) return 'Cadastre um e-mail para o dentista antes de enviar o relatório.';
+  if (!temEmailValido(dentista.email)) return 'Cadastre um e-mail para o dentista antes de enviar o relatório.';
   if (relatorio && relatorio.quantidadeServicos === 0) {
     return 'Não há atendimentos no período selecionado, então nenhum e-mail seria enviado.';
   }

@@ -24,6 +24,7 @@ import {
 } from '../interfaces/email.service.interface.js';
 import type { EmailJobData } from '../interfaces/email-job.interface.js';
 import type {
+  DentistEmailPendencyItem,
   DentistReportSummaryResult,
   SendDentistReportsDto,
 } from '../DTOs/send-dentist-reports.dto.js';
@@ -32,6 +33,15 @@ import {
   renderDentistReportHtml,
   renderDentistReportText,
 } from '../templates/dentist-report.template.js';
+
+export const ACAO_PENDENCIA_SEM_EMAIL = 'PENDENCIA_DENTISTA_SEM_EMAIL';
+export const ACAO_ENVIO_RELATORIO = 'ENVIO_RELATORIO_EMAIL_DENTISTA';
+const MOTIVO_SEM_EMAIL = 'Dentista ativo sem e-mail cadastrado';
+
+export function hasValidEmail(email: string | null | undefined): email is string {
+  const valor = email?.trim() ?? '';
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
+}
 
 @Injectable()
 export class DentistReportService implements IDentistReportService, OnModuleInit {
@@ -119,7 +129,12 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
       inicioStr: dto.inicio,
       fimStr: dto.fim,
       adminUserId,
-      profissionalId: dto.profissionalId,
+      profissionalIds: [
+        ...new Set([
+          ...(dto.profissionalIds ?? []),
+          ...(dto.profissionalId ? [dto.profissionalId] : []),
+        ]),
+      ],
     });
 
     return Response.Ok(summary, 'Relatórios de dentistas processados com sucesso.');
@@ -162,15 +177,15 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
     inicioStr: string;
     fimStr: string;
     adminUserId: string;
-    profissionalId?: string;
+    profissionalIds?: string[];
     isAutomatic?: boolean;
   }): Promise<DentistReportSummaryResult> {
-    const { inicio, fim, inicioStr, fimStr, adminUserId, profissionalId } = params;
+    const { inicio, fim, inicioStr, fimStr, adminUserId } = params;
+    const profissionalIds = params.profissionalIds ?? [];
 
     const profissionais = await this.prisma.profissional.findMany({
-      where: {
-        ...(profissionalId ? { id: profissionalId } : {}),
-      },
+      where: profissionalIds.length > 0 ? { id: { in: profissionalIds } } : {},
+      orderBy: { nome: 'asc' },
     });
 
     const summary: DentistReportSummaryResult = {
@@ -179,6 +194,7 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
       enviadosComSucesso: 0,
       ignoradosSemServicos: 0,
       ignoradosInativos: 0,
+      enviados: [],
       pendenciasSemEmail: [],
     };
 
@@ -188,25 +204,28 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
         continue;
       }
 
-      if (!p.email || !p.email.includes('@')) {
+      if (!hasValidEmail(p.email)) {
+        const registradoEm = new Date();
         summary.pendenciasSemEmail.push({
           profissionalId: p.id,
           nome: p.nome,
-          motivo: 'Dentista ativo sem e-mail cadastrado',
+          motivo: MOTIVO_SEM_EMAIL,
+          registradoEm: registradoEm.toISOString(),
         });
 
         await this.prisma.logAuditoria.create({
           data: {
             usuarioId: adminUserId,
-            acao: 'PENDENCIA_DENTISTA_SEM_EMAIL',
+            acao: ACAO_PENDENCIA_SEM_EMAIL,
             registroTipo: 'PROFISSIONAL',
             registroId: p.id,
             detalhes: JSON.stringify({
               profissionalNome: p.nome,
               motivo: 'Dentista sem e-mail cadastrado para envio de relatório',
               periodo: { inicio: inicioStr, fim: fimStr },
+              automatico: Boolean(params.isAutomatic),
             }),
-            criadoEm: new Date(),
+            criadoEm: registradoEm,
           },
         });
 
@@ -272,8 +291,10 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
         servicos,
       });
 
+      const destinatario = p.email.trim();
+
       await this.emailService.sendMail({
-        to: p.email,
+        to: destinatario,
         subject: `Relatório Financeiro de Atendimentos (${inicioStr} a ${fimStr}) - Clínica Integrare`,
         html,
         text,
@@ -286,14 +307,17 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
         },
       });
 
+      const enviadoEm = new Date();
+
       await this.prisma.logAuditoria.create({
         data: {
           usuarioId: adminUserId,
-          acao: 'ENVIO_RELATORIO_EMAIL_DENTISTA',
+          acao: ACAO_ENVIO_RELATORIO,
           registroTipo: 'PROFISSIONAL',
           registroId: p.id,
           detalhes: JSON.stringify({
-            destinatario: p.email,
+            destinatario,
+            dataEnvio: enviadoEm.toISOString(),
             profissionalNome: p.nome,
             periodo: { inicio: inicioStr, fim: fimStr },
             quantidadeServicos: servicos.length,
@@ -302,13 +326,57 @@ export class DentistReportService implements IDentistReportService, OnModuleInit
             totalPendente: totais.totalPendente,
             automatico: Boolean(params.isAutomatic),
           }),
-          criadoEm: new Date(),
+          criadoEm: enviadoEm,
         },
       });
 
+      summary.enviados.push({
+        profissionalId: p.id,
+        nome: p.nome,
+        destinatario,
+        enviadoEm: enviadoEm.toISOString(),
+      });
       summary.enviadosComSucesso++;
     }
 
     return summary;
+  }
+
+  async listEmailPendencies(): Promise<Response<DentistEmailPendencyItem[]>> {
+    const ativos = await this.prisma.profissional.findMany({
+      where: { ativo: true },
+      orderBy: { nome: 'asc' },
+    });
+
+    const semEmail = ativos.filter((p) => !hasValidEmail(p.email));
+
+    if (semEmail.length === 0) {
+      return Response.Ok([], 'Nenhuma pendência de e-mail encontrada.');
+    }
+
+    const logs = await this.prisma.logAuditoria.findMany({
+      where: {
+        acao: ACAO_PENDENCIA_SEM_EMAIL,
+        registroId: { in: semEmail.map((p) => p.id) },
+      },
+      orderBy: { criadoEm: 'desc' },
+    });
+
+    const ultimaPorProfissional = new Map<string, Date>();
+    for (const log of logs) {
+      if (log.registroId && !ultimaPorProfissional.has(log.registroId)) {
+        ultimaPorProfissional.set(log.registroId, log.criadoEm);
+      }
+    }
+
+    const pendencias = semEmail.map((p) => ({
+      profissionalId: p.id,
+      nome: p.nome,
+      cro: p.cro,
+      motivo: MOTIVO_SEM_EMAIL,
+      ultimaPendenciaEm: ultimaPorProfissional.get(p.id)?.toISOString() ?? null,
+    }));
+
+    return Response.Ok(pendencias, 'Pendências de e-mail dos dentistas ativos.');
   }
 }

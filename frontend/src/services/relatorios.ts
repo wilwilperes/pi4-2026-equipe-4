@@ -25,10 +25,33 @@ export interface EnvioRelatorioFiltros {
   profissionalId?: string;
 }
 
+export interface EnvioRelatoriosPayload {
+  inicio: string;
+  fim: string;
+  profissionalId?: string;
+  profissionalIds?: string[];
+}
+
 export interface PendenciaEnvio {
   profissionalId: string;
   nome: string;
   motivo: string;
+  registradoEm?: string;
+}
+
+export interface EnvioRealizado {
+  profissionalId: string;
+  nome: string;
+  destinatario: string;
+  enviadoEm: string;
+}
+
+export interface PendenciaEmailDentista {
+  profissionalId: string;
+  nome: string;
+  cro: string;
+  motivo: string;
+  ultimaPendenciaEm: string | null;
 }
 
 export interface ResumoEnvioRelatorios {
@@ -37,9 +60,18 @@ export interface ResumoEnvioRelatorios {
   enviadosComSucesso: number;
   ignoradosSemServicos: number;
   ignoradosInativos: number;
+  enviados?: EnvioRealizado[];
   pendenciasSemEmail: PendenciaEnvio[];
 }
 
-export function enviarRelatoriosDentistas(filtros: EnvioRelatorioFiltros): Promise<ResumoEnvioRelatorios> {
-  return api.post<ResumoEnvioRelatorios>('/relatorios/send-dentist-reports', filtros);
+export function enviarRelatoriosDentistas(payload: EnvioRelatoriosPayload): Promise<ResumoEnvioRelatorios> {
+  return api.post<ResumoEnvioRelatorios>('/relatorios/send-dentist-reports', payload);
+}
+
+export function listarPendenciasEmail(): Promise<PendenciaEmailDentista[]> {
+  return api.get<PendenciaEmailDentista[]>('/relatorios/dentist-report-pendencies');
+}
+
+export function temEmailValido(email?: string | null): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email?.trim() ?? '');
 }

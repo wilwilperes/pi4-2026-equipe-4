@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Inject,
   Post,
   Request,
@@ -17,7 +18,11 @@ import { Roles } from '../../users/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../../users/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../users/guards/roles.guard.js';
 import type { AuthenticatedRequest } from '../../users/strategies/jwt.strategy.js';
-import { SendDentistReportsDto, type DentistReportSummaryResult } from '../DTOs/send-dentist-reports.dto.js';
+import {
+  SendDentistReportsDto,
+  type DentistEmailPendencyItem,
+  type DentistReportSummaryResult,
+} from '../DTOs/send-dentist-reports.dto.js';
 import {
   DENTIST_REPORT_SERVICE_TOKEN,
   type IDentistReportService,
@@ -47,5 +52,18 @@ export class DentistReportController {
     @Request() request: AuthenticatedRequest,
   ): Promise<Response<DentistReportSummaryResult>> {
     return this.dentistReportService.sendManualReports(dto, request.user.id);
+  }
+
+  @Get('dentist-report-pendencies')
+  @Roles(Funcao.ADMIN)
+  @ApiResponse({
+    status: 200,
+    description:
+      'Lista os dentistas ativos sem e-mail cadastrado (FA01), com a data da última pendência registrada.',
+  })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente ADMIN pode consultar as pendências.' })
+  async listEmailPendencies(): Promise<Response<DentistEmailPendencyItem[]>> {
+    return this.dentistReportService.listEmailPendencies();
   }
 }

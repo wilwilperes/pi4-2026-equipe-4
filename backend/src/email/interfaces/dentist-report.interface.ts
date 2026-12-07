@@ -1,5 +1,6 @@
 import type { Response } from '../../commons/response/response.js';
 import type {
+  DentistEmailPendencyItem,
   DentistReportSummaryResult,
   SendDentistReportsDto,
 } from '../DTOs/send-dentist-reports.dto.js';
@@ -13,4 +14,6 @@ export interface IDentistReportService {
   ): Promise<Response<DentistReportSummaryResult>>;
 
   sendAutomaticMonthlyReports(): Promise<DentistReportSummaryResult>;
+
+  listEmailPendencies(): Promise<Response<DentistEmailPendencyItem[]>>;
 }
