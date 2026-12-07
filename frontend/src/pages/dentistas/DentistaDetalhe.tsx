@@ -1,20 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ConfirmDialog from '../../components/ConfirmDialog';
-import Layout from '../../components/Layout';
+import EnvioRelatorioModal from '../../components/EnvioRelatorioModal';
+import { LinhaErro, LinhasCarregando, LinhaVazia } from '../../components/EstadosTela';
 import IconButton from '../../components/IconButton';
-import { ChevronLeftIcon, PencilIcon, PowerIcon } from '../../components/icons';
+import { ChevronLeftIcon, MailIcon, PencilIcon, PowerIcon, ToothIcon } from '../../components/icons';
+import ProfilePhoto from '../../components/ProfilePhoto';
+import Layout from '../../components/Layout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ApiError } from '../../services/api';
 import { mensagemErro } from '../../services/comum';
 import {
-  AVISO_DENTISTAS_LOCAL,
-  desativarDentista,
+  alterarStatusDentista,
   buscarDentista,
-  editarDentista,
+  enviarFotoDentista,
+  removerFotoDentista,
+  salvarEdicaoDentista,
 } from '../../services/dentistas';
 import { listarProcedimentos } from '../../services/procedimentos';
+import {
+  formatarMoeda,
+  listarServicos,
+  ROTULO_STATUS_REPASSE,
+  type ServicoAtendimento,
+} from '../../services/servicos';
 import type { DadosDentista, Procedimento, Profissional } from '../../types';
 import DentistaForm from './DentistaForm';
 
@@ -25,85 +35,156 @@ export default function DentistaDetalhe() {
   const toast = useToast();
   const { user } = useAuth();
   const isAdmin = user?.funcoes.includes('ADMIN') ?? false;
+
   const [dentista, setDentista] = useState<Profissional | null>(null);
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
-  const [salvando, setSalvando] = useState(false);
-  const [confirmarDesativar, setConfirmarDesativar] = useState(false);
-  const [desativando, setDesativando] = useState(false);
 
-  const editando = isAdmin && params.get('editar') === '1';
-  function setEditando(ativo: boolean) {
-    setParams(ativo ? { editar: '1' } : {}, { replace: true });
+  const [salvando, setSalvando] = useState(false);
+  const [erroFormulario, setErroFormulario] = useState<string | null>(null);
+  const [versaoFormulario, setVersaoFormulario] = useState(0);
+  const [confirmarStatus, setConfirmarStatus] = useState(false);
+  const [alterandoStatus, setAlterandoStatus] = useState(false);
+  const [enviandoRelatorio, setEnviandoRelatorio] = useState(false);
+
+  const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
+  const [carregandoServicos, setCarregandoServicos] = useState(isAdmin);
+  const [erroServicos, setErroServicos] = useState<string | null>(null);
+  const [tentativaServicos, setTentativaServicos] = useState(0);
+
+  const editando = isAdmin && Boolean(dentista?.ativo) && params.get('editar') === '1';
+
+  function setEditando(ligar: boolean) {
+    setErroFormulario(null);
+    setParams(ligar ? { editar: '1' } : {}, { replace: true });
   }
 
   useEffect(() => {
+    let ativo = true;
+
     Promise.all([buscarDentista(id), listarProcedimentos()])
       .then(([profissional, listaProcedimentos]) => {
+        if (!ativo) return;
         setDentista(profissional);
         setProcedimentos(listaProcedimentos);
       })
-      .catch((errorBusca) => {
-        setErro(
-          errorBusca instanceof ApiError
-            ? errorBusca.message
-            : 'Não foi possível carregar os dados do dentista.',
-        );
+      .catch((e) => {
+        if (!ativo) return;
+        if (e instanceof ApiError && (e.status === 404 || e.status === 400)) {
+          setErro('Dentista não encontrado.');
+        } else {
+          setErro(e instanceof ApiError ? e.message : 'Não foi possível carregar os dados do dentista.');
+        }
       })
-      .finally(() => setCarregando(false));
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
   }, [id]);
 
-  async function salvar(dados: DadosDentista) {
+  useEffect(() => {
+    if (!isAdmin) return;
+    let ativo = true;
+
+    async function carregarServicos() {
+      setCarregandoServicos(true);
+      setErroServicos(null);
+      try {
+        const resultado = await listarServicos({ profissionalId: id });
+        if (ativo) setServicos(resultado.servicos.filter((servico) => !servico.cancelado));
+      } catch (e) {
+        if (ativo) setErroServicos(e instanceof ApiError ? e.message : 'Não foi possível carregar os serviços.');
+      } finally {
+        if (ativo) setCarregandoServicos(false);
+      }
+    }
+
+    void carregarServicos();
+
+    return () => {
+      ativo = false;
+    };
+  }, [id, isAdmin, tentativaServicos]);
+
+  function abrirServico(servico: ServicoAtendimento) {
+    navigate(`/dentistas/${id}/servicos/${servico.id}`, { state: { servico } });
+  }
+
+  async function salvar(dados: DadosDentista, arquivo: File | null, removerFoto: boolean) {
     if (!dentista) return;
     setSalvando(true);
-    setErro(null);
+    setErroFormulario(null);
+
     try {
-      const atualizado = await editarDentista(dentista.id, dados);
-      setDentista(atualizado);
-      setEditando(false);
-      toast.sucesso('Dentista atualizado neste navegador.');
-    } catch (error) {
-      setErro(mensagemErro(error, 'salvar as alterações'));
+      const { falhas } = await salvarEdicaoDentista(dentista, dados);
+      if (arquivo) await enviarFotoDentista(dentista.id, arquivo);
+      else if (removerFoto && dentista.fotoUrl) await removerFotoDentista(dentista.id);
+      const recarregado = await buscarDentista(dentista.id);
+      setDentista(recarregado);
+      setVersaoFormulario((v) => v + 1);
+
+      if (falhas.length === 0) {
+        setEditando(false);
+        toast.sucesso('Dentista atualizado com sucesso.');
+        return;
+      }
+
+      const detalhes = falhas
+        .map((falha) => {
+          const nome = procedimentos.find((p) => p.id === falha.procedimentoId)?.nome ?? 'procedimento';
+          return `${nome}: ${falha.mensagem}`;
+        })
+        .join(' ');
+      setErroFormulario(`Os dados foram salvos, mas algumas regras de repasse não foram atualizadas. ${detalhes}`);
+    } catch (e) {
+      setErroFormulario(mensagemErro(e, 'salvar as alterações'));
     } finally {
       setSalvando(false);
     }
   }
 
-  async function desativar() {
+  async function alterarStatus() {
     if (!dentista) return;
-    setDesativando(true);
+    const ativar = !dentista.ativo;
+    setAlterandoStatus(true);
+
     try {
-      const atualizado = await desativarDentista(dentista.id);
-      setDentista(atualizado);
-      toast.sucesso(`Dentista “${dentista.nome}” desativado neste navegador.`);
-    } catch (error) {
-      toast.erro(mensagemErro(error, 'desativar o dentista'));
+      const { ativo } = await alterarStatusDentista(dentista.id, ativar);
+      setDentista({ ...dentista, ativo });
+      if (!ativo) setEditando(false);
+      toast.sucesso(ativo ? `Dentista “${dentista.nome}” reativado.` : `Dentista “${dentista.nome}” desativado.`);
+    } catch (e) {
+      toast.erro(mensagemErro(e, ativar ? 'reativar o dentista' : 'desativar o dentista'));
     } finally {
-      setDesativando(false);
-      setConfirmarDesativar(false);
+      setAlterandoStatus(false);
+      setConfirmarStatus(false);
     }
   }
 
-  const procedimentosVinculados = dentista
-    ? dentista.procedimentoIds
-        .map((procedimentoId) => procedimentos.find((item) => item.id === procedimentoId))
-        .filter((item): item is Procedimento => Boolean(item))
-    : [];
+  const contratos = dentista?.contratos ?? [];
+  const repassePendente = servicos
+    .filter((servico) => servico.statusRepasse === 'PENDENTE')
+    .reduce((soma, servico) => soma + servico.valorProfissional, 0);
 
   return (
     <Layout
       title="Cirurgiões Dentistas"
-      subtitle={editando ? 'Edite as informações do profissional' : 'Lista de dentistas cadastrados no sistema'}
+      subtitle={editando ? 'Edite os dados e as regras de repasse do profissional' : 'Dados do profissional cadastrado no sistema'}
     >
       <div className="proc-form-page dentist-form-page dentist-detail-page">
-        <p className="dentist-local-notice" role="status">{AVISO_DENTISTAS_LOCAL}</p>
         <div className="dentist-detail-toolbar">
           {dentista ? (
             <span className={'status-pill' + (dentista.ativo ? '' : ' off')}>
               Status: {dentista.ativo ? 'Ativo' : 'Desativado'}
             </span>
-          ) : <span />}
+          ) : (
+            <span />
+          )}
+
           <div className="icon-group">
             <IconButton label="Voltar para dentistas" size="lg" onClick={() => navigate('/dentistas')}>
               <ChevronLeftIcon />
@@ -114,15 +195,26 @@ export default function DentistaDetalhe() {
                   label={editando ? 'Cancelar edição' : 'Editar dentista'}
                   size="lg"
                   ativo={editando}
+                  indisponivel={dentista.ativo ? undefined : 'Reative o dentista para editar'}
                   onClick={() => setEditando(!editando)}
                 >
                   <PencilIcon />
                 </IconButton>
-                {dentista.ativo && (
-                  <IconButton label="Desativar dentista" size="lg" onClick={() => setConfirmarDesativar(true)}>
-                    <PowerIcon />
-                  </IconButton>
-                )}
+                <IconButton
+                  label={dentista.ativo ? 'Desativar dentista' : 'Reativar dentista'}
+                  size="lg"
+                  onClick={() => setConfirmarStatus(true)}
+                >
+                  <PowerIcon />
+                </IconButton>
+                <IconButton
+                  label="Enviar relatório por e-mail"
+                  size="lg"
+                  indisponivel={dentista.ativo ? undefined : 'Dentistas desativados não recebem relatório'}
+                  onClick={() => setEnviandoRelatorio(true)}
+                >
+                  <MailIcon />
+                </IconButton>
               </>
             )}
           </div>
@@ -134,10 +226,12 @@ export default function DentistaDetalhe() {
           </p>
         )}
 
-        {erro && !editando && (
+        {erro && (
           <div className="proc-alert" role="alert">
             <span>{erro}</span>
-            <Link to="/dentistas" className="proc-link-btn">Voltar para a lista</Link>
+            <Link to="/dentistas" className="proc-link-btn">
+              Voltar para a lista
+            </Link>
           </div>
         )}
 
@@ -152,90 +246,205 @@ export default function DentistaDetalhe() {
           </div>
         )}
 
-        {dentista && (
-          editando ? (
-            <DentistaForm
-              key={`${editando}-${dentista.id}-${dentista.email}`}
-              inicial={dentista}
-              enviando={salvando}
-              erroServidor={erro}
-              submitLabel="Salvar alterações"
-              onSubmit={salvar}
-              onCancelar={() => setEditando(false)}
-            />
-          ) : (
-            <section className="dentist-detail-card">
-              <div className="dentist-profile">
-                <span className="dentist-avatar">
-                  {dentista.fotoPerfil ? (
-                    <img src={dentista.fotoPerfil} alt={`Foto de ${dentista.nome}`} />
-                  ) : (
-                    <span>{dentista.nome.trim().charAt(0).toUpperCase()}</span>
-                  )}
-                </span>
-                <div className="dentist-profile-main">
-                  <h2>{dentista.nome}</h2>
-                  <p>Especialidade: {dentista.especialidade || 'Não informada'}</p>
-                  <p>{dentista.cro}</p>
-                </div>
-                <div className="dentist-repass">
-                  <span>Repasse</span>
-                  <strong>{dentista.porcentagemRepasse}%</strong>
-                </div>
+        {dentista && editando && (
+          <DentistaForm
+            key={`${dentista.id}-${versaoFormulario}`}
+            inicial={dentista}
+            enviando={salvando}
+            erroServidor={erroFormulario}
+            submitLabel="Salvar alterações"
+            onSubmit={salvar}
+            onCancelar={() => setEditando(false)}
+          />
+        )}
+
+        {dentista && !editando && (
+          <section className="dentist-detail-card">
+            <div className="dentist-profile">
+              <ProfilePhoto
+                nome={dentista.nome}
+                fotoUrl={dentista.fotoUrl}
+                className="dentist-avatar"
+              />
+
+              <div className="dentist-profile-main">
+                <h2>{dentista.nome}</h2>
+                <p>
+                  Especialidade:{' '}
+                  {dentista.especialidade.length > 0 ? dentista.especialidade.join(', ') : 'Não informada'}
+                </p>
+                <p>{dentista.cro}</p>
               </div>
 
-              <div className="dentist-detail-field">
-                <span>E-mail</span>
-                <p>{dentista.email}</p>
+              <div className="dentist-repass">
+                <span>Contratos</span>
+                <strong>{contratos.length}</strong>
               </div>
+            </div>
 
-              {dentista.observacoes && (
-                <div className="dentist-detail-field">
-                  <span>Observações</span>
-                  <p>{dentista.observacoes}</p>
-                </div>
+            <div className="dentist-detail-field">
+              <span>E-mail</span>
+              <p>{dentista.email || 'Não informado'}</p>
+            </div>
+
+            <div className="dentist-detail-field">
+              <span>Dados bancários</span>
+              {dentista.dadosBancarios && Object.values(dentista.dadosBancarios).some(Boolean) ? (
+                <>
+                  {dentista.dadosBancarios.banco && <p>Banco: {dentista.dadosBancarios.banco}</p>}
+                  {dentista.dadosBancarios.agencia && <p>Agência: {dentista.dadosBancarios.agencia}</p>}
+                  {dentista.dadosBancarios.conta && <p>Conta: {dentista.dadosBancarios.conta}</p>}
+                  {dentista.dadosBancarios.pix && <p>PIX: {dentista.dadosBancarios.pix}</p>}
+                </>
+              ) : (
+                <p>Dados bancários não informados.</p>
               )}
+            </div>
 
-              <div className="dentist-detail-field">
-                <span>Procedimentos que o profissional realiza</span>
-                {procedimentosVinculados.length > 0 ? (
-                  <ul className="dentist-detail-procedures">
-                    {procedimentosVinculados.map((procedimento) => {
-                      const quantidade =
-                        dentista.quantidadesRealizadas.find((item) => item.procedimentoId === procedimento.id)
-                          ?.quantidade ?? 0;
-                      return (
-                        <li key={procedimento.id}>
-                          <span>{procedimento.nome}</span>
-                          <span className="dentist-procedure-count">
-                            Quantidade realizada <b>{quantidade}</b>
+            <div className="dentist-detail-field">
+              <span>Procedimentos contratados e percentuais de repasse</span>
+
+              {contratos.length > 0 ? (
+                <ul className="dentist-detail-procedures">
+                  {contratos.map((contrato) => {
+                    const procedimento = procedimentos.find((item) => item.id === contrato.procedimentoId);
+
+                    return (
+                      <li key={contrato.procedimentoId}>
+                        <span>
+                          {procedimento?.nome ?? 'Procedimento não encontrado'}
+                          {procedimento && !procedimento.ativo && (
+                            <span className="badge-off dentist-procedure-off">Desativado</span>
+                          )}
+                        </span>
+
+                        <span className="dentist-procedure-count">
+                          Repasse padrão: <b>{contrato.porcentagemPadrao}%</b>
+                        </span>
+
+                        <span className="dentist-procedure-count">
+                          Com insumo da clínica: <b>{contrato.porcentagemComInsumoClinica}%</b>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p>Nenhum procedimento contratado.</p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {isAdmin && dentista && !editando && (
+          <section className="patient-history" aria-labelledby="dentista-servicos-titulo">
+            <div className="dentist-services-head">
+              <h3 id="dentista-servicos-titulo" className="patient-history-title">
+                Serviços realizados
+              </h3>
+              {!carregandoServicos && !erroServicos && servicos.length > 0 && (
+                <span>
+                  {servicos.length} serviço(s) · repasse pendente <b>{formatarMoeda(repassePendente)}</b>
+                </span>
+              )}
+            </div>
+
+            <div className="report-table-wrap">
+              <table className="report-table" aria-busy={carregandoServicos}>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Paciente</th>
+                    <th>Procedimento</th>
+                    <th>Valor</th>
+                    <th>Repasse</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {carregandoServicos && <LinhasCarregando colunas={6} linhas={3} />}
+
+                  {!carregandoServicos &&
+                    !erroServicos &&
+                    servicos.map((servico) => (
+                      <tr
+                        key={servico.id}
+                        className="clickable-row"
+                        tabIndex={0}
+                        onClick={() => abrirServico(servico)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            abrirServico(servico);
+                          }
+                        }}
+                        aria-label={`Abrir serviço de ${servico.pacienteNome} em ${servico.dataAtendimento}`}
+                      >
+                        <td>{servico.dataAtendimento}</td>
+                        <td title={servico.pacienteNome}>{servico.pacienteNome}</td>
+                        <td title={servico.procedure.nome}>{servico.procedure.nome}</td>
+                        <td>{formatarMoeda(servico.valorBruto)}</td>
+                        <td>{formatarMoeda(servico.valorProfissional)}</td>
+                        <td>
+                          <span className={`report-status ${servico.statusRepasse.toLowerCase()}`}>
+                            {ROTULO_STATUS_REPASSE[servico.statusRepasse]}
                           </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <p>Nenhum procedimento vinculado.</p>
-                )}
-              </div>
-            </section>
-          )
+                        </td>
+                      </tr>
+                    ))}
+
+                  {!carregandoServicos && !erroServicos && servicos.length === 0 && (
+                    <LinhaVazia
+                      colunas={6}
+                      icone={<ToothIcon />}
+                      titulo="Nenhum serviço registrado"
+                      descricao="Os serviços realizados por este dentista aparecerão aqui."
+                    />
+                  )}
+
+                  {!carregandoServicos && erroServicos && (
+                    <LinhaErro
+                      colunas={6}
+                      titulo="Não foi possível carregar os serviços"
+                      mensagem={erroServicos}
+                      onTentarNovamente={() => setTentativaServicos((n) => n + 1)}
+                    />
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
         )}
       </div>
 
       <ConfirmDialog
-        aberto={confirmarDesativar}
-        titulo="Desativar dentista?"
-        confirmarLabel="Desativar"
-        processandoLabel="Desativando…"
-        processando={desativando}
+        aberto={confirmarStatus}
+        titulo={dentista?.ativo ? 'Desativar dentista?' : 'Reativar dentista?'}
+        confirmarLabel={dentista?.ativo ? 'Sim, desativar' : 'Sim, reativar'}
+        processando={alterandoStatus}
+        processandoLabel={dentista?.ativo ? 'Desativando…' : 'Reativando…'}
         tipo="aviso"
-        onConfirmar={desativar}
-        onCancelar={() => setConfirmarDesativar(false)}
+        onConfirmar={alterarStatus}
+        onCancelar={() => setConfirmarStatus(false)}
       >
-        <p>Tem certeza que deseja desativar o dentista <b>{dentista?.nome}</b>?</p>
-        <p>A ação poderá ser revertida.</p>
+        {dentista?.ativo ? (
+          <>
+            <p>
+              <b>{dentista?.nome}</b> deixará de aparecer para novos registros de serviço.
+            </p>
+            <p>Os serviços e repasses já registrados não serão alterados.</p>
+          </>
+        ) : (
+          <p>
+            <b>{dentista?.nome}</b> voltará a aparecer para novos registros de serviço.
+          </p>
+        )}
       </ConfirmDialog>
+
+      {enviandoRelatorio && dentista && (
+        <EnvioRelatorioModal dentista={dentista} onFechar={() => setEnviandoRelatorio(false)} />
+      )}
+
     </Layout>
   );
 }

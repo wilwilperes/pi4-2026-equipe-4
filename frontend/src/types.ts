@@ -4,6 +4,7 @@ export interface Usuario {
   id: string;
   nome: string;
   email: string;
+  fotoUrl?: string | null;
   funcoes: Funcao[];
   ativo: boolean;
   criadoEm: string;
@@ -16,34 +17,45 @@ export interface DadosUsuario {
   funcoes: Funcao[];
 }
 
+export type CreateUser = Omit<DadosUsuario, 'senha'> & { senha: string };
+
 export interface LoginResponse {
   token: string;
   user: Usuario;
 }
 
+export interface ContratoProfissional {
+  procedimentoId: string;
+  porcentagemPadrao: number;
+  porcentagemComInsumoClinica: number;
+}
+
+export interface DadosBancarios {
+  banco?: string;
+  agencia?: string;
+  conta?: string;
+  pix?: string;
+}
+
 export interface Profissional {
   id: string;
   nome: string;
-  email: string;
+  fotoUrl?: string | null;
+  email?: string;
   cro: string;
-  especialidade: string;
-  observacoes: string | null;
-  fotoPerfil: string | null;
+  especialidade: string[];
   ativo: boolean;
-  porcentagemRepasse: number;
-  procedimentoIds: string[];
-  quantidadesRealizadas: { procedimentoId: string; quantidade: number }[];
+  dadosBancarios?: DadosBancarios | null;
+  contratos?: ContratoProfissional[];
 }
 
 export interface DadosDentista {
   nome: string;
   email: string;
   cro: string;
-  especialidade: string;
-  observacoes: string;
-  fotoPerfil: string | null;
-  porcentagemRepasse: number;
-  procedimentoIds: string[];
+  especialidade: string[];
+  dadosBancarios?: DadosBancarios;
+  contratos: ContratoProfissional[];
 }
 
 export interface Procedimento {
@@ -62,6 +74,12 @@ export interface DadosProcedimento {
 
 export interface Paciente {
   id: string;
+  nome: string;
+  cpf: string;
+  fotoUrl?: string | null;
+}
+
+export interface DadosPaciente {
   nome: string;
   cpf: string;
 }
@@ -98,37 +116,28 @@ export interface Atendimento {
   valorBruto: number;
   taxaDesconto: number;
   valorLiquido: number;
+  valorPago: number;
+  statusPagamento: StatusPagamento;
+  clienteQuitou: boolean;
   insumosClinica: boolean;
   percentualAplicado: number;
   valorProfissional: number;
   valorClinica: number;
   statusRepasse: StatusRepasse;
   dataRepasse: string | null;
+  repasses?: RepasseAtendimento[];
 }
 
 export type StatusRepasse = 'PENDENTE' | 'PAGO' | 'ESTORNADO';
-
 export type StatusPagamento = 'PENDENTE' | 'PARCIAL' | 'PAGO';
 
-export interface Servico {
+export interface RepasseAtendimento {
   id: string;
-  medicoId: string;
-  medicoNome: string;
-  procedimentoId: string;
-  procedimentoNome: string;
-  data: string; // ISO date (yyyy-mm-dd)
-  pacienteNome: string;
-  pacienteTipo: string;
-  formaPagamento: string;
-  valorBruto: number;
-  taxaDesconto: number;
-  insumoClinica: boolean;
+  valorBaseRecebido: number;
   percentualAplicado: number;
-  valorLiquido: number;
-  valorMedico: number;
+  valorProfissional: number;
   valorClinica: number;
-  statusPagamento: StatusPagamento;
-  valorPago: number;
-  statusRepasse: StatusRepasse;
-  registradoEm: string; // ISO datetime
+  status: StatusRepasse;
+  dataGeracao: string;
+  dataPagamento: string | null;
 }

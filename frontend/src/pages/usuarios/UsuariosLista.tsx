@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Layout from '../../components/Layout';
 import IconButton from '../../components/IconButton';
+import ProfilePhoto from '../../components/ProfilePhoto';
 import { PencilIcon, PlusIcon, PowerIcon, SearchIcon, TrashIcon, UserIcon } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -158,10 +159,13 @@ export default function UsuariosLista() {
                         }}
                         aria-label={`${u.nome}, ${funcao.label}${u.ativo ? '' : ' (desativado)'} — ver detalhes`}
                       >
-                        <span className="proc-row-name">
-                          {u.nome}
-                          {souEu && <span className="user-you"> (você)</span>}
-                        </span>
+                        <div className="profile-list-primary">
+                          <ProfilePhoto nome={u.nome} fotoUrl={u.fotoUrl} className="profile-photo-list" />
+                          <span className="proc-row-name">
+                            {u.nome}
+                            {souEu && <span className="user-you"> (você)</span>}
+                          </span>
+                        </div>
                         <div className="proc-row-end">
                           <span className={'badge-role' + (u.funcoes.includes('ADMIN') ? ' adm' : '')}>
                             {funcao.sigla}

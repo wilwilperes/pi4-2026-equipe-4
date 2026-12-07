@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { AlertIcon, CheckCircleIcon, CloseIcon, EyeIcon, EyeOffIcon } from '../../components/icons';
+import ProfilePhotoField from '../../components/ProfilePhotoField';
 import {
   FUNCOES,
   REQUISITOS_SENHA,
@@ -25,7 +26,7 @@ interface UsuarioFormProps {
   enviando?: boolean;
   submitLabel?: string;
   enviandoLabel?: string;
-  onSubmit?: (dados: DadosUsuario) => void;
+  onSubmit?: (dados: DadosUsuario, arquivo: File | null, removerFoto: boolean) => void;
   onCancelar?: () => void;
   autoFocus?: boolean;
   emailRecusado?: { email: string; mensagem: string } | null;
@@ -54,6 +55,8 @@ export default function UsuarioForm({
   const [aviso, setAviso] = useState<string | null>(null);
   const [emailErro, setEmailErro] = useState<string | null>(null);
   const [senhaTocada, setSenhaTocada] = useState(false);
+  const [arquivoFoto, setArquivoFoto] = useState<File | null>(null);
+  const [removerFoto, setRemoverFoto] = useState(false);
 
   const recusa =
     emailRecusado && email.trim().toLowerCase() === emailRecusado.email ? emailRecusado.mensagem : null;
@@ -96,7 +99,7 @@ export default function UsuarioForm({
     e.preventDefault();
     setTentou(true);
     const dados = validar();
-    if (dados) onSubmit?.(dados);
+    if (dados) onSubmit?.(dados, arquivoFoto, removerFoto);
   }
 
   function marcar(campo: Campo, invalido: boolean) {
@@ -284,6 +287,16 @@ export default function UsuarioForm({
               </select>
             )}
           </div>
+
+          <ProfilePhotoField
+            nome={nome}
+            fotoUrl={inicial?.fotoUrl}
+            arquivo={arquivoFoto}
+            removerFoto={removerFoto}
+            somenteLeitura={somenteLeitura}
+            onArquivoChange={setArquivoFoto}
+            onRemoverFotoChange={setRemoverFoto}
+          />
 
           {!somenteLeitura && (
             <div className="proc-form-actions">

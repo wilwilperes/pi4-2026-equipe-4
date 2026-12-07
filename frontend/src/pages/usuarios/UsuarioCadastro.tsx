@@ -6,7 +6,7 @@ import ResultDialog from '../../components/ResultDialog';
 import { ChevronLeftIcon } from '../../components/icons';
 import { ApiError } from '../../services/api';
 import { mensagemErro } from '../../services/comum';
-import { cadastrarUsuario, funcaoInfo } from '../../services/usuarios';
+import { cadastrarUsuario, enviarFotoUsuario, funcaoInfo } from '../../services/usuarios';
 import type { DadosUsuario, Usuario } from '../../types';
 import UsuarioForm from './UsuarioForm';
 
@@ -15,6 +15,7 @@ interface Falha {
   dica: string;
   status: number;
   dados: DadosUsuario;
+  arquivo: File | null;
 }
 
 function dicaErro(status: number): string {
@@ -32,17 +33,26 @@ export default function UsuarioCadastro() {
   const [falha, setFalha] = useState<Falha | null>(null);
   const [emailRecusado, setEmailRecusado] = useState<{ email: string; mensagem: string } | null>(null);
   const [formKey, setFormKey] = useState(0);
+  const [erroFoto, setErroFoto] = useState<string | null>(null);
 
-  async function cadastrar(dados: DadosUsuario) {
+  async function cadastrar(dados: DadosUsuario, arquivo: File | null) {
     setEnviando(true);
     try {
-      const novo = await cadastrarUsuario(dados);
+      let novo = await cadastrarUsuario(dados);
+      setErroFoto(null);
+      if (arquivo) {
+        try {
+          novo = await enviarFotoUsuario(novo.id, arquivo);
+        } catch (error) {
+          setErroFoto(mensagemErro(error, 'enviar a foto do usuário'));
+        }
+      }
       setEmailRecusado(null);
       setCriado(novo);
     } catch (e) {
       const status = e instanceof ApiError ? e.status : -1;
       if (status === 409) setEmailRecusado({ email: dados.email, mensagem: 'Este e-mail já está em uso por outro usuário.' });
-      setFalha({ mensagem: mensagemErro(e, 'cadastrar o usuário'), dica: dicaErro(status), status, dados });
+      setFalha({ mensagem: mensagemErro(e, 'cadastrar o usuário'), dica: dicaErro(status), status, dados, arquivo });
     } finally {
       setEnviando(false);
     }
@@ -66,14 +76,15 @@ export default function UsuarioCadastro() {
 
   function cadastrarOutro() {
     setCriado(null);
+    setErroFoto(null);
     setFormKey((k) => k + 1);
   }
 
   function tentarNovamente() {
     if (!falha) return;
-    const { dados } = falha;
+    const { dados, arquivo } = falha;
     setFalha(null);
-    cadastrar(dados);
+    cadastrar(dados, arquivo);
   }
 
   const podeRepetir = falha && (falha.status === 0 || falha.status >= 500);
@@ -122,6 +133,7 @@ export default function UsuarioCadastro() {
         }
       >
         <p>O acesso foi criado e já pode ser usado para entrar no sistema.</p>
+        {erroFoto && <p role="alert">O usuário foi cadastrado, mas {erroFoto} Você poderá tentar novamente na edição do perfil.</p>}
         {criado && (
           <dl className="result-resumo">
             <div>

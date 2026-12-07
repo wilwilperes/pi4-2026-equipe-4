@@ -7,6 +7,8 @@ const ROTAS = {
   cadastrar: '/admin/create-user',
   editar: (id: string) => `/admin/update-user/${id}`,
   desativar: (id: string) => `/admin/deactivate-user/${id}`,
+  enviarFoto: (id: string) => `/admin/upload-user-photo/${id}`,
+  removerFoto: (id: string) => `/admin/remove-user-photo/${id}`,
 };
 
 export const FUNCOES: { valor: Funcao; label: string; sigla: string }[] = [
@@ -65,6 +67,16 @@ export async function desativarUsuario(id: string): Promise<Usuario> {
   const atualizado = await api.patch<Usuario>(ROTAS.desativar(id));
   alteradosLocais.set(id, { ...alteradosLocais.get(id), ativo: false });
   return atualizado;
+}
+
+export function enviarFotoUsuario(id: string, arquivo: File): Promise<Usuario> {
+  const dados = new FormData();
+  dados.append('file', arquivo);
+  return api.upload<Usuario>(ROTAS.enviarFoto(id), dados);
+}
+
+export function removerFotoUsuario(id: string): Promise<Usuario> {
+  return api.delete<Usuario>(ROTAS.removerFoto(id));
 }
 
 export const SEM_ROTA_REATIVAR = 'Aguardando rota de reativação no backend';

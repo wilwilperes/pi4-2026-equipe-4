@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
+const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 const TOKEN_KEY = 'integrare.token';
 
 interface ApiEnvelope<T> {
@@ -53,13 +53,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   let res: Response;
   try {
+    const headers = new Headers(init?.headers);
+    const isFormData = typeof FormData !== 'undefined' && init?.body instanceof FormData;
+    if (!isFormData && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+
     res = await fetch(`${BASE_URL}${path}`, {
       ...init,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...init?.headers,
-      },
+      headers,
     });
   } catch {
     throw new ApiError(0, 'Não foi possível conectar ao servidor.');
@@ -89,5 +92,12 @@ export const api = {
     request<T>(path, { method: 'PUT', body: JSON.stringify(data) }),
   patch: <T>(path: string, data?: unknown) =>
     request<T>(path, { method: 'PATCH', body: JSON.stringify(data) }),
+  upload: <T>(path: string, data: FormData) =>
+    request<T>(path, { method: 'POST', body: data }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
 };
+
+export function urlArquivo(url: string): string {
+  if (/^https?:\/\//i.test(url)) return url;
+  return `${BASE_URL}${url.startsWith('/') ? url : `/${url}`}`;
+}
