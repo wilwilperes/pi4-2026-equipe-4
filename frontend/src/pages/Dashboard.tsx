@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AlertaErro, LinhasCarregando, LinhaVazia } from '../components/EstadosTela';
+import { AlertIcon, UserIcon } from '../components/icons';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -50,6 +52,7 @@ export default function Dashboard() {
   const [repasses, setRepasses] = useState<ServicoAtendimento[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
+  const [tentativa, setTentativa] = useState(0);
 
   const ehAdmin = user?.funcoes.includes('ADMIN') ?? false;
   const ehAtendente = user?.funcoes.includes('ATENDENTE') ?? false;
@@ -91,7 +94,9 @@ export default function Dashboard() {
     return () => {
       ativo = false;
     };
-  }, [ehAdmin, ehAtendente]);
+  }, [ehAdmin, ehAtendente, tentativa]);
+
+  const tentarNovamente = () => setTentativa((n) => n + 1);
 
   const hoje = new Date();
   const mesAtual = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
@@ -155,11 +160,13 @@ export default function Dashboard() {
     (a, b) => b.ultimaData.localeCompare(a.ultimaData),
   );
 
+  const contagem = (texto: string) => (carregando ? 'Carregando…' : erro ? 'Dados indisponíveis' : texto);
+
   const stats = [
     {
       titulo: 'Movimentação Mensal',
       desc: ehAdmin
-        ? `${doMes.length} serviço(s) registrados em ${mesLabel}`
+        ? contagem(`${doMes.length} serviço(s) registrados em ${mesLabel}`)
         : 'Disponível somente para administradores',
       valor: ehAdmin ? movimentacaoMensal : null,
     },
@@ -178,7 +185,7 @@ export default function Dashboard() {
     {
       titulo: 'Repasses pendentes',
       desc: ehAdmin || ehAtendente
-        ? `${pendentes.length} serviço(s) a pagar`
+        ? contagem(`${pendentes.length} serviço(s) a pagar`)
         : 'Sem permissão para consultar',
       valor: ehAdmin || ehAtendente ? totalPendente : null,
     },
@@ -186,17 +193,23 @@ export default function Dashboard() {
 
   return (
     <Layout title="Painel financeiro" subtitle="Visão geral de todos os atendimentos registrados">
-      <section className="dash-stats" aria-label="Indicadores">
+      {erro && (
+        <AlertaErro mensagem={erro} onTentarNovamente={tentarNovamente} />
+      )}
+
+      <section className="dash-stats" aria-label="Indicadores" aria-busy={carregando}>
         {stats.map((s) => (
           <article key={s.titulo} className="dash-stat">
             <h2 className="dash-stat-title">{s.titulo}</h2>
             <p className="dash-stat-desc">{s.desc}</p>
             <p className="dash-stat-value">
-              {carregando
-                ? 'Carregando...'
-                : erro || s.valor === null
-                  ? 'Indisponível'
-                  : formatMoney(s.valor)}
+              {carregando && s.valor !== null ? (
+                <span className="skeleton-bar value" aria-hidden="true" />
+              ) : erro || s.valor === null ? (
+                'Indisponível'
+              ) : (
+                formatMoney(s.valor)
+              )}
             </p>
           </article>
         ))}
@@ -234,14 +247,12 @@ export default function Dashboard() {
             Desempenho por profissional
           </h2>
           <p className="dash-table-desc">
-            {erro
-              ? erro
-              : 'Visualização dos atendimentos e procedimentos realizados pelos profissionais.'}
+            Visualização dos atendimentos e procedimentos realizados pelos profissionais.
           </p>
         </header>
 
         <div className="dash-table-wrap">
-          <table className="dash-table">
+          <table className="dash-table" aria-busy={carregando && ehAdmin}>
             <thead>
               <tr>
                 <th>Dentista responsável</th>
@@ -251,7 +262,7 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {desempenho.map((p) => (
+              {!carregando && !erro && desempenho.map((p) => (
                 <tr key={p.nome}>
                   <td>{p.nome}</td>
                   <td className="num">{p.qtd}</td>
@@ -259,16 +270,33 @@ export default function Dashboard() {
                   <td className="center">{formatDate(p.ultimaData)}</td>
                 </tr>
               ))}
-              {desempenho.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="dash-empty">
-                    {carregando
-                      ? 'Carregando atendimentos...'
-                      : erro
-                        ? 'Não foi possível carregar os atendimentos.'
-                        : 'Nenhum atendimento registrado.'}
-                  </td>
-                </tr>
+              {ehAdmin && carregando && <LinhasCarregando colunas={4} linhas={3} />}
+
+              {ehAdmin && !carregando && erro && (
+                <LinhaVazia
+                  colunas={4}
+                  icone={<AlertIcon />}
+                  titulo="Atendimentos indisponíveis"
+                  descricao="Os dados não puderam ser carregados. Use a opção Tentar novamente no aviso do topo da página."
+                />
+              )}
+
+              {ehAdmin && !carregando && !erro && desempenho.length === 0 && (
+                <LinhaVazia
+                  colunas={4}
+                  icone={<UserIcon />}
+                  titulo="Nenhum atendimento registrado"
+                  descricao="O desempenho dos profissionais aparece aqui assim que o primeiro serviço for registrado."
+                />
+              )}
+
+              {!ehAdmin && (
+                <LinhaVazia
+                  colunas={4}
+                  icone={<UserIcon />}
+                  titulo="Disponível somente para administradores"
+                  descricao="O desempenho por profissional é exibido apenas para usuários com perfil de administrador."
+                />
               )}
             </tbody>
           </table>

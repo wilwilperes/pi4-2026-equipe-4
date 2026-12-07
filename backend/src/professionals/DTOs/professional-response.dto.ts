@@ -19,6 +19,9 @@ export class ProfessionalResponse {
   @ApiProperty({ example: true })
   ativo: boolean;
 
+  @ApiPropertyOptional({ example: '/uploads/prof_123.jpg', nullable: true })
+  fotoUrl?: string | null;
+
   @ApiPropertyOptional({
     example: {
       banco: 'Banco do Brasil',
@@ -56,6 +59,7 @@ export class ProfessionalResponse {
     cro: string;
     especialidade: string[] | string;
     ativo: boolean;
+    fotoUrl?: string | null;
     dadosBancarios?: {
       banco?: string | null;
       agencia?: string | null;
@@ -77,6 +81,7 @@ export class ProfessionalResponse {
       ? professional.especialidade
       : [professional.especialidade];
     response.ativo = professional.ativo;
+    response.fotoUrl = professional.fotoUrl ?? null;
     response.dadosBancarios = professional.dadosBancarios ?? null;
     response.contratos = professional.contratos ?? [];
     return response;

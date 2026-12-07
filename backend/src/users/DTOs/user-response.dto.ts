@@ -17,6 +17,9 @@ export class UserResponse {
   @ApiProperty()
   ativo: boolean;
 
+  @ApiProperty({ nullable: true })
+  fotoUrl: string | null;
+
   @ApiProperty()
   criadoEm: Date;
 
@@ -26,6 +29,7 @@ export class UserResponse {
     email: string;
     funcoes: Funcao[];
     ativo: boolean;
+    fotoUrl?: string | null;
     criadoEm: Date;
   }): UserResponse {
     const response = new UserResponse();
@@ -34,6 +38,7 @@ export class UserResponse {
     response.email = user.email;
     response.funcoes = user.funcoes;
     response.ativo = user.ativo;
+    response.fotoUrl = user.fotoUrl ?? null;
     response.criadoEm = user.criadoEm;
     return response;
   }

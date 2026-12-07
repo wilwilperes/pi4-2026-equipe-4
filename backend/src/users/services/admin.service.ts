@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
@@ -6,6 +7,8 @@ import {
 } from '@nestjs/common';
 import { genSalt, hash } from 'bcrypt';
 import { Response } from '../../commons/response/response.js';
+import { deletePhysicalPhoto } from '../../commons/utils/upload.utils.js';
+import type { UploadedFileDto } from '../../commons/utils/uploaded-file.dto.js';
 import { CreateUserDto } from '../DTOs/create-user.dto.js';
 import { UpdateUserDto } from '../DTOs/update-user.dto.js';
 import { UserResponse } from '../DTOs/user-response.dto.js';
@@ -98,15 +101,47 @@ export class AdminService implements IAdminService {
     );
   }
 
-  async reactivateUser(id: string): Promise<Response<UserResponse>> {
-    const existente = await this.userRepository.findById(id);
-    if (!existente) {
+  async updatePhoto(
+    id: string,
+    file?: UploadedFileDto,
+  ): Promise<Response<UserResponse>> {
+    if (!file) {
+      throw new BadRequestException('Nenhum arquivo de imagem enviado.');
+    }
+
+    const existingUser = await this.userRepository.findById(id);
+    if (!existingUser) {
       throw new NotFoundException('Usuário não encontrado.');
     }
-    const user = await this.userRepository.updateActive(id, true);
+
+    if (existingUser.fotoUrl) {
+      deletePhysicalPhoto(existingUser.fotoUrl);
+    }
+
+    const relativeUrl = `/uploads/${file.filename}`;
+    const updated = await this.userRepository.updatePhoto(id, relativeUrl);
+
     return Response.Ok<UserResponse>(
-      UserResponse.fromUser(user),
-      'Usuário reativado com sucesso.',
+      UserResponse.fromUser(updated),
+      'Foto do usuário atualizada com sucesso.',
+    );
+  }
+
+  async deletePhoto(id: string): Promise<Response<UserResponse>> {
+    const existingUser = await this.userRepository.findById(id);
+    if (!existingUser) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+
+    if (existingUser.fotoUrl) {
+      deletePhysicalPhoto(existingUser.fotoUrl);
+    }
+
+    const updated = await this.userRepository.updatePhoto(id, null);
+
+    return Response.Ok<UserResponse>(
+      UserResponse.fromUser(updated),
+      'Foto do usuário removida com sucesso.',
     );
   }
 }

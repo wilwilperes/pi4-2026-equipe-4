@@ -1,7 +1,8 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../../components/Layout';
+import ProfilePhoto from '../../components/ProfilePhoto';
 import { PlusIcon, SearchIcon, UserIcon } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../services/api';
@@ -19,25 +20,30 @@ export default function DentistasLista() {
   const [erro, setErro] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
 
-  const buscar = useCallback(() => {
-    setCarregando(true);
-    setErro(null);
-
-    listarDentistas()
-      .then(setDentistas)
-      .catch((e) => {
-        setErro(
-          e instanceof ApiError
-            ? e.message
-            : 'Não foi possível carregar os dentistas.',
-        );
-      })
-      .finally(() => setCarregando(false));
-  }, []);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
-    buscar();
-  }, [buscar]);
+    let ativo = true;
+
+    async function buscar() {
+      setCarregando(true);
+      setErro(null);
+      try {
+        const lista = await listarDentistas();
+        if (ativo) setDentistas(lista);
+      } catch (e) {
+        if (ativo) setErro(e instanceof ApiError ? e.message : 'Não foi possível carregar os dentistas.');
+      } finally {
+        if (ativo) setCarregando(false);
+      }
+    }
+
+    void buscar();
+
+    return () => {
+      ativo = false;
+    };
+  }, [tentativa]);
 
   const visiveis = useMemo(() => {
     const termo = normalizarBusca(busca);
@@ -93,7 +99,7 @@ export default function DentistasLista() {
             <button
               type="button"
               className="proc-link-btn"
-              onClick={buscar}
+              onClick={() => setTentativa((n) => n + 1)}
             >
               Tentar novamente
             </button>
@@ -155,15 +161,16 @@ export default function DentistasLista() {
                     }}
                     aria-label={`${dentista.nome}${dentista.ativo ? '' : ' (desativado)'} — ver detalhes`}
                   >
-                    <div className="dentist-row-info">
-                      <span className="proc-row-name">
-                        {dentista.nome}
-                      </span>
-                      <span>
-                        {dentista.especialidade.length > 0
-                          ? dentista.especialidade.join(', ')
-                          : dentista.cro}
-                      </span>
+                    <div className="dentist-row-info profile-list-primary">
+                      <ProfilePhoto nome={dentista.nome} fotoUrl={dentista.fotoUrl} className="profile-photo-list" />
+                      <div>
+                        <span className="proc-row-name">{dentista.nome}</span>
+                        <span>
+                          {dentista.especialidade.length > 0
+                            ? dentista.especialidade.join(', ')
+                            : dentista.cro}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="proc-row-end">

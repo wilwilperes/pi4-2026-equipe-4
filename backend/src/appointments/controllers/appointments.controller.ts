@@ -21,6 +21,7 @@ import type { AuthenticatedRequest } from '../../users/strategies/jwt.strategy.j
 import { CreateAppointmentDto } from '../DTOs/create-appointment.dto.js';
 import { AppointmentResponse } from '../DTOs/appointment-response.dto.js';
 import { PatientAppointmentsQueryDto } from '../DTOs/patient-appointments-query.dto.js';
+import { RegisterServicePaymentDto } from '../DTOs/register-service-payment.dto.js';
 import type { IAppointmentService } from '../interfaces/appointment.service.interface.js';
 import { APPOINTMENT_SERVICE_TOKEN } from '../interfaces/appointment.service.interface.js';
 
@@ -107,5 +108,22 @@ export class AppointmentsController {
     @Param('id', new ParseMongoIdPipe('id')) id: string,
   ): Promise<Response<{ id: string; cancelado: boolean }>> {
     return this.appointmentService.cancel(id);
+  }
+
+  @Post('register-service-payment/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Funcao.ADMIN, Funcao.ATENDENTE)
+  @ApiParam({ name: 'id', description: 'ObjectId do serviço', example: '507f1f77bcf86cd799439014' })
+  @ApiResponse({ status: 200, description: 'Pagamento do paciente registrado com sucesso e repasse proporcional calculado.' })
+  @ApiResponse({ status: 400, description: 'VALOR_EXCEDE_TOTAL, DATA_INVALIDA ou dados inválidos.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Perfil sem permissão.' })
+  @ApiResponse({ status: 404, description: 'Serviço realizado não encontrado.' })
+  @ApiResponse({ status: 422, description: 'SERVICO_CANCELADO ou SERVICO_JA_QUITADO.' })
+  async registerPayment(
+    @Param('id', new ParseMongoIdPipe('id')) id: string,
+    @Body() dto: RegisterServicePaymentDto,
+  ): Promise<Response<AppointmentResponse>> {
+    return this.appointmentService.registerPayment(id, dto);
   }
 }

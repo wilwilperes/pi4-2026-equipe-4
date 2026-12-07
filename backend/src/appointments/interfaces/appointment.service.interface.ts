@@ -1,9 +1,11 @@
 import type { Response } from '../../commons/response/response.js';
 import type { CreateAppointmentDto } from '../DTOs/create-appointment.dto.js';
-import type { AppointmentResponse } from '../DTOs/appointment-response.dto.js';
+import type { AppointmentResponse, RepasseListItemResponse } from '../DTOs/appointment-response.dto.js';
 import type { AppointmentHistoryQueryDto } from '../DTOs/appointment-history-query.dto.js';
 import type { PatientAppointmentsQueryDto } from '../DTOs/patient-appointments-query.dto.js';
 import type { RevertPayoutDto } from '../DTOs/revert-payout.dto.js';
+import type { FinancialReportQueryDto } from '../DTOs/financial-report-query.dto.js';
+import type { RegisterServicePaymentDto } from '../DTOs/register-service-payment.dto.js';
 
 export const APPOINTMENT_SERVICE_TOKEN = Symbol('IAppointmentService');
 
@@ -13,6 +15,18 @@ export interface AppointmentIdentifiers {
   pacienteId: string;
 }
 
+export interface FinancialReportResult {
+  periodo: { inicio: string; fim: string };
+  quantidadeServicos: number;
+  totalLiquido: number;
+  totalClinica: number;
+  totalProfissionais: number;
+  totalRepassesPagos: number;
+  totalRepassesPendentes: number;
+  servicos: AppointmentResponse[];
+  mensagem?: string;
+}
+
 export interface IAppointmentService {
   create(
     dto: CreateAppointmentDto,
@@ -20,7 +34,7 @@ export interface IAppointmentService {
     ids: AppointmentIdentifiers,
   ): Promise<Response<AppointmentResponse>>;
   getHistory(query: AppointmentHistoryQueryDto): Promise<Response<{ total: number; servicos: AppointmentResponse[]; mensagem?: string }>>;
-  getPendingRepasse(query: AppointmentHistoryQueryDto): Promise<Response<{ total: number; servicos: AppointmentResponse[]; mensagem?: string }>>;
+  getPendingRepasse(query: AppointmentHistoryQueryDto): Promise<Response<{ total: number; repasses: RepasseListItemResponse[]; mensagem?: string }>>;
   findById(id: string): Promise<Response<AppointmentResponse>>;
   getHistoryByPatient(
     pacienteId: string,
@@ -32,5 +46,10 @@ export interface IAppointmentService {
     id: string,
     dto: RevertPayoutDto,
     userId: string,
+  ): Promise<Response<AppointmentResponse>>;
+  getFinancialReport(query: FinancialReportQueryDto): Promise<Response<FinancialReportResult>>;
+  registerPayment(
+    id: string,
+    dto: RegisterServicePaymentDto,
   ): Promise<Response<AppointmentResponse>>;
 }

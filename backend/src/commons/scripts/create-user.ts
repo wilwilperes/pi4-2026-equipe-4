@@ -67,6 +67,7 @@ async function main(): Promise<void> {
           senhaHash,
           salt,
           funcoes: [role],
+          fotoUrl: '/uploads/defaults/logo-integrare.png',
           ativo: true,
           criadoEm: new Date(),
         },

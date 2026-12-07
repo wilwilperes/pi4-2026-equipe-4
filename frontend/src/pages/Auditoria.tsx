@@ -46,8 +46,8 @@ const REGISTROS: RegistroAuditoria[] = [
 
 const FILTROS_INICIAIS: Filtros = {
   busca: '',
-  dataInicial: '2026-10-14',
-  dataFinal: '2026-10-20',
+  dataInicial: '',
+  dataFinal: '',
   evento: 'TODOS',
   resultado: 'TODOS',
 };

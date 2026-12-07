@@ -1,23 +1,22 @@
-
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AlertaErro, LinhaErro, LinhasCarregando } from '../components/EstadosTela';
+import { SearchIcon } from '../components/icons';
 import Layout from '../components/Layout';
-import { api } from '../services/api';
+import { listarDentistasAtivos } from '../services/dentistas';
+import { listarProcedimentos } from '../services/procedimentos';
 import {
+  formatarMoeda as moeda,
   listarRepassesPendentes,
+  ROTULO_FORMA_PAGAMENTO_CURTO,
+  ROTULO_TIPO_PACIENTE,
   type ServicoAtendimento,
 } from '../services/servicos';
-import { listarProcedimentos } from '../services/procedimentos';
 import type { Procedimento, Profissional } from '../types';
 
-function hojeIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+const COLUNAS = 11;
 
-function primeiroDiaMes(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-}
+const FILTROS_INICIAIS = { profissionalId: '', procedimentoId: '', dataInicio: '', dataFim: '' };
 
 function dataParaApi(data: string): string | undefined {
   if (!data) return undefined;
@@ -34,84 +33,75 @@ function dataBr(data: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
-function moeda(valor: number): string {
-  return valor.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
-}
-
 export default function RepassesPendentes() {
+  const navigate = useNavigate();
+
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
   const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
 
   const [profissionalId, setProfissionalId] = useState('');
   const [procedimentoId, setProcedimentoId] = useState('');
-  const [dataInicio, setDataInicio] = useState(primeiroDiaMes);
-  const [dataFim, setDataFim] = useState(hojeIso());
+  const [dataInicio, setDataInicio] = useState('');
+  const [dataFim, setDataFim] = useState('');
 
-  const [filtrosAplicados, setFiltrosAplicados] = useState({
-    profissionalId: '',
-    procedimentoId: '',
-    dataInicio: primeiroDiaMes(),
-    dataFim: hojeIso(),
-  });
+  const [filtrosAplicados, setFiltrosAplicados] = useState(FILTROS_INICIAIS);
 
-  const [carregando, setCarregando] = useState(true);
+  const [carregandoFiltros, setCarregandoFiltros] = useState(true);
+  const [erroFiltros, setErroFiltros] = useState<string | null>(null);
+  const [tentativaFiltros, setTentativaFiltros] = useState(0);
   const [carregandoServicos, setCarregandoServicos] = useState(true);
-  const [erro, setErro] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function carregarFiltros() {
-      const [resultadoProfissionais, resultadoProcedimentos] =
-        await Promise.allSettled([
-          api.get<Profissional[]>('/professionals/getall-professionals'),
-          listarProcedimentos(),
-        ]);
-
-      if (resultadoProfissionais.status === 'fulfilled') {
-        setProfissionais(
-          resultadoProfissionais.value.filter((p) => p.ativo),
-        );
-      }
-
-      if (resultadoProcedimentos.status === 'fulfilled') {
-        setProcedimentos(
-          resultadoProcedimentos.value.filter((p) => p.ativo),
-        );
-      }
-
-      if (
-        resultadoProfissionais.status === 'rejected' ||
-        resultadoProcedimentos.status === 'rejected'
-      ) {
-        setErro('Não foi possível carregar todos os filtros.');
-      }
-
-      setCarregando(false);
-    }
-
-    void carregarFiltros();
-  }, []);
+  const [erroServicos, setErroServicos] = useState<string | null>(null);
+  const [tentativaServicos, setTentativaServicos] = useState(0);
 
   useEffect(() => {
     let ativo = true;
 
-    async function carregarRepasses() {
-      if (
-        filtrosAplicados.dataInicio &&
-        filtrosAplicados.dataFim &&
-        filtrosAplicados.dataInicio > filtrosAplicados.dataFim
-      ) {
-        setServicos([]);
-        setErro('A data inicial não pode ser posterior à data final.');
-        setCarregandoServicos(false);
-        return;
+    async function carregarFiltros() {
+      setCarregandoFiltros(true);
+      setErroFiltros(null);
+
+      const [resultadoProfissionais, resultadoProcedimentos] = await Promise.allSettled([
+        listarDentistasAtivos(),
+        listarProcedimentos(),
+      ]);
+
+      if (!ativo) return;
+
+      if (resultadoProfissionais.status === 'fulfilled') {
+        setProfissionais(resultadoProfissionais.value);
       }
 
+      if (resultadoProcedimentos.status === 'fulfilled') {
+        setProcedimentos(resultadoProcedimentos.value.filter((p) => p.ativo));
+      }
+
+      if (resultadoProfissionais.status === 'rejected' || resultadoProcedimentos.status === 'rejected') {
+        setErroFiltros('Não foi possível carregar a lista de dentistas e procedimentos.');
+      }
+
+      setCarregandoFiltros(false);
+    }
+
+    void carregarFiltros();
+
+    return () => {
+      ativo = false;
+    };
+  }, [tentativaFiltros]);
+
+  const intervaloInvalido =
+    Boolean(filtrosAplicados.dataInicio && filtrosAplicados.dataFim) &&
+    filtrosAplicados.dataInicio > filtrosAplicados.dataFim;
+
+  useEffect(() => {
+    if (intervaloInvalido) return;
+
+    let ativo = true;
+
+    async function carregarRepasses() {
       setCarregandoServicos(true);
-      setErro(null);
+      setErroServicos(null);
 
       try {
         const resultado = await listarRepassesPendentes({
@@ -122,35 +112,23 @@ export default function RepassesPendentes() {
 
         if (!ativo) return;
 
-        const servicosFiltrados = resultado.servicos.filter((servico) => {
-          const repassePendente = servico.statusRepasse === 'PENDENTE';
-          const naoCancelado = !servico.cancelado;
-
-          const procedimentoCorreto =
-            !filtrosAplicados.procedimentoId ||
-            servico.procedure.id === filtrosAplicados.procedimentoId;
-
-          return (
-            repassePendente &&
-            naoCancelado &&
-            procedimentoCorreto
-          );
-        });
-
-        setServicos(servicosFiltrados);
+        setServicos(
+          resultado.servicos.filter(
+            (servico) =>
+              servico.statusRepasse === 'PENDENTE' &&
+              !servico.cancelado &&
+              (!filtrosAplicados.procedimentoId || servico.procedure.id === filtrosAplicados.procedimentoId),
+          ),
+        );
       } catch (erroConsulta) {
         if (!ativo) return;
 
         setServicos([]);
-        setErro(
-          erroConsulta instanceof Error
-            ? erroConsulta.message
-            : 'Não foi possível consultar os repasses pendentes.',
+        setErroServicos(
+          erroConsulta instanceof Error ? erroConsulta.message : 'Não foi possível consultar os repasses pendentes.',
         );
       } finally {
-        if (ativo) {
-          setCarregandoServicos(false);
-        }
+        if (ativo) setCarregandoServicos(false);
       }
     }
 
@@ -159,183 +137,186 @@ export default function RepassesPendentes() {
     return () => {
       ativo = false;
     };
-  }, [filtrosAplicados]);
+  }, [filtrosAplicados, intervaloInvalido, tentativaServicos]);
+
+  const carregandoTabela = carregandoServicos && !intervaloInvalido;
+  const servicosVisiveis = intervaloInvalido || erroServicos ? [] : servicos;
 
   function limparFiltros() {
     setProfissionalId('');
     setProcedimentoId('');
     setDataInicio('');
     setDataFim('');
-    setErro(null);
-
-    setFiltrosAplicados({
-      profissionalId: '',
-      procedimentoId: '',
-      dataInicio: '',
-      dataFim: '',
-    });
+    setFiltrosAplicados(FILTROS_INICIAIS);
   }
 
   function aplicarFiltros() {
-    setErro(null);
+    setFiltrosAplicados({ profissionalId, procedimentoId, dataInicio, dataFim });
+  }
 
-    setFiltrosAplicados({
-      profissionalId,
-      procedimentoId,
-      dataInicio,
-      dataFim,
-    });
+  function abrir(servico: ServicoAtendimento) {
+    navigate(`/repasses-pendentes/${servico.id}`, { state: { servico } });
+  }
+
+  function abrirPeloTeclado(event: KeyboardEvent<HTMLTableRowElement>, servico: ServicoAtendimento) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      abrir(servico);
+    }
   }
 
   return (
-    <Layout
-      title="Repasses pendentes"
-      subtitle="Repasses a serem feitos aos dentistas"
-    >
-      <div className="card repasses-filtros">
-        <h2>Filtros</h2>
+    <Layout title="Repasses pendentes" subtitle="Repasses a serem feitos aos Dentistas">
+      <div className="repasses-page">
+        <div className="card repasses-filtros">
+          <h2>Filtros</h2>
 
-        <div className="repasses-filtros-grid">
-          <div className="repasses-campo">
-            <label htmlFor="profissional">Dentista</label>
-            <select
-              id="profissional"
-              value={profissionalId}
-              onChange={(e) => setProfissionalId(e.target.value)}
-            >
-              <option value="">Todos os dentistas</option>
-              {profissionais.map((profissional) => (
-                <option key={profissional.id} value={profissional.id}>
-                  {profissional.nome}
-                </option>
-              ))}
-            </select>
-          </div>
+          <div className="repasses-filtros-grid">
+            <div className="repasses-campo repasses-campo-dentista">
+              <label htmlFor="profissional">Dentista</label>
+              <select
+                id="profissional"
+                value={profissionalId}
+                disabled={carregandoFiltros}
+                onChange={(e) => setProfissionalId(e.target.value)}
+              >
+                <option value="">{carregandoFiltros ? 'Carregando…' : 'Todos os dentistas'}</option>
+                {profissionais.map((profissional) => (
+                  <option key={profissional.id} value={profissional.id}>
+                    {profissional.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="repasses-campo">
-            <label htmlFor="dataInicio">De</label>
-            <input
-              id="dataInicio"
-              type="date"
-              value={dataInicio}
-              onChange={(e) => setDataInicio(e.target.value)}
-            />
-          </div>
+            <div className="repasses-campo">
+              <label htmlFor="dataInicio">De</label>
+              <input
+                id="dataInicio"
+                type="date"
+                value={dataInicio}
+                max={dataFim || undefined}
+                onChange={(e) => setDataInicio(e.target.value)}
+              />
+            </div>
 
-          <div className="repasses-campo">
-            <label htmlFor="dataFim">Até</label>
-            <input
-              id="dataFim"
-              type="date"
-              value={dataFim}
-              onChange={(e) => setDataFim(e.target.value)}
-            />
-          </div>
+            <div className="repasses-campo">
+              <label htmlFor="dataFim">Até</label>
+              <input
+                id="dataFim"
+                type="date"
+                value={dataFim}
+                min={dataInicio || undefined}
+                onChange={(e) => setDataFim(e.target.value)}
+              />
+            </div>
 
-          <div className="repasses-campo">
-            <label htmlFor="procedimento">Procedimento</label>
-            <select
-              id="procedimento"
-              value={procedimentoId}
-              onChange={(e) => setProcedimentoId(e.target.value)}
-            >
-              <option value="">Todos os procedimentos</option>
-              {procedimentos.map((procedimento) => (
-                <option key={procedimento.id} value={procedimento.id}>
-                  {procedimento.nome}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="repasses-campo repasses-campo-procedimento">
+              <label htmlFor="procedimento">Procedimento</label>
+              <select
+                id="procedimento"
+                value={procedimentoId}
+                disabled={carregandoFiltros}
+                onChange={(e) => setProcedimentoId(e.target.value)}
+              >
+                <option value="">{carregandoFiltros ? 'Carregando…' : 'Todos os procedimentos'}</option>
+                {procedimentos.map((procedimento) => (
+                  <option key={procedimento.id} value={procedimento.id}>
+                    {procedimento.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="repasses-filtros-acoes">
-            <button
-              type="button"
-              className="repasses-btn-limpar"
-              onClick={limparFiltros}
-            >
-              Limpar
-            </button>
+            <div className="repasses-filtros-acoes">
+              <button type="button" className="repasses-btn-limpar" onClick={limparFiltros}>
+                Limpar filtros
+              </button>
 
-            <button
-              type="button"
-              className="repasses-btn-aplicar"
-              onClick={aplicarFiltros}
-            >
-              Aplicar filtros
-            </button>
+              <button type="button" className="repasses-btn-aplicar" onClick={aplicarFiltros}>
+                <SearchIcon />
+                Aplicar filtros
+              </button>
+            </div>
           </div>
         </div>
 
-        {carregando && <p>Carregando filtros...</p>}
-      </div>
+        <div className="repasses-avisos">
+          {erroFiltros && (
+            <AlertaErro mensagem={erroFiltros} onTentarNovamente={() => setTentativaFiltros((n) => n + 1)} />
+          )}
 
-      {erro && (
-        <div
-          className="login-error"
-          role="alert"
-          style={{ marginTop: 14 }}
-        >
-          {erro}
+          {intervaloInvalido && <AlertaErro mensagem="A data inicial deve ser anterior ou igual à data final." />}
         </div>
-      )}
 
-      <div className="report-table-wrap" style={{ marginTop: 16 }}>
-        <table className="report-table">
-          <thead>
-            <tr>
-              <th>Dentista</th>
-              <th>Procedimento</th>
-              <th>Paciente</th>
-              <th>Tipo</th>
-              <th>Pagamento</th>
-              <th>Valor</th>
-              <th>Taxa</th>
-              <th>Desconto</th>
-              <th>Repasse</th>
-              <th>Data</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {servicos.map((servico) => (
-              <tr key={servico.id}>
-                <td>{servico.professional.nome}</td>
-                <td>{servico.procedure.nome}</td>
-                <td>{servico.pacienteNome}</td>
-                <td>{servico.pacienteTipo}</td>
-                <td>{servico.formaPagamento}</td>
-                <td>{moeda(servico.valorBruto)}</td>
-                <td>
-                  {servico.taxaDesconto.toLocaleString('pt-BR')}%
-                </td>
-                <td>
-                  {moeda(servico.valorBruto - servico.valorLiquido)}
-                </td>
-                <td>{moeda(servico.valorProfissional)}</td>
-                <td>{dataBr(servico.dataAtendimento)}</td>
-                <td>Pendente</td>
-              </tr>
-            ))}
-
-            {carregandoServicos && (
+        <div className="report-table-wrap repasses-table-wrap">
+          <table className="report-table repasses-table" aria-busy={carregandoTabela}>
+            <thead>
               <tr>
-                <td colSpan={11} className="report-empty">
-                  Carregando repasses...
-                </td>
+                <th>Dentista</th>
+                <th>Procedimento</th>
+                <th>Paciente</th>
+                <th>Tipo</th>
+                <th>Pagamento</th>
+                <th>Valor</th>
+                <th>Taxa</th>
+                <th>Desconto</th>
+                <th>Repasse</th>
+                <th>Data</th>
+                <th>Status</th>
               </tr>
-            )}
+            </thead>
 
-            {!carregandoServicos && servicos.length === 0 && !erro && (
-              <tr>
-                <td colSpan={11} className="report-empty">
-                  Não há repasses pendentes para os filtros selecionados.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+            <tbody>
+              {carregandoTabela && <LinhasCarregando colunas={COLUNAS} />}
+
+              {!carregandoTabela &&
+                servicosVisiveis.map((servico) => (
+                  <tr
+                    key={servico.id}
+                    className="repasses-row"
+                    tabIndex={0}
+                    onClick={() => abrir(servico)}
+                    onKeyDown={(event) => abrirPeloTeclado(event, servico)}
+                    aria-label={`Abrir repasse de ${servico.professional.nome} para ${servico.pacienteNome} em ${dataBr(servico.dataAtendimento)}`}
+                  >
+                    <td title={servico.professional.nome}>{servico.professional.nome}</td>
+                    <td title={servico.procedure.nome}>{servico.procedure.nome}</td>
+                    <td title={servico.pacienteNome}>{servico.pacienteNome}</td>
+                    <td>{ROTULO_TIPO_PACIENTE[servico.pacienteTipo] ?? servico.pacienteTipo}</td>
+                    <td>{ROTULO_FORMA_PAGAMENTO_CURTO[servico.formaPagamento] ?? servico.formaPagamento}</td>
+                    <td>{moeda(servico.valorBruto)}</td>
+                    <td>{servico.taxaDesconto.toLocaleString('pt-BR')}%</td>
+                    <td>{moeda(servico.valorBruto - servico.valorLiquido)}</td>
+                    <td>{moeda(servico.valorProfissional)}</td>
+                    <td>{dataBr(servico.dataAtendimento)}</td>
+                    <td>
+                      <span className="report-status pendente">Pendente</span>
+                    </td>
+                  </tr>
+                ))}
+
+              {!carregandoTabela && !erroServicos && servicosVisiveis.length === 0 && (
+                <tr>
+                  <td colSpan={COLUNAS} className="report-empty">
+                    {intervaloInvalido
+                      ? 'Corrija as datas do filtro para consultar os repasses'
+                      : 'Nenhum procedimento pendente'}
+                  </td>
+                </tr>
+              )}
+
+              {!carregandoTabela && erroServicos && !intervaloInvalido && (
+                <LinhaErro
+                  colunas={COLUNAS}
+                  titulo="Não foi possível carregar os repasses"
+                  mensagem={erroServicos}
+                  onTentarNovamente={() => setTentativaServicos((n) => n + 1)}
+                />
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </Layout>
   );

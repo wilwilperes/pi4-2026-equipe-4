@@ -1,20 +1,31 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Inject,
   Param,
   Patch,
   Post,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ParseMongoIdPipe } from '../../commons/pipes/parse-mongo-id.pipe.js';
 import type { Response } from '../../commons/response/response.js';
+import {
+  UPLOADS_DIR,
+  ensureUploadsDirs,
+  generatePhotoFilename,
+  imageFileFilter,
+} from '../../commons/utils/upload.utils.js';
+import type { UploadedFileDto } from '../../commons/utils/uploaded-file.dto.js';
 import { AdminGuard } from '../guards/admin.guard.js';
 import { CreateUserDto } from '../DTOs/create-user.dto.js';
 import { DeactivateUserParamsDto } from '../DTOs/deactivate-user.params.dto.js';
-import { ReactivateUserParamsDto } from '../DTOs/reactivate-user.params.dto.js';
 import { UpdateUserDto } from '../DTOs/update-user.dto.js';
 import { UserResponse } from '../DTOs/user-response.dto.js';
 import { ADMIN_SERVICE_TOKEN } from '../interfaces/admin.service.interface.js';
@@ -76,10 +87,53 @@ export class AdminController {
     return this.adminService.deactivateUser(params.id);
   }
 
-  @Patch('reactivate-user/:id')
-  async reactivateUser(
-    @Param() params: ReactivateUserParamsDto,
+  @Post('upload-user-photo/:id')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (_req: unknown, _file: unknown, cb: (error: Error | null, destination: string) => void) => {
+          ensureUploadsDirs();
+          cb(null, UPLOADS_DIR);
+        },
+        filename: (req: any, file: any, cb: (error: Error | null, filename: string) => void) => {
+          cb(null, generatePhotoFilename('user', req.params.id, file.originalname));
+        },
+      }),
+      fileFilter: imageFileFilter as any,
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @ApiParam({ name: 'id', description: 'ObjectId do usuário' })
+  @ApiResponse({ status: 200, description: 'Foto do usuário atualizada com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Arquivo inválido ou ausente.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente administradores podem alterar fotos de usuários.' })
+  @ApiResponse({ status: 404, description: 'Usuário não encontrado.' })
+  async uploadPhoto(
+    @Param('id', new ParseMongoIdPipe('id')) id: string,
+    @UploadedFile() file: UploadedFileDto,
   ): Promise<Response<UserResponse>> {
-    return this.adminService.reactivateUser(params.id);
+    return this.adminService.updatePhoto(id, file);
+  }
+
+  @Delete('remove-user-photo/:id')
+  @ApiParam({ name: 'id', description: 'ObjectId do usuário' })
+  @ApiResponse({ status: 200, description: 'Foto do usuário removida com sucesso.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente administradores podem remover fotos de usuários.' })
+  @ApiResponse({ status: 404, description: 'Usuário não encontrado.' })
+  async removePhoto(
+    @Param('id', new ParseMongoIdPipe('id')) id: string,
+  ): Promise<Response<UserResponse>> {
+    return this.adminService.deletePhoto(id);
   }
 }

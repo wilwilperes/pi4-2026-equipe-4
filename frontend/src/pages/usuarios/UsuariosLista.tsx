@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Layout from '../../components/Layout';
 import IconButton from '../../components/IconButton';
+import ProfilePhoto from '../../components/ProfilePhoto';
 import { PencilIcon, PlusIcon, PowerIcon, SearchIcon, TrashIcon, UserIcon } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -23,7 +24,6 @@ export default function UsuariosLista() {
   const toast = useToast();
 
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
-  const [local, setLocal] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
@@ -32,10 +32,7 @@ export default function UsuariosLista() {
 
   const buscar = useCallback(() => {
     listarUsuarios()
-      .then((r) => {
-        setUsuarios(r.usuarios);
-        setLocal(r.local);
-      })
+      .then(setUsuarios)
       .catch((e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível carregar os usuários.'))
       .finally(() => setCarregando(false));
   }, []);
@@ -97,13 +94,6 @@ export default function UsuariosLista() {
           />
         </label>
 
-        {local && !carregando && !erro && (
-          <p className="proc-note" role="status">
-            Lista provisória com os usuários da base inicial e os cadastrados nesta sessão, até a rota de listagem
-            de usuários ficar disponível no servidor.
-          </p>
-        )}
-
         {erro && (
           <div className="proc-alert" role="alert">
             <span>{erro}</span>
@@ -158,10 +148,13 @@ export default function UsuariosLista() {
                         }}
                         aria-label={`${u.nome}, ${funcao.label}${u.ativo ? '' : ' (desativado)'} — ver detalhes`}
                       >
-                        <span className="proc-row-name">
-                          {u.nome}
-                          {souEu && <span className="user-you"> (você)</span>}
-                        </span>
+                        <div className="profile-list-primary">
+                          <ProfilePhoto nome={u.nome} fotoUrl={u.fotoUrl} className="profile-photo-list" />
+                          <span className="proc-row-name">
+                            {u.nome}
+                            {souEu && <span className="user-you"> (você)</span>}
+                          </span>
+                        </div>
                         <div className="proc-row-end">
                           <span className={'badge-role' + (u.funcoes.includes('ADMIN') ? ' adm' : '')}>
                             {funcao.sigla}

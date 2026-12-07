@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
+import { ensureUploadsDirs } from '../utils/upload.utils.js';
 import { cleanCode, objectIdFromCode, required } from './seed-helpers.ts';
 import { proceduresData } from './procedures.seed.ts';
 
@@ -233,6 +234,13 @@ export const contractsData = [
 ];
 
 export async function seedProfessionals(prisma: PrismaClient): Promise<void> {
+  ensureUploadsDirs();
+  const defaultPhotos = [
+    '/uploads/defaults/dentista_mulher_01.jpg',
+    '/uploads/defaults/destista_homem_01.jpg',
+    '/uploads/defaults/dentista_mulher_02.png',
+  ];
+
   const procedimentos = new Map(
     proceduresData.map((row) => [
       cleanCode(row._id),
@@ -240,9 +248,11 @@ export async function seedProfessionals(prisma: PrismaClient): Promise<void> {
     ]),
   );
 
-  for (const row of professionalsData) {
+  for (let index = 0; index < professionalsData.length; index++) {
+    const row = professionalsData[index];
     const code = cleanCode(row._id);
     const id = objectIdFromCode('profissional', code);
+    const fotoUrl = defaultPhotos[index % defaultPhotos.length];
 
     const banco = bankDetailsData.find(
       (item) => cleanCode(item.profissional_id) === code,
@@ -274,6 +284,7 @@ export async function seedProfessionals(prisma: PrismaClient): Promise<void> {
       email: row.email,
       cro: row.cro,
       especialidade: Array.isArray(row.especialidade) ? row.especialidade : [row.especialidade],
+      fotoUrl,
       ativo: row.ativo,
       anonimizado: false,
       criadoEm: new Date(row.criado_em),

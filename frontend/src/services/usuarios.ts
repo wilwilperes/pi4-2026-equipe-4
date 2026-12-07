@@ -1,6 +1,5 @@
-import { USUARIOS_SEED } from '../data/usuariosSeed';
 import type { DadosUsuario, Funcao, Usuario } from '../types';
-import { api, ApiError } from './api';
+import { api } from './api';
 
 const ROTAS = {
   listar: '/admin/getall-users',
@@ -18,53 +17,35 @@ export function funcaoInfo(funcao: Funcao) {
   return FUNCOES.find((f) => f.valor === funcao) ?? FUNCOES[1];
 }
 
-const criadosLocais = new Map<string, Usuario>();
-const alteradosLocais = new Map<string, Partial<Usuario>>();
-
-function listaLocal(): Usuario[] {
-  const todos = new Map<string, Usuario>();
-  for (const u of [...USUARIOS_SEED, ...criadosLocais.values()]) todos.set(u.id, u);
-  return [...todos.values()].map((u) => ({ ...u, ...alteradosLocais.get(u.id) }));
-}
-
-export interface ListaUsuarios {
-  usuarios: Usuario[];
-  local: boolean;
-}
-
-export async function listarUsuarios(): Promise<ListaUsuarios> {
-  try {
-    const usuarios = await api.get<Usuario[]>(ROTAS.listar);
-    return { usuarios, local: false };
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 404) {
-      return { usuarios: listaLocal(), local: true };
-    }
-    throw e;
-  }
+export function listarUsuarios(): Promise<Usuario[]> {
+  return api.get<Usuario[]>(ROTAS.listar);
 }
 
 export async function buscarUsuario(id: string): Promise<Usuario | null> {
-  const { usuarios } = await listarUsuarios();
+  const usuarios = await listarUsuarios();
   return usuarios.find((u) => u.id === id) ?? null;
 }
 
-export async function cadastrarUsuario(dados: DadosUsuario): Promise<Usuario> {
-  const novo = await api.post<Usuario>(ROTAS.cadastrar, dados);
-  criadosLocais.set(novo.id, novo);
-  return novo;
+export function cadastrarUsuario(dados: DadosUsuario): Promise<Usuario> {
+  return api.post<Usuario>(ROTAS.cadastrar, dados);
 }
 
-export async function editarUsuario(id: string, dados: DadosUsuario): Promise<Usuario> {
-  const atualizado = await api.patch<Usuario>(ROTAS.editar(id), dados);
-  alteradosLocais.set(id, { ...alteradosLocais.get(id), nome: dados.nome, email: dados.email, funcoes: dados.funcoes });
-  return atualizado;
+export function editarUsuario(id: string, dados: DadosUsuario): Promise<Usuario> {
+  return api.patch<Usuario>(ROTAS.editar(id), dados);
 }
 
-export async function desativarUsuario(id: string): Promise<Usuario> {
-  const atualizado = await api.patch<Usuario>(ROTAS.desativar(id));
-  alteradosLocais.set(id, { ...alteradosLocais.get(id), ativo: false });
-  return atualizado;
+export function desativarUsuario(id: string): Promise<Usuario> {
+  return api.patch<Usuario>(ROTAS.desativar(id));
+}
+
+export function enviarFotoUsuario(id: string, foto: File): Promise<Usuario> {
+  const dados = new FormData();
+  dados.append('file', foto);
+  return api.upload<Usuario>(`/admin/upload-user-photo/${id}`, dados);
+}
+
+export function removerFotoUsuario(id: string): Promise<Usuario> {
+  return api.delete<Usuario>(`/admin/remove-user-photo/${id}`);
 }
 
 export const SEM_ROTA_REATIVAR = 'Aguardando rota de reativação no backend';

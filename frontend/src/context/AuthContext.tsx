@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, ApiError, setUnauthorizedHandler, tokenStorage } from '../services/api';
+import { api, ApiError, MENSAGEM_SESSAO_EXPIRADA, setUnauthorizedHandler, tokenStorage } from '../services/api';
 import type { LoginResponse, Usuario } from '../types';
+import { useToast } from './ToastContext';
 
 interface AuthContextValue {
   user: Usuario | null;
@@ -16,6 +17,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Usuario | null>(null);
   const [carregando, setCarregando] = useState(() => tokenStorage.get() !== null);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   const encerrarSessao = useCallback(() => {
     tokenStorage.clear();
@@ -31,9 +33,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [encerrarSessao]);
 
   useEffect(() => {
-    setUnauthorizedHandler(encerrarSessao);
+    setUnauthorizedHandler(() => {
+      encerrarSessao();
+      toast.erro(MENSAGEM_SESSAO_EXPIRADA);
+    });
     return () => setUnauthorizedHandler(null);
-  }, [encerrarSessao]);
+  }, [encerrarSessao, toast]);
 
   useEffect(() => {
     if (!tokenStorage.get()) return;

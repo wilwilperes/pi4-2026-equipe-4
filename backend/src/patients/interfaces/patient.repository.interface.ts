@@ -10,6 +10,7 @@ export interface CreatePatientData {
 export interface UpdatePatientData {
   nome?: string;
   cpf?: string;
+  fotoUrl?: string | null;
 }
 
 export interface IPatientRepository {
@@ -17,5 +18,6 @@ export interface IPatientRepository {
   findAll(): Promise<Paciente[]>;
   create(data: CreatePatientData): Promise<Paciente>;
   update(id: string, data: UpdatePatientData): Promise<Paciente>;
+  updatePhoto(id: string, fotoUrl: string | null): Promise<Paciente>;
   anonymize(id: string): Promise<Paciente>;
 }

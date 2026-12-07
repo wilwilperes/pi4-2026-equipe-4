@@ -4,6 +4,7 @@ export interface Usuario {
   id: string;
   nome: string;
   email: string;
+  fotoUrl?: string | null;
   funcoes: Funcao[];
   ativo: boolean;
   criadoEm: string;
@@ -37,6 +38,7 @@ export interface DadosBancarios {
 export interface Profissional {
   id: string;
   nome: string;
+  fotoUrl?: string | null;
   email?: string;
   cro: string;
   especialidade: string[];
@@ -70,6 +72,12 @@ export interface DadosProcedimento {
 
 export interface Paciente {
   id: string;
+  nome: string;
+  cpf: string;
+  fotoUrl?: string | null;
+}
+
+export interface DadosPaciente {
   nome: string;
   cpf: string;
 }
@@ -106,37 +114,28 @@ export interface Atendimento {
   valorBruto: number;
   taxaDesconto: number;
   valorLiquido: number;
+  valorPago: number;
+  statusPagamento: StatusPagamento;
+  clienteQuitou: boolean;
   insumosClinica: boolean;
   percentualAplicado: number;
   valorProfissional: number;
   valorClinica: number;
   statusRepasse: StatusRepasse;
   dataRepasse: string | null;
+  repasses?: RepasseAtendimento[];
 }
 
 export type StatusRepasse = 'PENDENTE' | 'PAGO' | 'ESTORNADO';
-
 export type StatusPagamento = 'PENDENTE' | 'PARCIAL' | 'PAGO';
 
-export interface Servico {
+export interface RepasseAtendimento {
   id: string;
-  medicoId: string;
-  medicoNome: string;
-  procedimentoId: string;
-  procedimentoNome: string;
-  data: string; // ISO date (yyyy-mm-dd)
-  pacienteNome: string;
-  pacienteTipo: string;
-  formaPagamento: string;
-  valorBruto: number;
-  taxaDesconto: number;
-  insumoClinica: boolean;
+  valorBaseRecebido: number;
   percentualAplicado: number;
-  valorLiquido: number;
-  valorMedico: number;
+  valorProfissional: number;
   valorClinica: number;
-  statusPagamento: StatusPagamento;
-  valorPago: number;
-  statusRepasse: StatusRepasse;
-  registradoEm: string; // ISO datetime
+  status: StatusRepasse;
+  dataGeracao: string;
+  dataPagamento: string | null;
 }

@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import RegistrarServico from './pages/RegistrarServico';
 import RepassesPendentes from './pages/RepassesPendentes';
+import ServicoDetalhe from './pages/ServicoDetalhe';
 import HistoricoServicos from './pages/HistoricoServicos';
 import ProcedimentosLista from './pages/procedimentos/ProcedimentosLista';
 import ProcedimentoCadastro from './pages/procedimentos/ProcedimentoCadastro';
@@ -18,14 +19,20 @@ import DentistaCadastro from './pages/dentistas/DentistaCadastro';
 import DentistaDetalhe from './pages/dentistas/DentistaDetalhe';
 import RelatorioPeriodo from './pages/RelatorioPeriodo';
 import Auditoria from './pages/Auditoria';
+import RecuperarSenha from './pages/RecuperarSenha';
+import EnvioRelatorio from './pages/EnvioRelatorio';
+import PacientesLista from './pages/pacientes/PacientesLista';
+import PacienteCadastro from './pages/pacientes/PacienteCadastro';
+import PacienteDetalhe from './pages/pacientes/PacienteDetalhe';
 
 export default function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
+    <ToastProvider>
+      <AuthProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Login />} />
+            <Route path="/recuperar-senha" element={<RecuperarSenha />} />
             <Route
               path="/dashboard"
               element={
@@ -53,6 +60,42 @@ export default function App() {
             />
 
             <Route
+              path="/repasses-pendentes/:id"
+              element={
+                <ProtectedRoute>
+                  <ServicoDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/historico-servicos/:id"
+              element={
+                <ProtectedRoute>
+                  <ServicoDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/dentistas/:dentistaId/servicos/:id"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <ServicoDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/pacientes/:pacienteId/atendimentos/:id"
+              element={
+                <ProtectedRoute>
+                  <ServicoDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
               path="/historico-servicos"
               element={
                 <ProtectedRoute>
@@ -65,6 +108,15 @@ export default function App() {
               element={
                 <ProtectedRoute somenteAdmin>
                   <RelatorioPeriodo />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/relatorio-periodo/:id"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <ServicoDetalhe />
                 </ProtectedRoute>
               }
             />
@@ -152,10 +204,44 @@ export default function App() {
               }
             />
 
+            <Route
+              path="/pacientes"
+              element={
+                <ProtectedRoute>
+                  <PacientesLista />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pacientes/novo"
+              element={
+                <ProtectedRoute>
+                  <PacienteCadastro />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pacientes/:id"
+              element={
+                <ProtectedRoute>
+                  <PacienteDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/envio-relatorio"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <EnvioRelatorio />
+                </ProtectedRoute>
+              }
+            />
+
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
-      </ToastProvider>
-    </AuthProvider>
+      </AuthProvider>
+    </ToastProvider>
   );
 }
