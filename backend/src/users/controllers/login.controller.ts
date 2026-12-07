@@ -19,6 +19,7 @@ export class LoginController {
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   @ApiResponse({ status: 401, description: 'E-mail ou senha incorretos.' })
   @ApiResponse({ status: 403, description: 'Usuário inativo.' })
+  @ApiResponse({ status: 429, description: 'Conta temporariamente bloqueada por excesso de tentativas.' })
   async login(@Body() dto: LoginDto): Promise<Response<LoginResponse>> {
     return this.loginService.login(dto);
   }
