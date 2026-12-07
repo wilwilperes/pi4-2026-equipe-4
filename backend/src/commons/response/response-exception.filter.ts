@@ -58,6 +58,7 @@ export class ResponseExceptionFilter implements ExceptionFilter {
       case 404: return 'NAO_ENCONTRADO';
       case 409: return 'CONFLITO';
       case 422: return 'REGRA_NEGOCIO_NAO_ATENDIDA';
+      case 429: return 'MUITAS_TENTATIVAS';
       default: return 'ERRO_INTERNO';
     }
   }
