@@ -84,6 +84,11 @@ export interface DadosPaciente {
   cpf: string;
 }
 
+export interface DadosPaciente {
+  nome: string;
+  cpf: string;
+}
+
 export type TipoPaciente = 'PARTICULAR' | 'CONVENIO';
 
 export type FormaPagamento =

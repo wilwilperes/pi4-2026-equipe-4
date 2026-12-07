@@ -139,13 +139,11 @@ export default function PacientesLista() {
                     }}
                     aria-label={`${p.nome} — ver detalhes`}
                   >
-                    <div className="profile-list-primary">
-                      <ProfilePhoto nome={p.nome} fotoUrl={p.fotoUrl} className="profile-photo-list" />
-                      <span className="proc-row-name">
-                        {p.nome}
-                        <span className="patient-row-cpf">CPF {mascararCpf(p.cpf)}</span>
-                      </span>
-                    </div>
+                    <ProfilePhoto nome={p.nome} fotoUrl={p.fotoUrl} className="profile-photo-list" />
+                    <span className="proc-row-name">
+                      {p.nome}
+                      <span className="patient-row-cpf">CPF {mascararCpf(p.cpf)}</span>
+                    </span>
                     <div className="proc-row-end">
                       <div className="proc-row-actions">
                         <IconButton label={`Editar ${p.nome}`} onClick={() => navigate(`/pacientes/${p.id}?editar=1`)}>

@@ -15,7 +15,7 @@ interface PacienteFormProps {
   enviando?: boolean;
   submitLabel?: string;
   enviandoLabel?: string;
-  onSubmit?: (dados: DadosPaciente, arquivo: File | null, removerFoto: boolean) => void;
+  onSubmit?: (dados: DadosPaciente, foto: File | null, removerFoto: boolean) => void;
   onCancelar?: () => void;
   autoFocus?: boolean;
 }
@@ -35,7 +35,7 @@ export default function PacienteForm({
   const [tentou, setTentou] = useState(false);
   const [invalidos, setInvalidos] = useState<Set<Campo>>(new Set());
   const [aviso, setAviso] = useState<string | null>(null);
-  const [arquivoFoto, setArquivoFoto] = useState<File | null>(null);
+  const [fotoSelecionada, setFotoSelecionada] = useState<File | null>(null);
   const [removerFoto, setRemoverFoto] = useState(false);
 
   function validar(): DadosPaciente | null {
@@ -61,7 +61,7 @@ export default function PacienteForm({
     e.preventDefault();
     setTentou(true);
     const dados = validar();
-    if (dados) onSubmit?.(dados, arquivoFoto, removerFoto);
+    if (dados) onSubmit?.(dados, fotoSelecionada, removerFoto);
   }
 
   function alterar(setter: (v: string) => void, campo: Campo, v: string) {
@@ -130,10 +130,10 @@ export default function PacienteForm({
           <ProfilePhotoField
             nome={nome}
             fotoUrl={inicial?.fotoUrl}
-            arquivo={arquivoFoto}
+            arquivo={fotoSelecionada}
             removerFoto={removerFoto}
             somenteLeitura={somenteLeitura}
-            onArquivoChange={setArquivoFoto}
+            onArquivoChange={setFotoSelecionada}
             onRemoverFotoChange={setRemoverFoto}
           />
 

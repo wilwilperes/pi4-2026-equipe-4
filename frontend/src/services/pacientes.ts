@@ -9,8 +9,6 @@ const ROTAS = {
   editar: (id: string) => `/patients/update-patient/${id}`,
   excluir: (id: string) => `/patients/delete-patient/${id}`,
   atendimentos: (id: string) => `/appointments/get-patient-appointments/${id}`,
-  enviarFoto: (id: string) => `/patients/upload-patient-photo/${id}`,
-  removerFoto: (id: string) => `/patients/remove-patient-photo/${id}`,
 };
 
 export function listarPacientes(): Promise<Paciente[]> {
@@ -29,18 +27,18 @@ export function editarPaciente(id: string, dados: DadosPaciente): Promise<Pacien
   return api.patch<Paciente>(ROTAS.editar(id), dados);
 }
 
-export function excluirPaciente(id: string): Promise<null> {
-  return api.delete<null>(ROTAS.excluir(id));
-}
-
-export function enviarFotoPaciente(id: string, arquivo: File): Promise<Paciente> {
+export function enviarFotoPaciente(id: string, foto: File): Promise<Paciente> {
   const dados = new FormData();
-  dados.append('file', arquivo);
-  return api.upload<Paciente>(ROTAS.enviarFoto(id), dados);
+  dados.append('file', foto);
+  return api.upload<Paciente>(`/patients/upload-patient-photo/${id}`, dados);
 }
 
 export function removerFotoPaciente(id: string): Promise<Paciente> {
-  return api.delete<Paciente>(ROTAS.removerFoto(id));
+  return api.delete<Paciente>(`/patients/remove-patient-photo/${id}`);
+}
+
+export function excluirPaciente(id: string): Promise<null> {
+  return api.delete<null>(ROTAS.excluir(id));
 }
 
 export function listarAtendimentosPaciente(id: string): Promise<ListaServicos> {

@@ -18,16 +18,16 @@ export default function PacienteCadastro() {
     setEnviando(true);
     try {
       let novo = await cadastrarPaciente(dados);
-      let falhaFoto: string | null = null;
       if (arquivo) {
         try {
           novo = await enviarFotoPaciente(novo.id, arquivo);
-        } catch (error) {
-          falhaFoto = mensagemErro(error, 'enviar a foto do paciente');
+        } catch (e) {
+          toast.erro(`Paciente cadastrado, mas ${mensagemErro(e, 'enviar a foto do paciente')} Você poderá tentar novamente na edição.`);
+          navigate(`/pacientes/${novo.id}`);
+          return;
         }
       }
-      if (falhaFoto) toast.erro(`Paciente cadastrado, mas ${falhaFoto} Você poderá tentar novamente na edição.`);
-      else toast.sucesso(`Paciente “${novo.nome}” cadastrado com sucesso.`);
+      toast.sucesso(`Paciente “${novo.nome}” cadastrado com sucesso.`);
       navigate(`/pacientes/${novo.id}`);
     } catch (e) {
       toast.erro(mensagemErro(e, 'cadastrar o paciente'));

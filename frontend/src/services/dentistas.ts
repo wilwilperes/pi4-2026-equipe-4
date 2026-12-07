@@ -10,8 +10,6 @@ const ROTAS = {
   ativar: (id: string) => `/professionals/activate-professional/${id}`,
   desativar: (id: string) => `/professionals/deactivate-professional/${id}`,
   regra: (id: string, procedimentoId: string) => `/professionals/${id}/repasses/${procedimentoId}`,
-  enviarFoto: (id: string) => `/professionals/upload-professional-photo/${id}`,
-  removerFoto: (id: string) => `/professionals/remove-professional-photo/${id}`,
 };
 
 export interface DadosCadastraisDentista {
@@ -44,18 +42,18 @@ export function editarDentista(id: string, dados: DadosCadastraisDentista): Prom
   return api.patch<Profissional>(ROTAS.editar(id), dados);
 }
 
-export function alterarStatusDentista(id: string, ativar: boolean): Promise<{ id: string; ativo: boolean }> {
-  return api.patch<{ id: string; ativo: boolean }>(ativar ? ROTAS.ativar(id) : ROTAS.desativar(id));
-}
-
-export function enviarFotoDentista(id: string, arquivo: File): Promise<Profissional> {
+export function enviarFotoDentista(id: string, foto: File): Promise<Profissional> {
   const dados = new FormData();
-  dados.append('file', arquivo);
-  return api.upload<Profissional>(ROTAS.enviarFoto(id), dados);
+  dados.append('file', foto);
+  return api.upload<Profissional>(`/professionals/upload-professional-photo/${id}`, dados);
 }
 
 export function removerFotoDentista(id: string): Promise<Profissional> {
-  return api.delete<Profissional>(ROTAS.removerFoto(id));
+  return api.delete<Profissional>(`/professionals/remove-professional-photo/${id}`);
+}
+
+export function alterarStatusDentista(id: string, ativar: boolean): Promise<{ id: string; ativo: boolean }> {
+  return api.patch<{ id: string; ativo: boolean }>(ativar ? ROTAS.ativar(id) : ROTAS.desativar(id));
 }
 
 export function salvarRegraRepasse(id: string, contrato: ContratoProfissional): Promise<unknown> {

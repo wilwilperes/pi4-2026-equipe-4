@@ -4,8 +4,8 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import EnvioRelatorioModal from '../../components/EnvioRelatorioModal';
 import { LinhaErro, LinhasCarregando, LinhaVazia } from '../../components/EstadosTela';
 import IconButton from '../../components/IconButton';
-import { ChevronLeftIcon, MailIcon, PencilIcon, PowerIcon, ToothIcon } from '../../components/icons';
 import ProfilePhoto from '../../components/ProfilePhoto';
+import { ChevronLeftIcon, MailIcon, PencilIcon, PowerIcon, ToothIcon } from '../../components/icons';
 import Layout from '../../components/Layout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -261,11 +261,7 @@ export default function DentistaDetalhe() {
         {dentista && !editando && (
           <section className="dentist-detail-card">
             <div className="dentist-profile">
-              <ProfilePhoto
-                nome={dentista.nome}
-                fotoUrl={dentista.fotoUrl}
-                className="dentist-avatar"
-              />
+              <ProfilePhoto nome={dentista.nome} fotoUrl={dentista.fotoUrl} className="dentist-avatar" />
 
               <div className="dentist-profile-main">
                 <h2>{dentista.nome}</h2>

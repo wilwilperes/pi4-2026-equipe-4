@@ -15,7 +15,7 @@ interface DentistaFormProps {
   enviando?: boolean;
   erroServidor?: string | null;
   submitLabel?: string;
-  onSubmit: (dados: DadosDentista, arquivo: File | null, removerFoto: boolean) => void;
+  onSubmit: (dados: DadosDentista, foto: File | null, removerFoto: boolean) => void;
   onCancelar?: () => void;
 }
 
@@ -80,7 +80,7 @@ export default function DentistaForm({
   const [erroProcedimentos, setErroProcedimentos] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [tentouEnviar, setTentouEnviar] = useState(false);
-  const [arquivoFoto, setArquivoFoto] = useState<File | null>(null);
+  const [fotoSelecionada, setFotoSelecionada] = useState<File | null>(null);
   const [removerFoto, setRemoverFoto] = useState(false);
 
   const procedimentoIds = Object.keys(contratos);
@@ -195,7 +195,7 @@ export default function DentistaForm({
       };
     }
 
-    onSubmit(dados, arquivoFoto, removerFoto);
+    onSubmit(dados, fotoSelecionada, removerFoto);
   }
 
   const erro = aviso ?? erroServidor;
@@ -292,10 +292,10 @@ export default function DentistaForm({
           <ProfilePhotoField
             nome={nome}
             fotoUrl={inicial?.fotoUrl}
-            arquivo={arquivoFoto}
+            arquivo={fotoSelecionada}
             removerFoto={removerFoto}
             somenteLeitura={somenteLeitura}
-            onArquivoChange={setArquivoFoto}
+            onArquivoChange={setFotoSelecionada}
             onRemoverFotoChange={setRemoverFoto}
           />
 

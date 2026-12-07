@@ -13,6 +13,7 @@ interface ProfilePhotoFieldProps {
 }
 
 const TAMANHO_MAXIMO = 5 * 1024 * 1024;
+const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
 
 export default function ProfilePhotoField({
   nome,
@@ -42,8 +43,8 @@ export default function ProfilePhotoField({
   function processarArquivo(selecionado: File | null) {
     setErroArquivo(null);
 
-    if (selecionado && !selecionado.type.startsWith('image/')) {
-      setErroArquivo('Selecione um arquivo de imagem.');
+    if (selecionado && !TIPOS_PERMITIDOS.includes(selecionado.type)) {
+      setErroArquivo('Selecione uma imagem JPEG, PNG ou WEBP.');
       return;
     }
     if (selecionado && selecionado.size > TAMANHO_MAXIMO) {
@@ -101,7 +102,7 @@ export default function ProfilePhotoField({
               id={inputId}
               className="profile-photo-input"
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               onChange={selecionarArquivo}
             />
             {previewUrl || (fotoUrl && !removerFoto) ? (

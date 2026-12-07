@@ -1,6 +1,5 @@
 
 import { api } from './api';
-import type { RepasseAtendimento, StatusPagamento } from '../types';
 
 export interface ServicoAtendimento {
   id: string;
@@ -22,7 +21,7 @@ export interface ServicoAtendimento {
   taxaDesconto: number;
   valorLiquido: number;
   valorPago: number;
-  statusPagamento: StatusPagamento;
+  statusPagamento: 'PENDENTE' | 'PARCIAL' | 'PAGO';
   clienteQuitou: boolean;
   insumosClinica: boolean;
   percentualAplicado: number;
@@ -51,7 +50,16 @@ export interface RepassePendenteItem {
   dataPagamento: string | null;
 }
 
-export type RepasseItem = RepasseAtendimento;
+export interface RepasseItem {
+  id: string;
+  valorBaseRecebido: number;
+  percentualAplicado: number;
+  valorProfissional: number;
+  valorClinica: number;
+  status: 'PENDENTE' | 'PAGO' | 'ESTORNADO';
+  dataGeracao: string;
+  dataPagamento: string | null;
+}
 
 export interface ListaServicos {
   total: number;

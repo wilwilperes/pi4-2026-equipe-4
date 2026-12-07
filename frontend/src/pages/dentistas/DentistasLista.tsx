@@ -161,16 +161,16 @@ export default function DentistasLista() {
                     }}
                     aria-label={`${dentista.nome}${dentista.ativo ? '' : ' (desativado)'} — ver detalhes`}
                   >
-                    <div className="dentist-row-info profile-list-primary">
-                      <ProfilePhoto nome={dentista.nome} fotoUrl={dentista.fotoUrl} className="profile-photo-list" />
-                      <div>
-                        <span className="proc-row-name">{dentista.nome}</span>
-                        <span>
-                          {dentista.especialidade.length > 0
-                            ? dentista.especialidade.join(', ')
-                            : dentista.cro}
-                        </span>
-                      </div>
+                    <ProfilePhoto nome={dentista.nome} fotoUrl={dentista.fotoUrl} className="profile-photo-list" />
+                    <div className="dentist-row-info">
+                      <span className="proc-row-name">
+                        {dentista.nome}
+                      </span>
+                      <span>
+                        {dentista.especialidade.length > 0
+                          ? dentista.especialidade.join(', ')
+                          : dentista.cro}
+                      </span>
                     </div>
 
                     <div className="proc-row-end">
