@@ -14,6 +14,8 @@ import {
   buscarUsuario,
   desativarUsuario,
   editarUsuario,
+  enviarFotoUsuario,
+  removerFotoUsuario,
 } from '../../services/usuarios';
 import type { DadosUsuario, Usuario } from '../../types';
 import UsuarioForm from './UsuarioForm';
@@ -46,12 +48,16 @@ export default function UsuarioDetalhe() {
       .finally(() => setCarregando(false));
   }, [id]);
 
-  async function salvar(dados: DadosUsuario) {
+  async function salvar(dados: DadosUsuario, arquivo: File | null, removerFoto: boolean) {
     if (!usuario) return;
     setSalvando(true);
     try {
-      const atualizado = await editarUsuario(usuario.id, dados);
-      setUsuario(atualizado?.id ? atualizado : { ...usuario, ...dados });
+      const resposta = await editarUsuario(usuario.id, dados);
+      let atualizado = resposta?.id ? resposta : { ...usuario, ...dados };
+      setUsuario(atualizado);
+      if (arquivo) atualizado = await enviarFotoUsuario(usuario.id, arquivo);
+      else if (removerFoto && usuario.fotoUrl) atualizado = await removerFotoUsuario(usuario.id);
+      setUsuario(atualizado);
       setEditando(false);
       toast.sucesso('Usuário atualizado com sucesso.');
     } catch (e) {

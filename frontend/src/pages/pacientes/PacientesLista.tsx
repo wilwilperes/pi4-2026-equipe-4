@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { AlertaErro } from '../../components/EstadosTela';
 import IconButton from '../../components/IconButton';
+import ProfilePhoto from '../../components/ProfilePhoto';
 import { PencilIcon, PlusIcon, SearchIcon, TrashIcon, UserIcon } from '../../components/icons';
 import Layout from '../../components/Layout';
 import { useToast } from '../../context/ToastContext';
@@ -138,10 +139,13 @@ export default function PacientesLista() {
                     }}
                     aria-label={`${p.nome} — ver detalhes`}
                   >
-                    <span className="proc-row-name">
-                      {p.nome}
-                      <span className="patient-row-cpf">CPF {mascararCpf(p.cpf)}</span>
-                    </span>
+                    <div className="profile-list-primary">
+                      <ProfilePhoto nome={p.nome} fotoUrl={p.fotoUrl} className="profile-photo-list" />
+                      <span className="proc-row-name">
+                        {p.nome}
+                        <span className="patient-row-cpf">CPF {mascararCpf(p.cpf)}</span>
+                      </span>
+                    </div>
                     <div className="proc-row-end">
                       <div className="proc-row-actions">
                         <IconButton label={`Editar ${p.nome}`} onClick={() => navigate(`/pacientes/${p.id}?editar=1`)}>

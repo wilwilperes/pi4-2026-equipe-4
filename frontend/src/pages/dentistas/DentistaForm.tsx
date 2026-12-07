@@ -1,6 +1,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { AlertIcon } from '../../components/icons';
+import ProfilePhotoField from '../../components/ProfilePhotoField';
 import { listarProcedimentos } from '../../services/procedimentos';
 import type {
   DadosDentista,
@@ -14,7 +15,7 @@ interface DentistaFormProps {
   enviando?: boolean;
   erroServidor?: string | null;
   submitLabel?: string;
-  onSubmit: (dados: DadosDentista) => void;
+  onSubmit: (dados: DadosDentista, arquivo: File | null, removerFoto: boolean) => void;
   onCancelar?: () => void;
 }
 
@@ -79,6 +80,8 @@ export default function DentistaForm({
   const [erroProcedimentos, setErroProcedimentos] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [tentouEnviar, setTentouEnviar] = useState(false);
+  const [arquivoFoto, setArquivoFoto] = useState<File | null>(null);
+  const [removerFoto, setRemoverFoto] = useState(false);
 
   const procedimentoIds = Object.keys(contratos);
 
@@ -192,7 +195,7 @@ export default function DentistaForm({
       };
     }
 
-    onSubmit(dados);
+    onSubmit(dados, arquivoFoto, removerFoto);
   }
 
   const erro = aviso ?? erroServidor;
@@ -285,6 +288,16 @@ export default function DentistaForm({
               )}
             </div>
           </div>
+
+          <ProfilePhotoField
+            nome={nome}
+            fotoUrl={inicial?.fotoUrl}
+            arquivo={arquivoFoto}
+            removerFoto={removerFoto}
+            somenteLeitura={somenteLeitura}
+            onArquivoChange={setArquivoFoto}
+            onRemoverFotoChange={setRemoverFoto}
+          />
 
           <h3 className="dentist-subheading">Dados bancários</h3>
 

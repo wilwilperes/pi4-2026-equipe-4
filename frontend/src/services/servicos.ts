@@ -1,5 +1,6 @@
 
 import { api } from './api';
+import type { RepasseAtendimento, StatusPagamento, StatusRepasse } from '../types';
 
 export interface ServicoAtendimento {
   id: string;
@@ -20,17 +21,17 @@ export interface ServicoAtendimento {
   valorBruto: number;
   taxaDesconto: number;
   valorLiquido: number;
-  valorPago?: number;
-  statusPagamento?: string;
-  clienteQuitou?: boolean;
+  valorPago: number;
+  statusPagamento: StatusPagamento;
+  clienteQuitou: boolean;
   insumosClinica: boolean;
   percentualAplicado: number;
   valorProfissional: number;
   valorClinica: number;
-  statusRepasse: 'PENDENTE' | 'PAGO' | 'ESTORNADO';
+  statusRepasse: StatusRepasse;
   dataRepasse: string | null;
   cancelado: boolean;
-  repasses?: RepasseItem[];
+  repasses?: RepasseAtendimento[];
 }
 
 // Adaptado para suportar o novo formato do backend onde repasses pendentes vêm na lista 'repasses'
@@ -50,16 +51,7 @@ export interface RepassePendenteItem {
   dataPagamento: string | null;
 }
 
-export interface RepasseItem {
-  id: string;
-  valorBaseRecebido: number;
-  percentualAplicado: number;
-  valorProfissional: number;
-  valorClinica: number;
-  status: 'PENDENTE' | 'PAGO' | 'ESTORNADO';
-  dataGeracao: string;
-  dataPagamento: string | null;
-}
+export type RepasseItem = RepasseAtendimento;
 
 export interface ListaServicos {
   total: number;

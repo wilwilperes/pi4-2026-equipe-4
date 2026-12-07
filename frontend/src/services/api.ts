@@ -53,13 +53,14 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = tokenStorage.get();
+  const isFormData = typeof FormData !== 'undefined' && init?.body instanceof FormData;
 
   let res: Response;
   try {
     res = await fetch(`${BASE_URL}${path}`, {
       ...init,
       headers: {
-        'Content-Type': 'application/json',
+        ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init?.headers,
       },
@@ -96,7 +97,15 @@ export const api = {
     request<T>(path, { method: 'POST', body: JSON.stringify(data) }),
   put: <T>(path: string, data?: unknown) =>
     request<T>(path, { method: 'PUT', body: JSON.stringify(data) }),
+  upload: <T>(path: string, data: FormData) =>
+    request<T>(path, { method: 'POST', body: data }),
   patch: <T>(path: string, data?: unknown) =>
     request<T>(path, { method: 'PATCH', body: JSON.stringify(data) }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
 };
+
+export function urlArquivo(url: string): string {
+  if (/^https?:\/\//i.test(url)) return url;
+  const base = BASE_URL.replace(/\/+$/, '');
+  return `${base}${url.startsWith('/') ? url : `/${url}`}`;
+}

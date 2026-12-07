@@ -4729,3 +4729,218 @@ tr:last-child td {
   color: #9a9ea8;
   cursor: not-allowed;
 }
+
+.profile-photo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e9f6ff, #d2e9fc);
+  color: var(--brand-indigo);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.profile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-photo-list {
+  width: 44px;
+  height: 44px;
+}
+
+.profile-photo-form {
+  width: 96px;
+  height: 96px;
+  font-size: 36px;
+}
+
+.profile-photo-dropzone-avatar {
+  width: 68px;
+  height: 68px;
+  font-size: 25px;
+}
+
+.profile-photo.dentist-avatar {
+  width: 112px;
+  height: 112px;
+  font-size: 42px;
+}
+
+.profile-list-primary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-list-primary > .proc-row-name,
+.profile-list-primary > div {
+  min-width: 0;
+}
+
+.dentist-row-info.profile-list-primary {
+  flex-direction: row;
+}
+
+.dentist-row-info.profile-list-primary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dentist-row-info.profile-list-primary > div > span:last-child {
+  color: #687080;
+  font-size: 13px;
+}
+
+.profile-photo-field {
+  margin-bottom: 20px;
+}
+
+.profile-photo-field.readonly {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-photo-editor {
+  width: 100%;
+}
+
+.profile-photo-field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #687080;
+  font-size: 13px;
+}
+
+.profile-photo-dropzone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 164px;
+  padding: 18px;
+  border: 2px dashed #d1d1d1;
+  border-radius: 7px;
+  background: #f0f0f0;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.profile-photo-dropzone:hover,
+.profile-photo-dropzone.arrastando {
+  border-color: var(--brand-sky);
+  background: #eaf6fd;
+}
+
+.profile-photo-dropzone:focus-within {
+  outline: 3px solid rgba(26, 31, 194, 0.25);
+  outline-offset: 3px;
+}
+
+.profile-photo-prompt,
+.profile-photo-selection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.profile-photo-prompt-text,
+.profile-photo-selection-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profile-photo-prompt-text strong,
+.profile-photo-selection-text strong {
+  color: #292929;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-photo-prompt-text small,
+.profile-photo-selection-text small {
+  color: #737782;
+  font-size: 12px;
+}
+
+.profile-photo-camera {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--brand-sky);
+  color: #fff;
+}
+
+.profile-photo-camera svg {
+  width: 21px;
+  height: 21px;
+}
+
+.profile-photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.profile-photo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  padding: 4px 2px 0;
+}
+
+.profile-photo-actions > small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.profile-photo-remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-indigo);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.profile-photo-remove:hover {
+  text-decoration: underline;
+}
+
+.profile-photo-error {
+  margin: 4px 0 0;
+}
+
+@media (max-width: 560px) {
+  .profile-photo-dropzone {
+    min-height: 112px;
+  }
+
+  .profile-photo-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 8px;
+  }
+}

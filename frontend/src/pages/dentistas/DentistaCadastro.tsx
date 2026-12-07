@@ -6,7 +6,8 @@ import IconButton from '../../components/IconButton';
 import { ChevronLeftIcon } from '../../components/icons';
 import { useToast } from '../../context/ToastContext';
 import { ApiError } from '../../services/api';
-import { cadastrarDentista } from '../../services/dentistas';
+import { mensagemErro } from '../../services/comum';
+import { cadastrarDentista, enviarFotoDentista } from '../../services/dentistas';
 import type { DadosDentista } from '../../types';
 import DentistaForm from './DentistaForm';
 
@@ -16,12 +17,21 @@ export default function DentistaCadastro() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  async function cadastrar(dados: DadosDentista) {
+  async function cadastrar(dados: DadosDentista, arquivo: File | null) {
     setEnviando(true);
     setErro(null);
 
     try {
-      const novo = await cadastrarDentista(dados);
+      let novo = await cadastrarDentista(dados);
+      if (arquivo) {
+        try {
+          novo = await enviarFotoDentista(novo.id, arquivo);
+        } catch (error) {
+          toast.erro(`Dentista cadastrado, mas ${mensagemErro(error, 'enviar a foto do dentista')} Você poderá tentar novamente na edição.`);
+          navigate(`/dentistas/${novo.id}`);
+          return;
+        }
+      }
 
       toast.sucesso(`Dentista "${novo.nome}" cadastrado com sucesso.`);
       navigate(`/dentistas/${novo.id}`);
@@ -31,6 +41,7 @@ export default function DentistaCadastro() {
           ? error.message
           : 'Não foi possível cadastrar o dentista. Tente novamente.',
       );
+    } finally {
       setEnviando(false);
     }
   }
