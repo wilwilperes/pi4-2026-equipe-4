@@ -42,6 +42,16 @@ export function editarDentista(id: string, dados: DadosCadastraisDentista): Prom
   return api.patch<Profissional>(ROTAS.editar(id), dados);
 }
 
+export function enviarFotoDentista(id: string, foto: File): Promise<Profissional> {
+  const dados = new FormData();
+  dados.append('file', foto);
+  return api.upload<Profissional>(`/professionals/upload-professional-photo/${id}`, dados);
+}
+
+export function removerFotoDentista(id: string): Promise<Profissional> {
+  return api.delete<Profissional>(`/professionals/remove-professional-photo/${id}`);
+}
+
 export function alterarStatusDentista(id: string, ativar: boolean): Promise<{ id: string; ativo: boolean }> {
   return api.patch<{ id: string; ativo: boolean }>(ativar ? ROTAS.ativar(id) : ROTAS.desativar(id));
 }

@@ -8,7 +8,14 @@ import Layout from '../../components/Layout';
 import { useToast } from '../../context/ToastContext';
 import { ApiError } from '../../services/api';
 import { mensagemErro } from '../../services/comum';
-import { buscarPaciente, editarPaciente, excluirPaciente, listarAtendimentosPaciente } from '../../services/pacientes';
+import {
+  buscarPaciente,
+  editarPaciente,
+  enviarFotoPaciente,
+  excluirPaciente,
+  listarAtendimentosPaciente,
+  removerFotoPaciente,
+} from '../../services/pacientes';
 import {
   formatarMoeda as moeda,
   ROTULO_FORMA_PAGAMENTO as FORMAS_PAGAMENTO,
@@ -99,12 +106,16 @@ export default function PacienteDetalhe() {
     navigate(`/pacientes/${id}/atendimentos/${servico.id}`, { state: { servico } });
   }
 
-  async function salvar(dados: DadosPaciente) {
+  async function salvar(dados: DadosPaciente, arquivo: File | null, removerFoto: boolean) {
     if (!paciente) return;
     setSalvando(true);
     try {
-      const atualizado = await editarPaciente(paciente.id, dados);
-      setPaciente(atualizado?.id ? atualizado : { ...paciente, ...dados });
+      const resposta = await editarPaciente(paciente.id, dados);
+      let atualizado = resposta?.id ? resposta : { ...paciente, ...dados };
+      setPaciente(atualizado);
+      if (arquivo) atualizado = await enviarFotoPaciente(paciente.id, arquivo);
+      else if (removerFoto && paciente.fotoUrl) atualizado = await removerFotoPaciente(paciente.id);
+      setPaciente(atualizado);
       setEditando(false);
       toast.sucesso('Paciente atualizado com sucesso.');
     } catch (e) {

@@ -38,6 +38,16 @@ export function desativarUsuario(id: string): Promise<Usuario> {
   return api.patch<Usuario>(ROTAS.desativar(id));
 }
 
+export function enviarFotoUsuario(id: string, foto: File): Promise<Usuario> {
+  const dados = new FormData();
+  dados.append('file', foto);
+  return api.upload<Usuario>(`/admin/upload-user-photo/${id}`, dados);
+}
+
+export function removerFotoUsuario(id: string): Promise<Usuario> {
+  return api.delete<Usuario>(`/admin/remove-user-photo/${id}`);
+}
+
 export const SEM_ROTA_REATIVAR = 'Aguardando rota de reativação no backend';
 
 export const PROPRIA_CONTA = 'Você não pode desativar a própria conta';

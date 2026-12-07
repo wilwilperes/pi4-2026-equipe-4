@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../../components/Layout';
+import ProfilePhoto from '../../components/ProfilePhoto';
 import { PlusIcon, SearchIcon, UserIcon } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../services/api';
@@ -160,15 +161,16 @@ export default function DentistasLista() {
                     }}
                     aria-label={`${dentista.nome}${dentista.ativo ? '' : ' (desativado)'} — ver detalhes`}
                   >
-                    <div className="dentist-row-info">
-                      <span className="proc-row-name">
-                        {dentista.nome}
-                      </span>
-                      <span>
-                        {dentista.especialidade.length > 0
-                          ? dentista.especialidade.join(', ')
-                          : dentista.cro}
-                      </span>
+                    <div className="dentist-row-info profile-list-primary">
+                      <ProfilePhoto nome={dentista.nome} fotoUrl={dentista.fotoUrl} className="profile-photo-list" />
+                      <div>
+                        <span className="proc-row-name">{dentista.nome}</span>
+                        <span>
+                          {dentista.especialidade.length > 0
+                            ? dentista.especialidade.join(', ')
+                            : dentista.cro}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="proc-row-end">

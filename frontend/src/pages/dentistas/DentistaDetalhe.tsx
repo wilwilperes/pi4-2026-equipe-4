@@ -4,13 +4,20 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import EnvioRelatorioModal from '../../components/EnvioRelatorioModal';
 import { LinhaErro, LinhasCarregando, LinhaVazia } from '../../components/EstadosTela';
 import IconButton from '../../components/IconButton';
+import ProfilePhoto from '../../components/ProfilePhoto';
 import { ChevronLeftIcon, MailIcon, PencilIcon, PowerIcon, ToothIcon } from '../../components/icons';
 import Layout from '../../components/Layout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ApiError } from '../../services/api';
 import { mensagemErro } from '../../services/comum';
-import { alterarStatusDentista, buscarDentista, salvarEdicaoDentista } from '../../services/dentistas';
+import {
+  alterarStatusDentista,
+  buscarDentista,
+  enviarFotoDentista,
+  removerFotoDentista,
+  salvarEdicaoDentista,
+} from '../../services/dentistas';
 import { listarProcedimentos } from '../../services/procedimentos';
 import {
   formatarMoeda,
@@ -107,13 +114,15 @@ export default function DentistaDetalhe() {
     navigate(`/dentistas/${id}/servicos/${servico.id}`, { state: { servico } });
   }
 
-  async function salvar(dados: DadosDentista) {
+  async function salvar(dados: DadosDentista, arquivo: File | null, removerFoto: boolean) {
     if (!dentista) return;
     setSalvando(true);
     setErroFormulario(null);
 
     try {
       const { falhas } = await salvarEdicaoDentista(dentista, dados);
+      if (arquivo) await enviarFotoDentista(dentista.id, arquivo);
+      else if (removerFoto && dentista.fotoUrl) await removerFotoDentista(dentista.id);
       const recarregado = await buscarDentista(dentista.id);
       setDentista(recarregado);
       setVersaoFormulario((v) => v + 1);
@@ -252,9 +261,7 @@ export default function DentistaDetalhe() {
         {dentista && !editando && (
           <section className="dentist-detail-card">
             <div className="dentist-profile">
-              <span className="dentist-avatar">
-                <span>{dentista.nome.trim().charAt(0).toUpperCase()}</span>
-              </span>
+              <ProfilePhoto nome={dentista.nome} fotoUrl={dentista.fotoUrl} className="dentist-avatar" />
 
               <div className="dentist-profile-main">
                 <h2>{dentista.nome}</h2>
