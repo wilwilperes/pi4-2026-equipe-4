@@ -2751,11 +2751,6 @@ tr:last-child td {
 }
 
 /* ---------- Cirurgiões dentistas ---------- */
-.dentist-page {
-  max-width: 1120px;
-  margin: 0 auto;
-}
-
 .dentist-local-notice {
   margin: 0 0 16px;
   padding: 12px 16px;
@@ -3009,64 +3004,12 @@ tr:last-child td {
   min-width: 180px;
 }
 
-.dentist-row-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.dentist-row-info > span:last-child {
-  color: #687080;
-  font-size: 13px;
-}
-
-.dentist-list {
-  gap: 0;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04), 0 8px 24px -14px rgba(15, 25, 70, 0.22);
-}
-
-.dentist-list li + li .proc-row {
-  border-top: 0;
-  border-radius: 0;
-}
-
-.dentist-list .proc-row {
-  min-height: 62px;
-  border-radius: 12px;
-  box-shadow: none;
-}
-
-.dentist-list .proc-row:hover {
-  background: #fbfcff;
-}
-
 .dentist-detail-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin: 10px 0 16px;
-}
-
-.dentist-detail-card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: clamp(20px, 3vw, 32px);
-  border: 1px solid #e3e5ea;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04), 0 8px 24px -14px rgba(15, 25, 70, 0.22);
-}
-
-.dentist-profile {
-  display: flex;
-  align-items: center;
-  gap: 20px;
 }
 
 .dentist-avatar {
@@ -3089,41 +3032,6 @@ tr:last-child td {
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
-}
-
-.dentist-profile-main {
-  min-width: 0;
-  flex: 1;
-}
-
-.dentist-profile-main h2 {
-  margin: 0 0 6px;
-  color: #171a20;
-  font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.dentist-profile-main p {
-  margin: 2px 0;
-  color: #353941;
-  font-size: 15px;
-}
-
-.dentist-repass {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  min-width: 90px;
-  color: #555b67;
-  font-size: 13px;
-}
-
-.dentist-repass strong {
-  color: #111;
-  font-size: 28px;
-  font-weight: 500;
 }
 
 .dentist-detail-field {
@@ -3460,11 +3368,6 @@ tr:last-child td {
     align-items: flex-start;
   }
 
-  .dentist-profile {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
   .dentist-avatar {
     width: 76px;
     height: 76px;
@@ -3474,14 +3377,6 @@ tr:last-child td {
   .dentist-photo-actions {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .dentist-profile-main {
-    flex-basis: calc(100% - 100px);
-  }
-
-  .dentist-repass {
-    margin-left: auto;
   }
 
   .dentist-form-actions {
@@ -4729,21 +4624,6 @@ tr:last-child td {
 .profile-list-primary > .proc-row-name,
 .profile-list-primary > div {
   min-width: 0;
-}
-
-.dentist-row-info.profile-list-primary {
-  flex-direction: row;
-}
-
-.dentist-row-info.profile-list-primary > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.dentist-row-info.profile-list-primary > div > span:last-child {
-  color: #687080;
-  font-size: 13px;
 }
 
 .profile-photo-field {
