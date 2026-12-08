@@ -118,7 +118,9 @@ export default function Dashboard() {
     0,
   );
 
-  const valoresAReceber = null;
+  const valoresAReceber = servicosValidos
+    .filter((s) => s.statusPagamento !== 'PAGO')
+    .reduce((acc, s) => acc + Math.max(s.valorLiquido - (s.valorPago ?? 0), 0), 0);
 
   const pendentes = repasses.filter(
     (s) => !s.cancelado && s.statusRepasse === 'PENDENTE',
@@ -179,8 +181,8 @@ export default function Dashboard() {
     },
     {
       titulo: 'Valores a receber',
-      desc: 'Não disponível na API atual',
-      valor: valoresAReceber,
+      desc: ehAdmin ? 'Valor a receber de pacientes' : 'Disponível somente para administradores',
+      valor: ehAdmin ? valoresAReceber : null,
     },
     {
       titulo: 'Repasses pendentes',
