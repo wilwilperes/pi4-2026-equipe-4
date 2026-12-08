@@ -5,7 +5,7 @@ import EnvioRelatorioModal from '../../components/EnvioRelatorioModal';
 import { LinhaErro, LinhasCarregando, LinhaVazia } from '../../components/EstadosTela';
 import IconButton from '../../components/IconButton';
 import ProfilePhoto from '../../components/ProfilePhoto';
-import { ChevronLeftIcon, MailIcon, PencilIcon, PowerIcon, ToothIcon } from '../../components/icons';
+import { ChevronLeftIcon, PencilIcon, PowerIcon, ToothIcon, UserOffIcon } from '../../components/icons';
 import Layout from '../../components/Layout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -170,55 +170,83 @@ export default function DentistaDetalhe() {
     .filter((servico) => servico.statusRepasse === 'PENDENTE')
     .reduce((soma, servico) => soma + servico.valorProfissional, 0);
 
+  const quantidadePorProcedimento = servicos.reduce<Record<string, number>>((mapa, servico) => {
+    mapa[servico.procedure.id] = (mapa[servico.procedure.id] ?? 0) + 1;
+    return mapa;
+  }, {});
+
+  const percentuais = [...new Set(contratos.map((contrato) => contrato.porcentagemPadrao))].sort((a, b) => a - b);
+  const repassePadrao =
+    percentuais.length === 0
+      ? '—'
+      : percentuais.length === 1
+        ? `${percentuais[0]}%`
+        : `${percentuais[0]}–${percentuais[percentuais.length - 1]}%`;
+
+  const statusPill = dentista ? (
+    <span className={'status-pill' + (dentista.ativo ? '' : ' off')}>
+      Status: {dentista.ativo ? 'Ativo' : 'Desativado'}
+    </span>
+  ) : (
+    <span />
+  );
+
+  const acoes = (
+    <div className="dd-acoes">
+      {isAdmin && dentista && (
+        <div className="dd-relatorio-moldura">
+          <button
+            type="button"
+            className="dd-relatorio"
+            disabled={!dentista.ativo}
+            title={dentista.ativo ? 'Enviar relatório por e-mail' : 'Dentistas desativados não recebem relatório'}
+            onClick={() => setEnviandoRelatorio(true)}
+          >
+            Enviar relatório
+          </button>
+        </div>
+      )}
+
+      <div className="icon-group">
+        <IconButton label="Voltar para dentistas" size="lg" onClick={() => navigate('/dentistas')}>
+          <ChevronLeftIcon />
+        </IconButton>
+        {isAdmin && dentista && (
+          <>
+            <IconButton
+              label={editando ? 'Cancelar edição' : 'Editar dentista'}
+              size="lg"
+              ativo={editando}
+              indisponivel={dentista.ativo ? undefined : 'Reative o dentista para editar'}
+              onClick={() => setEditando(!editando)}
+            >
+              <PencilIcon />
+            </IconButton>
+            <IconButton
+              label={dentista.ativo ? 'Desativar dentista' : 'Reativar dentista'}
+              size="lg"
+              onClick={() => setConfirmarStatus(true)}
+            >
+              {dentista.ativo ? <UserOffIcon /> : <PowerIcon />}
+            </IconButton>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <Layout
       title="Cirurgiões Dentistas"
       subtitle={editando ? 'Edite os dados e as regras de repasse do profissional' : 'Dados do profissional cadastrado no sistema'}
     >
-      <div className="proc-form-page dentist-form-page dentist-detail-page">
-        <div className="dentist-detail-toolbar">
-          {dentista ? (
-            <span className={'status-pill' + (dentista.ativo ? '' : ' off')}>
-              Status: {dentista.ativo ? 'Ativo' : 'Desativado'}
-            </span>
-          ) : (
-            <span />
-          )}
-
-          <div className="icon-group">
-            <IconButton label="Voltar para dentistas" size="lg" onClick={() => navigate('/dentistas')}>
-              <ChevronLeftIcon />
-            </IconButton>
-            {isAdmin && dentista && (
-              <>
-                <IconButton
-                  label={editando ? 'Cancelar edição' : 'Editar dentista'}
-                  size="lg"
-                  ativo={editando}
-                  indisponivel={dentista.ativo ? undefined : 'Reative o dentista para editar'}
-                  onClick={() => setEditando(!editando)}
-                >
-                  <PencilIcon />
-                </IconButton>
-                <IconButton
-                  label={dentista.ativo ? 'Desativar dentista' : 'Reativar dentista'}
-                  size="lg"
-                  onClick={() => setConfirmarStatus(true)}
-                >
-                  <PowerIcon />
-                </IconButton>
-                <IconButton
-                  label="Enviar relatório por e-mail"
-                  size="lg"
-                  indisponivel={dentista.ativo ? undefined : 'Dentistas desativados não recebem relatório'}
-                  onClick={() => setEnviandoRelatorio(true)}
-                >
-                  <MailIcon />
-                </IconButton>
-              </>
-            )}
+      <div className={editando ? 'proc-form-page dentist-form-page' : 'proc-page dentista-detalhe'}>
+        {(!dentista || editando) && (
+          <div className="dentist-detail-toolbar">
+            {statusPill}
+            {acoes}
           </div>
-        </div>
+        )}
 
         {editando && (
           <p className="proc-edit-hint" role="status">
@@ -259,46 +287,55 @@ export default function DentistaDetalhe() {
         )}
 
         {dentista && !editando && (
-          <section className="dentist-detail-card">
-            <div className="dentist-profile">
-              <ProfilePhoto nome={dentista.nome} fotoUrl={dentista.fotoUrl} className="dentist-avatar" />
+          <>
+            <section className="dd-topo" aria-label="Dados do dentista">
+              <ProfilePhoto nome={dentista.nome} fotoUrl={dentista.fotoUrl} className="dentist-avatar dd-foto" />
 
-              <div className="dentist-profile-main">
-                <h2>{dentista.nome}</h2>
-                <p>
-                  Especialidade:{' '}
-                  {dentista.especialidade.length > 0 ? dentista.especialidade.join(', ') : 'Não informada'}
-                </p>
-                <p>{dentista.cro}</p>
-              </div>
+              <div className="dd-conteudo">
+                <div className="dd-barra">
+                  {statusPill}
+                  {acoes}
+                </div>
 
-              <div className="dentist-repass">
-                <span>Contratos</span>
-                <strong>{contratos.length}</strong>
+                <div className="dd-cartao">
+                  <div className="dd-identificacao">
+                    <h2>{dentista.nome}</h2>
+                    <p>
+                      Especialidade:{' '}
+                      {dentista.especialidade.length > 0 ? dentista.especialidade.join(', ') : 'Não informada'}
+                    </p>
+                    <p>{dentista.cro}</p>
+                  </div>
+
+                  <div className="dd-repasse">
+                    <span>Repasse padrão</span>
+                    <strong>{repassePadrao}</strong>
+                  </div>
+                </div>
               </div>
-            </div>
+            </section>
 
             <div className="dentist-detail-field">
-              <span>E-mail</span>
+              <span>Email</span>
               <p>{dentista.email || 'Não informado'}</p>
             </div>
 
             <div className="dentist-detail-field">
               <span>Dados bancários</span>
               {dentista.dadosBancarios && Object.values(dentista.dadosBancarios).some(Boolean) ? (
-                <>
-                  {dentista.dadosBancarios.banco && <p>Banco: {dentista.dadosBancarios.banco}</p>}
-                  {dentista.dadosBancarios.agencia && <p>Agência: {dentista.dadosBancarios.agencia}</p>}
-                  {dentista.dadosBancarios.conta && <p>Conta: {dentista.dadosBancarios.conta}</p>}
-                  {dentista.dadosBancarios.pix && <p>PIX: {dentista.dadosBancarios.pix}</p>}
-                </>
+                <p className="dd-bancarios">
+                  {dentista.dadosBancarios.banco && <span>Banco: {dentista.dadosBancarios.banco}</span>}
+                  {dentista.dadosBancarios.agencia && <span>Agência: {dentista.dadosBancarios.agencia}</span>}
+                  {dentista.dadosBancarios.conta && <span>Conta: {dentista.dadosBancarios.conta}</span>}
+                  {dentista.dadosBancarios.pix && <span>PIX: {dentista.dadosBancarios.pix}</span>}
+                </p>
               ) : (
                 <p>Dados bancários não informados.</p>
               )}
             </div>
 
             <div className="dentist-detail-field">
-              <span>Procedimentos contratados e percentuais de repasse</span>
+              <span>Procedimentos que o profissional realiza</span>
 
               {contratos.length > 0 ? (
                 <ul className="dentist-detail-procedures">
@@ -307,20 +344,24 @@ export default function DentistaDetalhe() {
 
                     return (
                       <li key={contrato.procedimentoId}>
-                        <span>
-                          {procedimento?.nome ?? 'Procedimento não encontrado'}
-                          {procedimento && !procedimento.ativo && (
-                            <span className="badge-off dentist-procedure-off">Desativado</span>
-                          )}
-                        </span>
+                        <div className="dd-procedimento">
+                          <span className="dd-procedimento-nome">
+                            {procedimento?.nome ?? 'Procedimento não encontrado'}
+                            {procedimento && !procedimento.ativo && (
+                              <span className="badge-off dentist-procedure-off">Desativado</span>
+                            )}
+                          </span>
+                          <small>
+                            Repasse {contrato.porcentagemPadrao}% · {contrato.porcentagemComInsumoClinica}% com insumo
+                            da clínica
+                          </small>
+                        </div>
 
-                        <span className="dentist-procedure-count">
-                          Repasse padrão: <b>{contrato.porcentagemPadrao}%</b>
-                        </span>
-
-                        <span className="dentist-procedure-count">
-                          Com insumo da clínica: <b>{contrato.porcentagemComInsumoClinica}%</b>
-                        </span>
+                        {isAdmin && !carregandoServicos && !erroServicos && (
+                          <span className="dentist-procedure-count">
+                            Quantidade realizado <b>{quantidadePorProcedimento[contrato.procedimentoId] ?? 0}</b>
+                          </span>
+                        )}
                       </li>
                     );
                   })}
@@ -329,7 +370,7 @@ export default function DentistaDetalhe() {
                 <p>Nenhum procedimento contratado.</p>
               )}
             </div>
-          </section>
+          </>
         )}
 
         {isAdmin && dentista && !editando && (
