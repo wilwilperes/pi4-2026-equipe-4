@@ -49,6 +49,21 @@ export class RepasseListItemResponse {
 
   @ApiProperty({ example: null, nullable: true })
   dataPagamento: string | null;
+
+  @ApiProperty({ example: 'PARTICULAR', description: 'Tipo do paciente do serviço' })
+  pacienteTipo: string;
+
+  @ApiProperty({ example: 'PIX', description: 'Forma de pagamento do serviço' })
+  formaPagamento: string;
+
+  @ApiProperty({ example: 150.0, description: 'Valor bruto do serviço' })
+  valorBruto: number;
+
+  @ApiProperty({ example: 0, description: 'Taxa de desconto (%) do serviço' })
+  taxaDesconto: number;
+
+  @ApiProperty({ example: 150.0, description: 'Valor líquido do serviço' })
+  valorLiquido: number;
 }
 
 export class RepasseItemResponse {

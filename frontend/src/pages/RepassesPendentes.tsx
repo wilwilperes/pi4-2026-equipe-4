@@ -1,6 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertaErro, LinhaErro, LinhasCarregando } from '../components/EstadosTela';
+import { AlertaErro, LinhaErro, LinhasCarregando, LinhaVazia } from '../components/EstadosTela';
 import { SearchIcon } from '../components/icons';
 import Layout from '../components/Layout';
 import { listarDentistasAtivos } from '../services/dentistas';
@@ -8,13 +8,14 @@ import { listarProcedimentos } from '../services/procedimentos';
 import {
   formatarMoeda as moeda,
   listarRepassesPendentes,
-  ROTULO_FORMA_PAGAMENTO_CURTO,
+  ROTULO_FORMA_PAGAMENTO,
+  ROTULO_STATUS_REPASSE,
   ROTULO_TIPO_PACIENTE,
   type ServicoAtendimento,
 } from '../services/servicos';
 import type { Procedimento, Profissional } from '../types';
 
-const COLUNAS = 11;
+const COLUNAS = 10;
 
 const FILTROS_INICIAIS = { profissionalId: '', procedimentoId: '', dataInicio: '', dataFim: '' };
 
@@ -169,15 +170,15 @@ export default function RepassesPendentes() {
 
   return (
     <Layout title="Repasses pendentes" subtitle="Repasses a serem feitos aos Dentistas">
-      <div className="repasses-page">
-        <div className="card repasses-filtros">
-          <h2>Filtros</h2>
+      <div className="report-page">
+        <section className="report-filter-card historico-filter-card" aria-labelledby="repasses-filtros-titulo">
+          <h2 id="repasses-filtros-titulo">Filtros</h2>
 
-          <div className="repasses-filtros-grid">
-            <div className="repasses-campo repasses-campo-dentista">
-              <label htmlFor="profissional">Dentista</label>
+          <div className="report-filter-fields historico-filter-fields">
+            <label className="report-field historico-campo-dentista" htmlFor="repasses-profissional">
+              <span>Dentista</span>
               <select
-                id="profissional"
+                id="repasses-profissional"
                 value={profissionalId}
                 disabled={carregandoFiltros}
                 onChange={(e) => setProfissionalId(e.target.value)}
@@ -189,34 +190,34 @@ export default function RepassesPendentes() {
                   </option>
                 ))}
               </select>
-            </div>
+            </label>
 
-            <div className="repasses-campo">
-              <label htmlFor="dataInicio">De</label>
+            <label className="report-field historico-campo-inicio" htmlFor="repasses-data-inicio">
+              <span>De</span>
               <input
-                id="dataInicio"
+                id="repasses-data-inicio"
                 type="date"
                 value={dataInicio}
                 max={dataFim || undefined}
                 onChange={(e) => setDataInicio(e.target.value)}
               />
-            </div>
+            </label>
 
-            <div className="repasses-campo">
-              <label htmlFor="dataFim">Até</label>
+            <label className="report-field historico-campo-fim" htmlFor="repasses-data-fim">
+              <span>Até</span>
               <input
-                id="dataFim"
+                id="repasses-data-fim"
                 type="date"
                 value={dataFim}
                 min={dataInicio || undefined}
                 onChange={(e) => setDataFim(e.target.value)}
               />
-            </div>
+            </label>
 
-            <div className="repasses-campo repasses-campo-procedimento">
-              <label htmlFor="procedimento">Procedimento</label>
+            <label className="report-field historico-campo-procedimento" htmlFor="repasses-procedimento">
+              <span>Procedimento</span>
               <select
-                id="procedimento"
+                id="repasses-procedimento"
                 value={procedimentoId}
                 disabled={carregandoFiltros}
                 onChange={(e) => setProcedimentoId(e.target.value)}
@@ -228,97 +229,110 @@ export default function RepassesPendentes() {
                   </option>
                 ))}
               </select>
-            </div>
+            </label>
+          </div>
 
-            <div className="repasses-filtros-acoes">
-              <button type="button" className="repasses-btn-limpar" onClick={limparFiltros}>
-                Limpar filtros
-              </button>
+          <div className="repasses-filtros-acoes">
+            <button type="button" className="repasses-btn-limpar" onClick={limparFiltros}>
+              Limpar filtros
+            </button>
 
-              <button type="button" className="repasses-btn-aplicar" onClick={aplicarFiltros}>
-                <SearchIcon />
-                Aplicar filtros
-              </button>
+            <button type="button" className="repasses-btn-aplicar" onClick={aplicarFiltros}>
+              Aplicar filtros
+            </button>
+          </div>
+        </section>
+
+        <p className="report-demo-notice" role="status">
+          Repasses pendentes consultados na API da clínica.
+        </p>
+
+        {erroFiltros && (
+          <AlertaErro mensagem={erroFiltros} onTentarNovamente={() => setTentativaFiltros((n) => n + 1)} />
+        )}
+
+        {intervaloInvalido && <AlertaErro mensagem="A data inicial deve ser anterior ou igual à data final." />}
+
+        <section aria-labelledby="repasses-encontrados-titulo">
+          <div className="page-header">
+            <div>
+              <h2 id="repasses-encontrados-titulo">Repasses encontrados</h2>
+              <p aria-live="polite">
+                {carregandoTabela ? 'Carregando repasses…' : `${servicosVisiveis.length} registro(s) encontrado(s)`}
+              </p>
             </div>
           </div>
-        </div>
 
-        <div className="repasses-avisos">
-          {erroFiltros && (
-            <AlertaErro mensagem={erroFiltros} onTentarNovamente={() => setTentativaFiltros((n) => n + 1)} />
-          )}
-
-          {intervaloInvalido && <AlertaErro mensagem="A data inicial deve ser anterior ou igual à data final." />}
-        </div>
-
-        <div className="report-table-wrap repasses-table-wrap">
-          <table className="report-table repasses-table" aria-busy={carregandoTabela}>
-            <thead>
-              <tr>
-                <th>Dentista</th>
-                <th>Procedimento</th>
-                <th>Paciente</th>
-                <th>Tipo</th>
-                <th>Pagamento</th>
-                <th>Valor</th>
-                <th>Taxa</th>
-                <th>Desconto</th>
-                <th>Repasse</th>
-                <th>Data</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {carregandoTabela && <LinhasCarregando colunas={COLUNAS} />}
-
-              {!carregandoTabela &&
-                servicosVisiveis.map((servico) => (
-                  <tr
-                    key={servico.id}
-                    className="repasses-row"
-                    tabIndex={0}
-                    onClick={() => abrir(servico)}
-                    onKeyDown={(event) => abrirPeloTeclado(event, servico)}
-                    aria-label={`Abrir repasse de ${servico.professional.nome} para ${servico.pacienteNome} em ${dataBr(servico.dataAtendimento)}`}
-                  >
-                    <td title={servico.professional.nome}>{servico.professional.nome}</td>
-                    <td title={servico.procedure.nome}>{servico.procedure.nome}</td>
-                    <td title={servico.pacienteNome}>{servico.pacienteNome}</td>
-                    <td>{ROTULO_TIPO_PACIENTE[servico.pacienteTipo] ?? servico.pacienteTipo}</td>
-                    <td>{ROTULO_FORMA_PAGAMENTO_CURTO[servico.formaPagamento] ?? servico.formaPagamento}</td>
-                    <td>{moeda(servico.valorBruto)}</td>
-                    <td>{servico.taxaDesconto.toLocaleString('pt-BR')}%</td>
-                    <td>{moeda(servico.valorBruto - servico.valorLiquido)}</td>
-                    <td>{moeda(servico.valorProfissional)}</td>
-                    <td>{dataBr(servico.dataAtendimento)}</td>
-                    <td>
-                      <span className="report-status pendente">Pendente</span>
-                    </td>
-                  </tr>
-                ))}
-
-              {!carregandoTabela && !erroServicos && servicosVisiveis.length === 0 && (
+          <div className="report-table-wrap">
+            <table className="report-table" aria-busy={carregandoTabela}>
+              <thead>
                 <tr>
-                  <td colSpan={COLUNAS} className="report-empty">
-                    {intervaloInvalido
-                      ? 'Corrija as datas do filtro para consultar os repasses'
-                      : 'Nenhum procedimento pendente'}
-                  </td>
+                  <th>Data</th>
+                  <th>Dentista</th>
+                  <th>Procedimento</th>
+                  <th>Paciente</th>
+                  <th>Tipo</th>
+                  <th>Pagamento</th>
+                  <th>Valor</th>
+                  <th>Desconto</th>
+                  <th>Repasse</th>
+                  <th>Status</th>
                 </tr>
-              )}
+              </thead>
 
-              {!carregandoTabela && erroServicos && !intervaloInvalido && (
-                <LinhaErro
-                  colunas={COLUNAS}
-                  titulo="Não foi possível carregar os repasses"
-                  mensagem={erroServicos}
-                  onTentarNovamente={() => setTentativaServicos((n) => n + 1)}
-                />
-              )}
-            </tbody>
-          </table>
-        </div>
+              <tbody>
+                {carregandoTabela && <LinhasCarregando colunas={COLUNAS} />}
+
+                {!carregandoTabela &&
+                  servicosVisiveis.map((servico) => (
+                    <tr
+                      key={servico.id}
+                      className="clickable-row"
+                      tabIndex={0}
+                      onClick={() => abrir(servico)}
+                      onKeyDown={(event) => abrirPeloTeclado(event, servico)}
+                      aria-label={`Abrir repasse de ${servico.professional.nome} para ${servico.pacienteNome} em ${dataBr(servico.dataAtendimento)}`}
+                    >
+                      <td>{dataBr(servico.dataAtendimento)}</td>
+                      <td title={servico.professional.nome}>{servico.professional.nome}</td>
+                      <td title={servico.procedure.nome}>{servico.procedure.nome}</td>
+                      <td title={servico.pacienteNome}>{servico.pacienteNome}</td>
+                      <td>{ROTULO_TIPO_PACIENTE[servico.pacienteTipo] ?? servico.pacienteTipo}</td>
+                      <td>{ROTULO_FORMA_PAGAMENTO[servico.formaPagamento] ?? servico.formaPagamento}</td>
+                      <td>{moeda(servico.valorBruto)}</td>
+                      <td>{moeda(servico.valorBruto - servico.valorLiquido)}</td>
+                      <td>{moeda(servico.valorProfissional)}</td>
+                      <td>
+                        <span className="report-status pendente">{ROTULO_STATUS_REPASSE.PENDENTE}</span>
+                      </td>
+                    </tr>
+                  ))}
+
+                {!carregandoTabela && !erroServicos && servicosVisiveis.length === 0 && (
+                  <LinhaVazia
+                    colunas={COLUNAS}
+                    icone={<SearchIcon />}
+                    titulo={intervaloInvalido ? 'Período inválido' : 'Nenhum repasse pendente'}
+                    descricao={
+                      intervaloInvalido
+                        ? 'Corrija as datas do filtro para consultar os repasses.'
+                        : 'Todos os repasses do filtro aplicado já foram pagos.'
+                    }
+                  />
+                )}
+
+                {!carregandoTabela && erroServicos && !intervaloInvalido && (
+                  <LinhaErro
+                    colunas={COLUNAS}
+                    titulo="Não foi possível carregar os repasses"
+                    mensagem={erroServicos}
+                    onTentarNovamente={() => setTentativaServicos((n) => n + 1)}
+                  />
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </Layout>
   );

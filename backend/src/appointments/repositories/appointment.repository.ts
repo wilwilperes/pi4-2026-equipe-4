@@ -58,6 +58,7 @@ export class AppointmentRepository implements IAppointmentRepository {
             dataAtendimento: true,
             pacienteSnapshot: true,
             procedimentoSnapshot: true,
+            pagamento: true,
           },
         },
       },

@@ -202,6 +202,12 @@ export class AppointmentService implements IAppointmentService {
         nome: record.servicoRealizado.procedimentoSnapshot.nome,
       };
       item.pacienteNome = record.servicoRealizado.pacienteSnapshot.nome;
+      const pagamento = record.servicoRealizado.pagamento;
+      item.pacienteTipo = record.servicoRealizado.pacienteSnapshot.tipo;
+      item.formaPagamento = pagamento.forma;
+      item.valorBruto = pagamento.valorBruto;
+      item.taxaDesconto = pagamento.taxaDesconto;
+      item.valorLiquido = roundCurrency(pagamento.valorBruto - (pagamento.valorBruto * pagamento.taxaDesconto) / 100);
       item.valorBaseRecebido = record.valorBaseRecebido;
       item.percentualAplicado = record.percentualAplicado;
       item.valorProfissional = record.valorProfissional;
@@ -225,6 +231,11 @@ export class AppointmentService implements IAppointmentService {
       item.professional = resumo.professional;
       item.procedure = resumo.procedure;
       item.pacienteNome = resumo.pacienteNome;
+      item.pacienteTipo = resumo.pacienteTipo;
+      item.formaPagamento = resumo.formaPagamento;
+      item.valorBruto = resumo.valorBruto;
+      item.taxaDesconto = resumo.taxaDesconto;
+      item.valorLiquido = resumo.valorLiquido;
       item.valorBaseRecebido = resumo.valorLiquido;
       item.percentualAplicado = resumo.percentualAplicado;
       item.valorProfissional = resumo.valorProfissional;

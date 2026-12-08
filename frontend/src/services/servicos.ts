@@ -51,6 +51,11 @@ export interface RepassePendenteItem {
   valorClinica: number;
   status: 'PENDENTE' | 'PAGO' | 'ESTORNADO';
   dataPagamento: string | null;
+  pacienteTipo?: string;
+  formaPagamento?: string;
+  valorBruto?: number;
+  taxaDesconto?: number;
+  valorLiquido?: number;
 }
 
 export type RepasseItem = RepasseAtendimento;
@@ -109,11 +114,11 @@ export async function listarRepassesPendentes(
       pacienteId: '',
       pacienteNome: r.pacienteNome,
       pacienteCpf: '',
-      pacienteTipo: 'PARTICULAR',
-      formaPagamento: 'PIX',
-      valorBruto: r.valorBaseRecebido,
-      taxaDesconto: 0,
-      valorLiquido: r.valorBaseRecebido,
+      pacienteTipo: (r.pacienteTipo ?? 'PARTICULAR') as ServicoAtendimento['pacienteTipo'],
+      formaPagamento: (r.formaPagamento ?? 'PIX') as ServicoAtendimento['formaPagamento'],
+      valorBruto: r.valorBruto ?? r.valorBaseRecebido,
+      taxaDesconto: r.taxaDesconto ?? 0,
+      valorLiquido: r.valorLiquido ?? r.valorBaseRecebido,
       valorPago: r.valorBaseRecebido,
       statusPagamento: 'PAGO',
       clienteQuitou: true,
