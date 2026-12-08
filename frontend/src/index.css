@@ -5270,3 +5270,481 @@ tr:last-child td {
 .reg-link:hover {
   text-decoration: underline;
 }
+
+/* ---------- Listagem de dentistas (protótipo) ---------- */
+.dentistas-lista .proc-btn {
+  background: #1b20c4;
+}
+
+.dentistas-lista .proc-btn:hover {
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
+}
+
+.dentistas-lista .proc-row-name {
+  font-weight: 600;
+}
+
+.dentistas-lista .icon-btn {
+  color: #1b20c4;
+}
+
+.dentistas-lista .badge-off {
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+/* ---------- Detalhe do dentista (protótipo) ---------- */
+.dentista-detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dd-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.profile-photo.dentist-avatar.dd-foto {
+  width: clamp(120px, 11vw, 208px);
+  height: clamp(120px, 11vw, 208px);
+  font-size: clamp(44px, 4vw, 72px);
+}
+
+.dd-conteudo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.dd-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.dd-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.dd-relatorio-moldura {
+  padding: 5px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 2px 10px -4px rgba(15, 25, 70, 0.25);
+}
+
+.dd-relatorio {
+  min-width: 210px;
+  height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 99px;
+  background: #1b20c4;
+  color: #fff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.dd-relatorio:hover:not(:disabled) {
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
+}
+
+.dd-relatorio:focus-visible {
+  outline: 3px solid rgba(26, 31, 194, 0.45);
+  outline-offset: 2px;
+}
+
+.dd-relatorio:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.dentista-detalhe .icon-btn {
+  color: #1b20c4;
+}
+
+.dd-cartao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px clamp(20px, 3vw, 50px);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 12px -6px rgba(15, 25, 70, 0.3);
+}
+
+.dd-identificacao {
+  min-width: 0;
+}
+
+.dd-identificacao h2 {
+  margin: 0 0 4px;
+  color: #111;
+  font-size: clamp(24px, 2.4vw, 36px);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.dd-identificacao p {
+  margin: 0;
+  color: #111;
+  font-size: clamp(15px, 1.2vw, 20px);
+}
+
+.dd-repasse {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-width: 140px;
+  color: #555b67;
+  font-size: 14px;
+}
+
+.dd-repasse strong {
+  color: #111;
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 400;
+}
+
+.dentista-detalhe .dentist-detail-field > span {
+  padding-left: 12px;
+  color: #555b67;
+  font-size: 14px;
+}
+
+.dentista-detalhe .dentist-detail-field > p,
+.dentista-detalhe .dentist-detail-procedures {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px -6px rgba(15, 25, 70, 0.3);
+}
+
+.dentista-detalhe .dentist-detail-field > p {
+  padding: 18px clamp(20px, 3vw, 50px);
+  font-size: 19px;
+}
+
+.dd-bancarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+}
+
+.dentista-detalhe .dentist-detail-procedures li {
+  min-height: 63px;
+  padding: 12px clamp(20px, 3vw, 50px);
+}
+
+.dentista-detalhe .dentist-detail-procedures li + li {
+  border-top-color: #b9bcc4;
+}
+
+.dd-procedimento {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dd-procedimento-nome {
+  color: #111;
+  font-size: 19px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.dd-procedimento small {
+  color: #687080;
+  font-size: 12.5px;
+}
+
+.dentista-detalhe .dentist-procedure-count {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .dd-topo {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dd-conteudo {
+    width: 100%;
+  }
+
+  .dd-cartao {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dd-repasse {
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .dd-relatorio {
+    min-width: 0;
+  }
+}
+
+/* ---------- Cadastro de dentista (protótipo) ---------- */
+.dentista-cadastro .proc-form-head {
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.dentista-cadastro .proc-form-title {
+  font-size: clamp(26px, 2.4vw, 36px);
+}
+
+.dentista-cadastro .proc-form-sub {
+  margin-top: 2px;
+  font-size: clamp(15px, 1.2vw, 20px);
+}
+
+.dentista-cadastro .icon-btn {
+  color: #1b20c4;
+}
+
+.dentista-cadastro .proc-card {
+  padding: 24px 32px;
+  border-radius: 12px;
+}
+
+.dentista-cadastro .dentist-subheading {
+  margin-bottom: 18px;
+  color: #111;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.dentista-cadastro .proc-field label,
+.dentista-cadastro .profile-photo-field-label {
+  margin-bottom: 4px;
+  color: #3d424b;
+  font-size: 14px;
+}
+
+.dentista-cadastro .proc-field small {
+  display: block;
+  margin-top: 4px;
+  color: #6b717c;
+  font-size: 12.5px;
+}
+
+.dentista-cadastro .proc-field input {
+  min-height: 56px;
+  padding: 0 16px;
+  border-color: #b9bcc4;
+  background: #fff;
+  font-size: 19px;
+}
+
+.dentista-cadastro .dentist-form .proc-field input::placeholder {
+  color: #111;
+}
+
+.dentista-cadastro .dentist-form .proc-field input:focus::placeholder {
+  color: #9a9ea8;
+}
+
+.dentista-cadastro .profile-photo-dropzone {
+  min-height: 160px;
+  border-width: 1px;
+  border-color: #9a9ea8;
+}
+
+.dentista-cadastro .profile-photo-camera {
+  width: 48px;
+  height: 48px;
+}
+
+.dentista-cadastro .profile-photo-prompt-text strong {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.dentista-cadastro .profile-photo-prompt-text small {
+  font-size: 13px;
+}
+
+.dc-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.dc-rodape small {
+  color: #555b67;
+  font-size: 14px;
+}
+
+.dc-btn {
+  min-width: 218px;
+  height: 50px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 10px;
+  background: #1b20c4;
+  color: #fff;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.dc-btn:hover:not(:disabled) {
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
+}
+
+.dc-btn:focus-visible {
+  outline: 3px solid rgba(26, 31, 194, 0.45);
+  outline-offset: 2px;
+}
+
+.dc-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.dc-acoes {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.dc-moldura {
+  padding: 5px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 2px 10px -4px rgba(15, 25, 70, 0.25);
+}
+
+.dc-moldura .dc-btn {
+  border-radius: 99px;
+}
+
+.dc-alerta {
+  min-height: 42px;
+  padding: 8px 26px;
+}
+
+.dc-alerta .proc-alert-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.dc-item {
+  border: 1px solid #e3e5ea;
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.dc-item:hover {
+  border-color: #b9def6;
+}
+
+.dc-item.selecionado {
+  border: 4px solid var(--brand-sky);
+}
+
+.dc-item-nome {
+  display: block;
+  width: 100%;
+  min-height: 70px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: #1a1d24;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dc-item.selecionado .dc-item-nome {
+  min-height: 0;
+  padding: 18px 20px 8px;
+}
+
+.dc-item-nome:focus-visible {
+  outline: 3px solid rgba(26, 31, 194, 0.45);
+  outline-offset: -3px;
+}
+
+.dc-item-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 400px));
+  gap: 16px 26px;
+  padding: 4px 20px 20px;
+}
+
+.dc-item-campos .proc-field + .proc-field {
+  margin-top: 0;
+}
+
+.dc-item-campos .proc-field input::placeholder {
+  color: #555b67;
+}
+
+.dc-btn-link {
+  background: #1b20c4;
+}
+
+.dc-btn-link:hover {
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
+}
+
+@media (max-width: 760px) {
+  .dentista-cadastro .proc-form-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dc-acoes {
+    justify-content: space-between;
+  }
+
+  .dc-item-campos {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .dentista-cadastro .proc-card {
+    padding: 20px 16px;
+  }
+
+  .dc-btn {
+    min-width: 0;
+    width: 100%;
+  }
+}
