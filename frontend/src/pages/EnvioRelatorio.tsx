@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import DentistaSeletor from '../components/DentistaSeletor';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { AlertaErro } from '../components/EstadosTela';
@@ -56,7 +55,7 @@ export default function EnvioRelatorio() {
 
   const [inicio, setInicio] = useState(periodoPadrao.inicio);
   const [fim, setFim] = useState(periodoPadrao.fim);
-  const [selecionados, setSelecionados] = useState<string[]>([]);
+  const [profissionalId, setProfissionalId] = useState('');
   const [aviso, setAviso] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -109,14 +108,13 @@ export default function EnvioRelatorio() {
     };
   }, [tentativa]);
 
-  // Sem nenhum dentista escolhido, o relatório vai para todos os dentistas ativos.
-  const enviarParaTodos = selecionados.length === 0;
-  const selecionadosLista = useMemo(
-    () => (selecionados.length === 0 ? dentistas : dentistas.filter((d) => selecionados.includes(d.id))),
-    [dentistas, selecionados],
-  );
+  // Sem dentista escolhido, o relatório vai para todos os dentistas ativos.
+  const dentistaSelecionado = dentistas.find((d) => d.id === profissionalId);
+  const enviarParaTodos = !dentistaSelecionado;
+  const selecionadosLista = dentistaSelecionado ? [dentistaSelecionado] : dentistas;
   const selecionadosSemEmail = selecionadosLista.filter((d) => !temEmailValido(d.email));
   const selecionadosComEmail = selecionadosLista.length - selecionadosSemEmail.length;
+
   function solicitarEnvio(e: FormEvent) {
     e.preventDefault();
     if (!inicio || !fim) {
@@ -141,7 +139,7 @@ export default function EnvioRelatorio() {
       const resultado = await enviarRelatoriosDentistas({
         inicio: dataBr(inicio),
         fim: dataBr(fim),
-        ...(enviarParaTodos ? {} : { profissionalIds: selecionados }),
+        profissionalId: profissionalId || undefined,
       });
       setResumo(resultado);
       if (resultado.enviadosComSucesso > 0) {
@@ -204,35 +202,27 @@ export default function EnvioRelatorio() {
                 onChange={(e) => setFim(e.target.value)}
               />
             </label>
-          </div>
 
-          <div className="report-field envio-dentistas">
-            <label htmlFor="envio-dentistas-busca">
-              <span>Dentistas</span>
+            <label className="report-field" htmlFor="envio-dentista">
+              <span>Dentista</span>
+              <select
+                id="envio-dentista"
+                value={profissionalId}
+                disabled={carregandoDentistas}
+                onChange={(e) => {
+                  setProfissionalId(e.target.value);
+                  setAviso(null);
+                }}
+              >
+                <option value="">{carregandoDentistas ? 'Carregando…' : 'Todos os dentistas ativos'}</option>
+                {dentistas.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.nome}
+                    {temEmailValido(d.email) ? '' : ' (sem e-mail)'}
+                  </option>
+                ))}
+              </select>
             </label>
-            <DentistaSeletor
-              id="envio-dentistas-busca"
-              dentistas={dentistas}
-              selecionados={selecionados}
-              carregando={carregandoDentistas}
-              desabilitado={enviando}
-              onChange={(ids) => {
-                setSelecionados(ids);
-                setAviso(null);
-              }}
-            />
-            <p className="envio-dentistas-dica">
-              {carregandoDentistas
-                ? 'Carregando dentistas ativos…'
-                : enviarParaTodos
-                  ? `Nenhum dentista escolhido: o relatório será enviado para todos os ${dentistas.length} dentistas ativos.`
-                  : `${selecionados.length} dentista(s) selecionado(s).`}
-              {!carregandoDentistas && !enviarParaTodos && (
-                <button type="button" className="proc-link-btn" onClick={() => setSelecionados([])}>
-                  Limpar seleção
-                </button>
-              )}
-            </p>
           </div>
 
           {selecionadosSemEmail.length > 0 && (
