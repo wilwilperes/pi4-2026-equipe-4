@@ -1312,9 +1312,9 @@ fieldset:disabled .proc-btn {
   width: 100%;
   min-height: 56px;
   padding: 14px 16px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background: #efefef;
+  background: #fff;
   color: #111;
   font-family: inherit;
   font-size: 18px;
@@ -1351,8 +1351,8 @@ fieldset:disabled .proc-btn {
 }
 
 .proc-field [readonly]:focus {
-  border-color: #c9ccd3;
-  background: #efefef;
+  border-color: #b9bcc4;
+  background: #fff;
   box-shadow: none;
 }
 
@@ -1447,11 +1447,6 @@ fieldset:disabled .proc-btn {
   background: #e8f4fd;
   color: #1d3a5c;
   font-size: 14.5px;
-}
-
-.proc-card.editavel .proc-field input:not([readonly]),
-.proc-card.editavel .proc-field textarea:not([readonly]) {
-  background: #fff;
 }
 
 .modal-backdrop {
@@ -2362,9 +2357,9 @@ fieldset:disabled .proc-btn {
   width: 100%;
   min-height: 56px;
   padding: 14px 48px 14px 16px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background-color: #efefef;
+  background-color: #fff;
   color: #111;
   font-family: inherit;
   font-size: 18px;
@@ -2387,10 +2382,6 @@ fieldset:disabled .proc-btn {
   border-color: var(--brand-sky);
   background-color: #fff;
   box-shadow: 0 0 0 4px rgba(90, 194, 249, 0.22);
-}
-
-.proc-card.editavel .proc-field select {
-  background-color: #fff;
 }
 
 .proc-field select,
@@ -3186,9 +3177,9 @@ tr:last-child td {
   width: 100%;
   min-height: 40px;
   padding: 0 10px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background: #efefef;
+  background: #fff;
   color: #171a20;
   font-family: inherit;
   font-size: 14px;
@@ -3439,9 +3430,9 @@ tr:last-child td {
   min-width: 0;
   height: 40px;
   padding: 0 10px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background: #efefef;
+  background: #fff;
   color: #171a20;
   font-family: inherit;
   font-size: 14px;
@@ -3570,9 +3561,9 @@ tr:last-child td {
   min-width: 0;
   height: 32px;
   padding: 0 8px;
-  border: 1px solid #d5d5d5;
+  border: 1px solid #b9bcc4;
   border-radius: 6px;
-  background-color: #efefef;
+  background-color: #fff;
   color: #222;
   font-size: 12px;
 }
