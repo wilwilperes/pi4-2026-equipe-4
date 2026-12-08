@@ -198,6 +198,7 @@ export default function DentistasLista() {
                           </IconButton>
                           <IconButton
                             label={dentista.ativo ? `Desativar ${dentista.nome}` : `Reativar ${dentista.nome}`}
+                            variante={dentista.ativo ? 'perigo' : 'sucesso'}
                             onClick={() => setParaAlterar(dentista)}
                           >
                             {dentista.ativo ? <UserOffIcon /> : <PowerIcon />}

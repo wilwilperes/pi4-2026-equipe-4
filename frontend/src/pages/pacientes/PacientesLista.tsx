@@ -151,7 +151,7 @@ export default function PacientesLista() {
                         <IconButton label={`Editar ${p.nome}`} onClick={() => navigate(`/pacientes/${p.id}?editar=1`)}>
                           <PencilIcon />
                         </IconButton>
-                        <IconButton label={`Excluir ${p.nome}`} onClick={() => setParaExcluir(p)}>
+                        <IconButton label={`Excluir ${p.nome}`} variante="perigo" onClick={() => setParaExcluir(p)}>
                           <TrashIcon />
                         </IconButton>
                       </div>
