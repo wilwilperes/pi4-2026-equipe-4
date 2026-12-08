@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Layout from '../../components/Layout';
 import IconButton from '../../components/IconButton';
-import { ChevronLeftIcon, PencilIcon, PowerIcon, TrashIcon } from '../../components/icons';
+import { ChevronLeftIcon, PencilIcon, PowerIcon, UserOffIcon } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ApiError } from '../../services/api';
@@ -113,14 +113,15 @@ export default function UsuarioDetalhe() {
                 {usuario.ativo ? (
                   <IconButton
                     label="Desativar usuário"
+                    variante="perigo"
                     size="lg"
                     onClick={() => setConfirmarDesativar(true)}
                     indisponivel={souEu ? PROPRIA_CONTA : undefined}
                   >
-                    <TrashIcon />
+                    <UserOffIcon />
                   </IconButton>
                 ) : (
-                  <IconButton label="Reativar" size="lg" indisponivel={SEM_ROTA_REATIVAR}>
+                  <IconButton label="Reativar" size="lg" variante="sucesso" indisponivel={SEM_ROTA_REATIVAR}>
                     <PowerIcon />
                   </IconButton>
                 )}

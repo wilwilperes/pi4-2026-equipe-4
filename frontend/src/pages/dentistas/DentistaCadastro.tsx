@@ -426,7 +426,7 @@ export default function DentistaCadastro() {
                 </span>
                 <h3>Nenhum procedimento cadastrado</h3>
                 <p>Cadastre o primeiro procedimento para começar a gerenciar os profissionais da clínica.</p>
-                <Link to="/procedimentos/novo" className="proc-btn dc-btn-link">
+                <Link to="/procedimentos/novo" className="proc-btn">
                   <PlusIcon className="proc-btn-icon" />
                   Cadastrar procedimento
                 </Link>

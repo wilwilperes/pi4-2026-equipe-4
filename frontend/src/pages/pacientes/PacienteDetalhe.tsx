@@ -163,7 +163,7 @@ export default function PacienteDetalhe() {
                 >
                   <PencilIcon />
                 </IconButton>
-                <IconButton label="Excluir paciente" size="lg" onClick={() => setConfirmarExclusao(true)}>
+                <IconButton label="Excluir paciente" size="lg" variante="perigo" onClick={() => setConfirmarExclusao(true)}>
                   <TrashIcon />
                 </IconButton>
               </>

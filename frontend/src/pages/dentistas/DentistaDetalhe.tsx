@@ -224,6 +224,7 @@ export default function DentistaDetalhe() {
             </IconButton>
             <IconButton
               label={dentista.ativo ? 'Desativar dentista' : 'Reativar dentista'}
+              variante={dentista.ativo ? 'perigo' : 'sucesso'}
               size="lg"
               onClick={() => setConfirmarStatus(true)}
             >

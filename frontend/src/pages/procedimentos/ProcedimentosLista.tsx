@@ -160,11 +160,11 @@ export default function ProcedimentosLista() {
                               <PencilIcon />
                             </IconButton>
                             {p.ativo ? (
-                              <IconButton label={`Excluir ${p.nome}`} onClick={() => setParaExcluir(p)}>
+                              <IconButton label={`Excluir ${p.nome}`} variante="perigo" onClick={() => setParaExcluir(p)}>
                                 <TrashIcon />
                               </IconButton>
                             ) : (
-                              <IconButton label="Reativar" indisponivel={SEM_ROTA_REATIVAR}>
+                              <IconButton label="Reativar" variante="sucesso" indisponivel={SEM_ROTA_REATIVAR}>
                                 <PowerIcon />
                               </IconButton>
                             )}

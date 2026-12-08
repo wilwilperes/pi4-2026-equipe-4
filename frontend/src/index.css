@@ -946,7 +946,7 @@ html:has(.shell) {
   padding: 0 22px;
   border: none;
   border-radius: 12px;
-  background: var(--brand-sky);
+  background: #1b20c4;
   color: #fff;
   font-family: inherit;
   font-size: 17px;
@@ -958,8 +958,8 @@ html:has(.shell) {
 }
 
 .proc-btn:hover {
-  background: #3fb3f3;
-  box-shadow: 0 10px 22px -10px rgba(63, 179, 243, 0.8);
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
 }
 
 .proc-btn:focus-visible {
@@ -1103,9 +1103,9 @@ fieldset:disabled .proc-btn {
   border: none;
   border-radius: 50%;
   background: var(--brand-sky);
-  color: #fff;
+  color: #1b20c4;
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s, opacity 0.15s;
+  transition: background 0.15s, color 0.15s, transform 0.1s, opacity 0.15s;
 }
 
 .icon-btn-md {
@@ -1124,7 +1124,16 @@ fieldset:disabled .proc-btn {
 }
 
 .icon-btn:hover:not(:disabled) {
-  background: #3fb3f3;
+  background: #1b20c4;
+  color: #fff;
+}
+
+.icon-btn.perigo:hover:not(:disabled) {
+  background: #d3131f;
+}
+
+.icon-btn.sucesso:hover:not(:disabled) {
+  background: #16a34a;
 }
 
 .icon-btn:active:not(:disabled) {
@@ -1303,9 +1312,9 @@ fieldset:disabled .proc-btn {
   width: 100%;
   min-height: 56px;
   padding: 14px 16px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background: #efefef;
+  background: #fff;
   color: #111;
   font-family: inherit;
   font-size: 18px;
@@ -1342,8 +1351,8 @@ fieldset:disabled .proc-btn {
 }
 
 .proc-field [readonly]:focus {
-  border-color: #c9ccd3;
-  background: #efefef;
+  border-color: #b9bcc4;
+  background: #fff;
   box-shadow: none;
 }
 
@@ -1426,6 +1435,7 @@ fieldset:disabled .proc-btn {
 
 .icon-btn.active {
   background: var(--brand-indigo);
+  color: #fff;
   box-shadow: 0 0 0 3px rgba(26, 31, 194, 0.18);
 }
 
@@ -1437,11 +1447,6 @@ fieldset:disabled .proc-btn {
   background: #e8f4fd;
   color: #1d3a5c;
   font-size: 14.5px;
-}
-
-.proc-card.editavel .proc-field input:not([readonly]),
-.proc-card.editavel .proc-field textarea:not([readonly]) {
-  background: #fff;
 }
 
 .modal-backdrop {
@@ -2352,9 +2357,9 @@ fieldset:disabled .proc-btn {
   width: 100%;
   min-height: 56px;
   padding: 14px 48px 14px 16px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background-color: #efefef;
+  background-color: #fff;
   color: #111;
   font-family: inherit;
   font-size: 18px;
@@ -2377,10 +2382,6 @@ fieldset:disabled .proc-btn {
   border-color: var(--brand-sky);
   background-color: #fff;
   box-shadow: 0 0 0 4px rgba(90, 194, 249, 0.22);
-}
-
-.proc-card.editavel .proc-field select {
-  background-color: #fff;
 }
 
 .proc-field select,
@@ -3176,9 +3177,9 @@ tr:last-child td {
   width: 100%;
   min-height: 40px;
   padding: 0 10px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background: #efefef;
+  background: #fff;
   color: #171a20;
   font-family: inherit;
   font-size: 14px;
@@ -3429,9 +3430,9 @@ tr:last-child td {
   min-width: 0;
   height: 40px;
   padding: 0 10px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background: #efefef;
+  background: #fff;
   color: #171a20;
   font-family: inherit;
   font-size: 14px;
@@ -3560,9 +3561,9 @@ tr:last-child td {
   min-width: 0;
   height: 32px;
   padding: 0 8px;
-  border: 1px solid #d5d5d5;
+  border: 1px solid #b9bcc4;
   border-radius: 6px;
-  background-color: #efefef;
+  background-color: #fff;
   color: #222;
   font-size: 12px;
 }
@@ -5152,21 +5153,8 @@ tr:last-child td {
 }
 
 /* ---------- Listagem de dentistas (protótipo) ---------- */
-.dentistas-lista .proc-btn {
-  background: #1b20c4;
-}
-
-.dentistas-lista .proc-btn:hover {
-  background: #15199e;
-  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
-}
-
 .dentistas-lista .proc-row-name {
   font-weight: 600;
-}
-
-.dentistas-lista .icon-btn {
-  color: #1b20c4;
 }
 
 .dentistas-lista .badge-off {
@@ -5251,10 +5239,6 @@ tr:last-child td {
 .dd-relatorio:disabled {
   cursor: not-allowed;
   opacity: 0.45;
-}
-
-.dentista-detalhe .icon-btn {
-  color: #1b20c4;
 }
 
 .dd-cartao {
@@ -5398,10 +5382,6 @@ tr:last-child td {
 .dentista-cadastro .proc-form-sub {
   margin-top: 2px;
   font-size: clamp(15px, 1.2vw, 20px);
-}
-
-.dentista-cadastro .icon-btn {
-  color: #1b20c4;
 }
 
 .dentista-cadastro .proc-card {
@@ -5592,15 +5572,6 @@ tr:last-child td {
 
 .dc-item-campos .proc-field input::placeholder {
   color: #555b67;
-}
-
-.dc-btn-link {
-  background: #1b20c4;
-}
-
-.dc-btn-link:hover {
-  background: #15199e;
-  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
 }
 
 @media (max-width: 760px) {

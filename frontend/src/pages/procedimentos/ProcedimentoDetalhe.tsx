@@ -105,11 +105,11 @@ export default function ProcedimentoDetalhe() {
                   <PencilIcon />
                 </IconButton>
                 {procedimento.ativo ? (
-                  <IconButton label="Excluir procedimento" size="lg" onClick={() => setConfirmarExclusao(true)}>
+                  <IconButton label="Excluir procedimento" size="lg" variante="perigo" onClick={() => setConfirmarExclusao(true)}>
                     <TrashIcon />
                   </IconButton>
                 ) : (
-                  <IconButton label="Reativar" size="lg" indisponivel="Aguardando rota de reativação no backend">
+                  <IconButton label="Reativar" size="lg" variante="sucesso" indisponivel="Aguardando rota de reativação no backend">
                     <PowerIcon />
                   </IconButton>
                 )}
