@@ -11,7 +11,9 @@ import { mensagemErro } from '../services/comum';
 import { listarDentistasAtivos } from '../services/dentistas';
 import {
   enviarRelatoriosDentistas,
+  listarPendenciasEmail,
   temEmailValido,
+  type PendenciaEmailDentista,
   type ResumoEnvioRelatorios,
 } from '../services/relatorios';
 import type { Profissional } from '../types';
@@ -37,9 +39,6 @@ function dataHoraBr(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
-const AVISO_SEM_EMAIL =
-  'não possui e-mail cadastrado. O envio para este dentista será bloqueado e a pendência ficará registrada para o Administrador.';
-
 export default function EnvioRelatorio() {
   const toast = useToast();
   const periodoPadrao = mesAnterior();
@@ -49,6 +48,9 @@ export default function EnvioRelatorio() {
   const [erroDentistas, setErroDentistas] = useState<string | null>(null);
   const [tentativa, setTentativa] = useState(0);
 
+  const [pendencias, setPendencias] = useState<PendenciaEmailDentista[]>([]);
+  const [erroPendencias, setErroPendencias] = useState<string | null>(null);
+
   const [inicio, setInicio] = useState(periodoPadrao.inicio);
   const [fim, setFim] = useState(periodoPadrao.fim);
   const [selecionados, setSelecionados] = useState<string[]>([]);
@@ -56,6 +58,16 @@ export default function EnvioRelatorio() {
   const [confirmar, setConfirmar] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [resumo, setResumo] = useState<ResumoEnvioRelatorios | null>(null);
+
+  async function carregarPendencias() {
+    try {
+      const lista = await listarPendenciasEmail();
+      setPendencias(lista);
+      setErroPendencias(null);
+    } catch (e) {
+      setErroPendencias(e instanceof ApiError ? e.message : 'Não foi possível carregar as pendências de e-mail.');
+    }
+  }
 
   useEffect(() => {
     let ativo = true;
@@ -75,7 +87,19 @@ export default function EnvioRelatorio() {
       }
     }
 
+    async function carregarPendenciasIniciais() {
+      try {
+        const lista = await listarPendenciasEmail();
+        if (!ativo) return;
+        setPendencias(lista);
+        setErroPendencias(null);
+      } catch (e) {
+        if (ativo) setErroPendencias(e instanceof ApiError ? e.message : 'Não foi possível carregar as pendências de e-mail.');
+      }
+    }
+
     void carregar();
+    void carregarPendenciasIniciais();
 
     return () => {
       ativo = false;
@@ -126,6 +150,7 @@ export default function EnvioRelatorio() {
           `Envio bloqueado para ${resultado.pendenciasSemEmail.length} dentista(s) sem e-mail cadastrado. A pendência foi registrada.`,
         );
       }
+      void carregarPendencias();
     } catch (e) {
       toast.erro(mensagemErro(e, 'enviar os relatórios'));
     } finally {
@@ -218,25 +243,6 @@ export default function EnvioRelatorio() {
             </div>
           )}
 
-          {selecionadosSemEmail.length > 0 && (
-            <div className="envio-aviso-sem-email" role="alert">
-              <AlertIcon className="proc-alert-icon" />
-              <div>
-                {selecionadosSemEmail.length === 1 ? (
-                  <p>
-                    <b>{selecionadosSemEmail[0].nome}</b> {AVISO_SEM_EMAIL}
-                  </p>
-                ) : (
-                  <p>
-                    <b>{selecionadosSemEmail.length} dentistas {enviarParaTodos ? 'ativos' : 'selecionados'}</b> não possuem e-mail cadastrado. O envio
-                    para eles será bloqueado e as pendências ficarão registradas para o Administrador.
-                  </p>
-                )}
-                <p>Atualize o cadastro do dentista para que ele receba o relatório.</p>
-              </div>
-            </div>
-          )}
-
           <div className="repasses-filtros-acoes">
             <button
               type="submit"
@@ -321,6 +327,37 @@ export default function EnvioRelatorio() {
             )}
           </section>
         )}
+
+        <section className="envio-resultado" aria-labelledby="envio-pendencias-titulo">
+          <h2 id="envio-pendencias-titulo">Pendências de e-mail</h2>
+          {erroPendencias && <AlertaErro mensagem={erroPendencias} onTentarNovamente={() => void carregarPendencias()} />}
+          {!erroPendencias && pendencias.length === 0 && (
+            <p className="envio-desc">Todos os dentistas ativos têm e-mail cadastrado.</p>
+          )}
+          {pendencias.length > 0 && (
+            <div className="envio-pendencias">
+              <h3>
+                <AlertIcon className="proc-alert-icon" />
+                Dentistas ativos sem e-mail ({pendencias.length})
+              </h3>
+              <p>Estes dentistas não recebem o relatório até que um e-mail seja cadastrado.</p>
+              <ul>
+                {pendencias.map((p) => (
+                  <li key={p.profissionalId}>
+                    <b>{p.nome}</b>
+                    <span>CRO {p.cro}</span>
+                    <span>
+                      {p.ultimaPendenciaEm
+                        ? `Última tentativa bloqueada em ${dataHoraBr(p.ultimaPendenciaEm)}`
+                        : 'Nenhuma tentativa de envio registrada'}
+                    </span>
+                    <Link to={`/dentistas/${p.profissionalId}`}>Atualizar cadastro</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
       </div>
 
       <ConfirmDialog
