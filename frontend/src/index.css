@@ -4944,3 +4944,130 @@ tr:last-child td {
     padding-top: 8px;
   }
 }
+
+/* ---------- Painel financeiro (protótipo) ---------- */
+.dash-stat,
+.dash-action,
+.dash-table-card {
+  border-color: #e3e5ea;
+  border-radius: 12px;
+}
+
+.dash-stat {
+  padding: 28px 20px 24px;
+}
+
+.dash-stat-title {
+  margin-bottom: 26px;
+  color: #111;
+  font-size: clamp(18px, 1.5vw, 24px);
+  font-weight: 500;
+}
+
+.dash-stat-desc {
+  margin: 0;
+  color: #5a5d65;
+  font-size: 14px;
+}
+
+.dash-stat-value {
+  margin-top: 6px;
+  color: #1b20c4;
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.dash-action {
+  gap: clamp(16px, 2vw, 26px);
+  padding: 44px clamp(20px, 2vw, 26px);
+}
+
+.dash-action.featured {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(180deg, var(--brand-sky), #1b20c4) border-box;
+}
+
+.dash-action-icon {
+  align-items: center;
+  justify-content: center;
+  width: clamp(72px, 7vw, 100px);
+  height: clamp(72px, 7vw, 100px);
+  padding: clamp(12px, 1.2vw, 18px);
+  border-radius: 16px;
+  background: #f1f2f5;
+}
+
+.dash-action-body {
+  align-items: flex-start;
+  gap: 14px;
+  text-align: left;
+}
+
+.dash-action-title {
+  font-size: clamp(18px, 1.6vw, 25px);
+}
+
+.dash-btn {
+  width: clamp(180px, 16vw, 230px);
+  max-width: 100%;
+  height: 50px;
+  border-radius: 10px;
+  background: #1b20c4;
+}
+
+.dash-btn:hover {
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
+}
+
+.dash-table-card {
+  padding-bottom: 30px;
+}
+
+.dash-table-head {
+  padding: 30px 24px 22px;
+}
+
+.dash-table-title {
+  font-size: clamp(20px, 1.8vw, 25px);
+  font-weight: 600;
+}
+
+.dash-table-desc {
+  margin-top: 8px;
+  color: #5a5d65;
+  font-size: 14px;
+}
+
+.dash-table th {
+  padding: 15px 24px;
+  border-bottom: 1px solid #a9d6f2;
+  background: #c9eafc;
+  color: #1d2533;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dash-table td {
+  padding: 15px 24px;
+  border-bottom: 1px solid #e3e5ea;
+  font-size: 15px;
+}
+
+.dash-table tbody tr:hover td {
+  background: transparent;
+}
+
+@media (max-width: 520px) {
+  .dash-action {
+    align-items: flex-start;
+    padding: 24px 20px;
+  }
+
+  .dash-btn {
+    width: 100%;
+  }
+}
