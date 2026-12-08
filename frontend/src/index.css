@@ -5105,25 +5105,6 @@ tr:last-child td {
   background: rgba(0, 0, 0, 0.08);
 }
 
-.envio-aviso-sem-email {
-  display: flex;
-  gap: 10px;
-  margin-top: 14px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--warn-bg);
-  color: #4a3007;
-  font-size: 14.5px;
-}
-
-.envio-aviso-sem-email p {
-  margin: 0;
-}
-
-.envio-aviso-sem-email p + p {
-  margin-top: 4px;
-}
-
 .envio-enviados {
   margin-top: 16px;
   padding: 18px 20px;
