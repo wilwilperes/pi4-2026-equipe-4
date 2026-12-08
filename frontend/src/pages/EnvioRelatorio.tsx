@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import DentistaMultiSelect from '../components/DentistaMultiSelect';
 import { Link } from 'react-router-dom';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { AlertaErro } from '../components/EstadosTela';
-import { AlertIcon, CheckCircleIcon } from '../components/icons';
+import { AlertIcon, CheckCircleIcon, CloseIcon } from '../components/icons';
 import Layout from '../components/Layout';
 import { useToast } from '../context/ToastContext';
 import { ApiError } from '../services/api';
@@ -55,7 +56,7 @@ export default function EnvioRelatorio() {
 
   const [inicio, setInicio] = useState(periodoPadrao.inicio);
   const [fim, setFim] = useState(periodoPadrao.fim);
-  const [profissionalId, setProfissionalId] = useState('');
+  const [selecionados, setSelecionados] = useState<string[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -109,9 +110,11 @@ export default function EnvioRelatorio() {
   }, [tentativa]);
 
   // Sem dentista escolhido, o relatório vai para todos os dentistas ativos.
-  const dentistaSelecionado = dentistas.find((d) => d.id === profissionalId);
-  const enviarParaTodos = !dentistaSelecionado;
-  const selecionadosLista = dentistaSelecionado ? [dentistaSelecionado] : dentistas;
+  const enviarParaTodos = selecionados.length === 0;
+  const selecionadosLista = useMemo(
+    () => (selecionados.length === 0 ? dentistas : dentistas.filter((d) => selecionados.includes(d.id))),
+    [dentistas, selecionados],
+  );
   const selecionadosSemEmail = selecionadosLista.filter((d) => !temEmailValido(d.email));
   const selecionadosComEmail = selecionadosLista.length - selecionadosSemEmail.length;
 
@@ -139,7 +142,7 @@ export default function EnvioRelatorio() {
       const resultado = await enviarRelatoriosDentistas({
         inicio: dataBr(inicio),
         fim: dataBr(fim),
-        profissionalId: profissionalId || undefined,
+        ...(enviarParaTodos ? {} : { profissionalIds: selecionados }),
       });
       setResumo(resultado);
       if (resultado.enviadosComSucesso > 0) {
@@ -203,27 +206,45 @@ export default function EnvioRelatorio() {
               />
             </label>
 
-            <label className="report-field" htmlFor="envio-dentista">
-              <span>Dentista</span>
-              <select
+            <div className="report-field">
+              <label htmlFor="envio-dentista">
+                <span>Dentista</span>
+              </label>
+              <DentistaMultiSelect
                 id="envio-dentista"
-                value={profissionalId}
-                disabled={carregandoDentistas}
-                onChange={(e) => {
-                  setProfissionalId(e.target.value);
+                dentistas={dentistas}
+                selecionados={selecionados}
+                carregando={carregandoDentistas}
+                desabilitado={enviando}
+                onChange={(ids) => {
+                  setSelecionados(ids);
                   setAviso(null);
                 }}
-              >
-                <option value="">{carregandoDentistas ? 'Carregando…' : 'Todos os dentistas ativos'}</option>
-                {dentistas.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.nome}
-                    {temEmailValido(d.email) ? '' : ' (sem e-mail)'}
-                  </option>
-                ))}
-              </select>
-            </label>
+              />
+            </div>
           </div>
+
+          {selecionados.length > 0 && (
+            <div className="dentista-chips" aria-label="Dentistas selecionados">
+              {selecionadosLista.map((d) => (
+                <span key={d.id} className={'dentista-chip' + (temEmailValido(d.email) ? '' : ' sem-email')}>
+                  {!temEmailValido(d.email) && <AlertIcon />}
+                  {d.nome}
+                  <button
+                    type="button"
+                    disabled={enviando}
+                    onClick={() => setSelecionados((atual) => atual.filter((sid) => sid !== d.id))}
+                    aria-label={`Remover ${d.nome}`}
+                  >
+                    <CloseIcon />
+                  </button>
+                </span>
+              ))}
+              <button type="button" className="proc-link-btn" disabled={enviando} onClick={() => setSelecionados([])}>
+                Limpar seleção
+              </button>
+            </div>
+          )}
 
           {selecionadosSemEmail.length > 0 && (
             <div className="envio-aviso-sem-email" role="alert">
