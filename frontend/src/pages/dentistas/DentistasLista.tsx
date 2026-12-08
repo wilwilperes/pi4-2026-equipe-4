@@ -1,24 +1,28 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import ConfirmDialog from '../../components/ConfirmDialog';
+import IconButton from '../../components/IconButton';
 import Layout from '../../components/Layout';
-import ProfilePhoto from '../../components/ProfilePhoto';
-import { PlusIcon, SearchIcon, UserIcon } from '../../components/icons';
+import { PencilIcon, PlusIcon, PowerIcon, SearchIcon, UserIcon, UserOffIcon } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { ApiError } from '../../services/api';
-import { normalizarBusca } from '../../services/comum';
-import { listarDentistas } from '../../services/dentistas';
+import { mensagemErro, normalizarBusca } from '../../services/comum';
+import { alterarStatusDentista, listarDentistas } from '../../services/dentistas';
 import type { Profissional } from '../../types';
 
 export default function DentistasLista() {
   const { user } = useAuth();
   const isAdmin = user?.funcoes.includes('ADMIN') ?? false;
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [dentistas, setDentistas] = useState<Profissional[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
+  const [paraAlterar, setParaAlterar] = useState<Profissional | null>(null);
+  const [alterandoStatus, setAlterandoStatus] = useState(false);
 
   const [tentativa, setTentativa] = useState(0);
 
@@ -45,6 +49,24 @@ export default function DentistasLista() {
     };
   }, [tentativa]);
 
+  async function alterarStatus() {
+    if (!paraAlterar) return;
+    const dentista = paraAlterar;
+    const ativar = !dentista.ativo;
+    setAlterandoStatus(true);
+
+    try {
+      const { ativo } = await alterarStatusDentista(dentista.id, ativar);
+      setDentistas((lista) => lista.map((d) => (d.id === dentista.id ? { ...d, ativo } : d)));
+      toast.sucesso(ativo ? `Dentista “${dentista.nome}” reativado.` : `Dentista “${dentista.nome}” desativado.`);
+    } catch (e) {
+      toast.erro(mensagemErro(e, ativar ? 'reativar o dentista' : 'desativar o dentista'));
+    } finally {
+      setAlterandoStatus(false);
+      setParaAlterar(null);
+    }
+  }
+
   const visiveis = useMemo(() => {
     const termo = normalizarBusca(busca);
 
@@ -69,7 +91,7 @@ export default function DentistasLista() {
       title="Cirurgiões Dentistas"
       subtitle="Lista de dentistas cadastrados no sistema"
     >
-      <div className="proc-page dentist-page">
+      <div className="proc-page dentistas-lista">
         <div className="proc-toolbar">
           <h2 className="proc-section-title">Dentistas</h2>
 
@@ -86,7 +108,7 @@ export default function DentistasLista() {
           <span className="sr-only">Buscar dentista</span>
           <input
             type="search"
-            placeholder="Buscar dentista..."
+            placeholder="Buscar dentista…"
             value={busca}
             onChange={(event) => setBusca(event.target.value)}
             disabled={vazio}
@@ -146,7 +168,7 @@ export default function DentistasLista() {
               Nenhum dentista encontrado para "{busca.trim()}".
             </p>
           ) : (
-            <ul className="proc-list dentist-list">
+            <ul className="proc-list">
               {visiveis.map((dentista) => (
                 <li key={dentista.id}>
                   <div
@@ -161,21 +183,26 @@ export default function DentistasLista() {
                     }}
                     aria-label={`${dentista.nome}${dentista.ativo ? '' : ' (desativado)'} — ver detalhes`}
                   >
-                    <div className="dentist-row-info profile-list-primary">
-                      <ProfilePhoto nome={dentista.nome} fotoUrl={dentista.fotoUrl} className="profile-photo-list" />
-                      <div>
-                        <span className="proc-row-name">{dentista.nome}</span>
-                        <span>
-                          {dentista.especialidade.length > 0
-                            ? dentista.especialidade.join(', ')
-                            : dentista.cro}
-                        </span>
-                      </div>
-                    </div>
+                    <span className="proc-row-name">{dentista.nome}</span>
 
                     <div className="proc-row-end">
-                      {!dentista.ativo && (
-                        <span className="badge-off">Desativado</span>
+                      {!dentista.ativo && <span className="badge-off">Desativado</span>}
+                      {isAdmin && (
+                        <div className="proc-row-actions">
+                          <IconButton
+                            label={`Editar ${dentista.nome}`}
+                            indisponivel={dentista.ativo ? undefined : 'Reative o dentista para editar'}
+                            onClick={() => navigate(`/dentistas/${dentista.id}?editar=1`)}
+                          >
+                            <PencilIcon />
+                          </IconButton>
+                          <IconButton
+                            label={dentista.ativo ? `Desativar ${dentista.nome}` : `Reativar ${dentista.nome}`}
+                            onClick={() => setParaAlterar(dentista)}
+                          >
+                            {dentista.ativo ? <UserOffIcon /> : <PowerIcon />}
+                          </IconButton>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -185,6 +212,30 @@ export default function DentistasLista() {
           )
         )}
       </div>
+
+      <ConfirmDialog
+        aberto={paraAlterar !== null}
+        titulo={paraAlterar?.ativo ? 'Desativar dentista?' : 'Reativar dentista?'}
+        confirmarLabel={paraAlterar?.ativo ? 'Sim, desativar' : 'Sim, reativar'}
+        processando={alterandoStatus}
+        processandoLabel={paraAlterar?.ativo ? 'Desativando…' : 'Reativando…'}
+        tipo="aviso"
+        onConfirmar={alterarStatus}
+        onCancelar={() => setParaAlterar(null)}
+      >
+        {paraAlterar?.ativo ? (
+          <>
+            <p>
+              <b>{paraAlterar.nome}</b> deixará de aparecer para novos registros de serviço.
+            </p>
+            <p>Os serviços e repasses já registrados não serão alterados.</p>
+          </>
+        ) : (
+          <p>
+            <b>{paraAlterar?.nome}</b> voltará a aparecer para novos registros de serviço.
+          </p>
+        )}
+      </ConfirmDialog>
     </Layout>
   );
 }
