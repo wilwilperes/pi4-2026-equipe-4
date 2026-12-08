@@ -122,6 +122,17 @@ export function UserIcon(p: IconProps) {
   );
 }
 
+export function UserOffIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="10" r="2.6" />
+      <path d="M7.5 17.5a5 5 0 0 1 7.4-2.3" />
+      <path d="m5.6 5.6 12.8 12.8" />
+    </Svg>
+  );
+}
+
 export function CameraIcon(p: IconProps) {
   return (
     <Svg {...p}>
