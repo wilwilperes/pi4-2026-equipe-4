@@ -177,13 +177,17 @@ export class AppointmentService implements IAppointmentService {
     query: AppointmentHistoryQueryDto,
   ): Promise<Response<{ total: number; repasses: RepasseListItemResponse[]; mensagem?: string }>> {
     const filters = this.toFilters(query);
-    const records = await this.appointmentRepository.findPendingRepasses({
+    const periodo = {
       ...(filters.inicio ? { inicio: filters.inicio } : {}),
       ...(filters.fim ? { fim: filters.fim } : {}),
       ...(filters.profissionalId ? { profissionalId: filters.profissionalId } : {}),
-    });
+    };
+    const [records, servicosPendentes] = await Promise.all([
+      this.appointmentRepository.findPendingRepasses(periodo),
+      this.appointmentRepository.findPending(periodo),
+    ]);
 
-    const repasses: RepasseListItemResponse[] = records.map((record) => {
+    const itens: Array<{ data: Date; item: RepasseListItemResponse }> = records.map((record) => {
       const item = new RepasseListItemResponse();
       item.id = record.id;
       item.servicoRealizadoId = record.servicoRealizadoId;
@@ -204,8 +208,35 @@ export class AppointmentService implements IAppointmentService {
       item.valorClinica = record.valorClinica;
       item.status = record.status;
       item.dataPagamento = record.dataPagamento ? formatDateBr(record.dataPagamento) : null;
-      return item;
+      return { data: record.dataGeracao, item };
     });
+
+    // Serviços com repasse PENDENTE que ainda não têm parcelas na collection de
+    // repasses (ex.: registrados antes da collection existir ou vindos dos seeds)
+    // também precisam aparecer, senão nunca podem ser pagos pela tela.
+    for (const servico of servicosPendentes) {
+      if ((servico.repasses ?? []).length > 0) continue;
+      const resumo = AppointmentResponse.fromAppointment(servico, servico.profissional.nome);
+      const item = new RepasseListItemResponse();
+      item.id = servico.id;
+      item.servicoRealizadoId = servico.id;
+      item.dataAtendimento = resumo.dataAtendimento;
+      item.dataGeracao = resumo.dataAtendimento;
+      item.professional = resumo.professional;
+      item.procedure = resumo.procedure;
+      item.pacienteNome = resumo.pacienteNome;
+      item.valorBaseRecebido = resumo.valorLiquido;
+      item.percentualAplicado = resumo.percentualAplicado;
+      item.valorProfissional = resumo.valorProfissional;
+      item.valorClinica = resumo.valorClinica;
+      item.status = StatusRepasse.PENDENTE;
+      item.dataPagamento = null;
+      itens.push({ data: servico.dataAtendimento, item });
+    }
+
+    const repasses = itens
+      .sort((a, b) => b.data.getTime() - a.data.getTime())
+      .map(({ item }) => item);
 
     return Response.Ok(
       {
@@ -291,49 +322,12 @@ export class AppointmentService implements IAppointmentService {
   }
 
   async payRepasse(id: string): Promise<Response<AppointmentResponse>> {
+    // O id pode ser de um repasse (parcela gerada por pagamento do paciente)
+    // ou do próprio serviço realizado (serviços sem parcelas registradas).
     const repasse = await this.appointmentRepository.findRepasseById(id);
-    if (repasse) {
-      if (repasse.status !== StatusRepasse.PENDENTE) {
-        throw new UnprocessableEntityException({
-          codigo: 'REPASSE_NAO_ESTA_PENDENTE',
-          mensagem: 'Apenas repasses com status PENDENTE podem ser marcados como pagos.',
-        });
-      }
+    const servicoId = repasse ? repasse.servicoRealizadoId : id;
 
-      await this.appointmentRepository.markRepasseAsPaid(repasse.id, new Date());
-
-      const parentRecord = await this.appointmentRepository.findById(repasse.servicoRealizadoId);
-      if (parentRecord) {
-        const todosRepasses = await this.appointmentRepository.findRepassesByServico(parentRecord.id);
-        const aindaTemPendente = todosRepasses.some((r) => r.status === StatusRepasse.PENDENTE);
-        const pacienteQuitou = parentRecord.pagamento.status === StatusPagamento.PAGO;
-
-        if (!aindaTemPendente && pacienteQuitou) {
-          await this.appointmentRepository.markAsPaid(parentRecord.id, new Date());
-        }
-
-        const repassesAtualizados = await this.appointmentRepository.findRepassesByServico(parentRecord.id);
-        const statusServicoFinal = !aindaTemPendente && pacienteQuitou ? StatusRepasse.PAGO : StatusRepasse.PENDENTE;
-        return Response.Ok(
-          AppointmentResponse.fromAppointment(
-            {
-              ...parentRecord,
-              statusRepasse: statusServicoFinal,
-              pacienteSnapshot: parentRecord.pacienteSnapshot,
-              procedimentoSnapshot: parentRecord.procedimentoSnapshot,
-              pagamento: parentRecord.pagamento,
-              regraAplicada: parentRecord.regraAplicada,
-              financeiroCalculado: parentRecord.financeiroCalculado,
-              repasses: repassesAtualizados,
-            },
-            parentRecord.profissional.nome,
-          ),
-          'Repasse marcado como pago com sucesso.',
-        );
-      }
-    }
-
-    const record = await this.appointmentRepository.findById(id);
+    const record = await this.appointmentRepository.findById(servicoId);
     if (!record) {
       throw new NotFoundException({
         codigo: 'REPASSE_NAO_ENCONTRADO',
@@ -347,37 +341,52 @@ export class AppointmentService implements IAppointmentService {
       });
     }
 
-    const repasses = await this.appointmentRepository.findRepassesByServico(id);
-    const repassesPendentes = repasses.filter((r) => r.status === StatusRepasse.PENDENTE);
-    if (repassesPendentes.length === 0 && record.statusRepasse !== StatusRepasse.PENDENTE) {
-      throw new UnprocessableEntityException({
-        codigo: 'REPASSE_NAO_ESTA_PENDENTE',
-        mensagem: 'Apenas repasses com status PENDENTE podem ser marcados como pagos.',
-      });
+    const repassesDoServico = await this.appointmentRepository.findRepassesByServico(servicoId);
+    const pendentes = repassesDoServico.filter((r) => r.status === StatusRepasse.PENDENTE);
+
+    let aPagar: typeof pendentes;
+    if (repasse) {
+      if (repasse.status !== StatusRepasse.PENDENTE) {
+        throw new UnprocessableEntityException({
+          codigo: 'REPASSE_NAO_ESTA_PENDENTE',
+          mensagem: 'Apenas repasses com status PENDENTE podem ser marcados como pagos.',
+        });
+      }
+      aPagar = pendentes.filter((r) => r.id === repasse.id);
+      if (aPagar.length === 0) aPagar = [repasse];
+    } else {
+      if (pendentes.length === 0 && record.statusRepasse !== StatusRepasse.PENDENTE) {
+        throw new UnprocessableEntityException({
+          codigo: 'REPASSE_NAO_ESTA_PENDENTE',
+          mensagem: 'Apenas repasses com status PENDENTE podem ser marcados como pagos.',
+        });
+      }
+      aPagar = pendentes;
     }
 
-    for (const r of repassesPendentes) {
-      await this.appointmentRepository.markRepasseAsPaid(r.id, new Date());
+    const dataPagamento = new Date();
+    for (const r of aPagar) {
+      await this.appointmentRepository.markRepasseAsPaid(r.id, dataPagamento);
     }
 
-    const pacienteQuitou = record.pagamento.status === StatusPagamento.PAGO;
-    if (pacienteQuitou) {
-      await this.appointmentRepository.markAsPaid(id, new Date());
+    // O sistema não controla saldo devedor do paciente: o repasse é calculado
+    // sobre o valor efetivamente recebido. Quando não sobra parcela pendente,
+    // o repasse do serviço está quitado e o status precisa ser persistido.
+    const idsPagos = new Set(aPagar.map((r) => r.id));
+    const aindaTemPendente = pendentes.some((r) => !idsPagos.has(r.id));
+    if (!aindaTemPendente) {
+      await this.appointmentRepository.markAsPaid(servicoId, dataPagamento);
     }
 
-    const updated = (await this.appointmentRepository.findById(id)) ?? record;
-    const repassesAtualizados = await this.appointmentRepository.findRepassesByServico(id);
+    const updated = (await this.appointmentRepository.findById(servicoId)) ?? record;
+    const repassesAtualizados = await this.appointmentRepository.findRepassesByServico(servicoId);
 
     return Response.Ok(
       AppointmentResponse.fromAppointment(
         {
           ...updated,
-          statusRepasse: pacienteQuitou ? StatusRepasse.PAGO : StatusRepasse.PENDENTE,
-          pacienteSnapshot: updated.pacienteSnapshot,
-          procedimentoSnapshot: updated.procedimentoSnapshot,
-          pagamento: updated.pagamento,
-          regraAplicada: updated.regraAplicada,
-          financeiroCalculado: updated.financeiroCalculado,
+          statusRepasse: aindaTemPendente ? StatusRepasse.PENDENTE : StatusRepasse.PAGO,
+          dataRepasse: aindaTemPendente ? updated.dataRepasse : (updated.dataRepasse ?? dataPagamento),
           repasses: repassesAtualizados,
         },
         record.profissional.nome,

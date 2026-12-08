@@ -32,6 +32,8 @@ export interface ServicoAtendimento {
   dataRepasse: string | null;
   cancelado: boolean;
   repasses?: RepasseAtendimento[];
+  /** Presente nos itens da lista de repasses pendentes: id do serviço ao qual o repasse pertence. */
+  servicoRealizadoId?: string;
 }
 
 // Adaptado para suportar o novo formato do backend onde repasses pendentes vêm na lista 'repasses'
@@ -100,6 +102,7 @@ export async function listarRepassesPendentes(
   if (Array.isArray(resposta.repasses)) {
     const convertidos: ServicoAtendimento[] = resposta.repasses.map((r) => ({
       id: r.id,
+      servicoRealizadoId: r.servicoRealizadoId,
       dataAtendimento: r.dataAtendimento,
       professional: r.professional,
       procedure: r.procedure,

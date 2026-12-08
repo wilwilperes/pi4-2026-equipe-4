@@ -155,7 +155,9 @@ export default function RepassesPendentes() {
   }
 
   function abrir(servico: ServicoAtendimento) {
-    navigate(`/repasses-pendentes/${servico.id}`, { state: { servico } });
+    // A lista traz repasses (parcelas); o detalhe e o pagamento são feitos pelo serviço.
+    const servicoId = servico.servicoRealizadoId ?? servico.id;
+    navigate(`/repasses-pendentes/${servicoId}`, { state: { servico: { ...servico, id: servicoId } } });
   }
 
   function abrirPeloTeclado(event: KeyboardEvent<HTMLTableRowElement>, servico: ServicoAtendimento) {
