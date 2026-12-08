@@ -2585,8 +2585,7 @@ fieldset:disabled .proc-btn {
 }
 
 @media (max-width: 560px) {
-  .grid-3,
-  .grid-2 {
+  .grid-3 {
     grid-template-columns: 1fr;
   }
 }
@@ -5070,4 +5069,258 @@ tr:last-child td {
   .dash-btn {
     width: 100%;
   }
+}
+
+/* ---------- Registrar serviço (protótipo) ---------- */
+.reg-card {
+  width: 100%;
+  max-width: 1320px;
+  padding: 26px 24px 26px;
+  border: 1px solid #e3e5ea;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04), 0 8px 24px -14px rgba(15, 25, 70, 0.2);
+}
+
+.reg-titulo {
+  margin: 0 0 22px;
+  color: #5f6168;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 400;
+}
+
+.reg-alerta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 16px 18px;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: #fdd3d5;
+  color: #1d1f24;
+  font-size: 14px;
+}
+
+.reg-alerta svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #d3131f;
+  color: #fff;
+}
+
+.reg-secao {
+  min-width: 0;
+  margin: 0 0 26px;
+  padding: 0 16px;
+  border: 0;
+}
+
+.reg-secao legend {
+  margin: 0 0 10px;
+  padding: 0;
+  color: #111;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.reg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.reg-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: #5a5d65;
+  font-size: 14px;
+}
+
+.reg-campo.reg-largo {
+  grid-column: 1 / -1;
+}
+
+.reg-campo small {
+  color: #6b717c;
+  font-size: 12.5px;
+}
+
+.reg-campo > input,
+.reg-campo > select,
+.reg-adorno {
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  border: 1px solid #b9bcc4;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  font-family: inherit;
+  font-size: 19px;
+}
+
+.reg-campo > input,
+.reg-campo > select {
+  padding: 0 16px;
+}
+
+.reg-campo > input[readonly] {
+  background: #f6f7f9;
+  color: #3a3d44;
+}
+
+.reg-campo > input::placeholder,
+.reg-adorno input::placeholder {
+  color: #9a9ea8;
+  font-size: 15px;
+}
+
+.reg-adorno {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+}
+
+.reg-adorno input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.reg-adorno.sufixo input {
+  flex: 0 1 auto;
+  width: 100%;
+}
+
+.reg-campo > input:focus,
+.reg-campo > select:focus,
+.reg-adorno:focus-within {
+  border-color: #1b20c4;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 32, 196, 0.15);
+}
+
+.reg-campo > [aria-invalid='true'],
+.reg-adorno:has(input[aria-invalid='true']) {
+  border-color: #d3131f;
+}
+
+.reg-dica {
+  margin: 8px 0 0;
+  color: #6b717c;
+  font-size: 12.5px;
+}
+
+.reg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 16px 0;
+  color: #5a5d65;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.reg-check input {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  accent-color: #1b20c4;
+  cursor: pointer;
+}
+
+.reg-acoes {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 36px;
+}
+
+.reg-btn {
+  min-width: 230px;
+  height: 50px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 10px;
+  background: #1b20c4;
+  color: #fff;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.reg-btn:hover:not(:disabled) {
+  background: #15199e;
+}
+
+.reg-btn:focus-visible {
+  outline: 3px solid rgba(26, 31, 194, 0.35);
+  outline-offset: 2px;
+}
+
+.reg-btn:disabled {
+  background: #a9acdf;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .reg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .reg-card {
+    padding: 20px 14px;
+  }
+
+  .reg-secao {
+    padding: 0;
+  }
+
+  .reg-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reg-campo > input,
+  .reg-campo > select,
+  .reg-adorno {
+    height: 48px;
+    font-size: 16px;
+  }
+
+  .reg-check {
+    margin: 0;
+  }
+
+  .reg-btn {
+    width: 100%;
+  }
+}
+
+.reg-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1b20c4;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.reg-link:hover {
+  text-decoration: underline;
 }
