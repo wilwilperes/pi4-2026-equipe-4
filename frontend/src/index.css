@@ -322,19 +322,6 @@ button {
   color: var(--warn);
 }
 
-.checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 0;
-  font-size: 13.8px;
-}
-
-.checkbox-row input {
-  width: 17px;
-  height: 17px;
-}
-
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
@@ -353,16 +340,6 @@ button {
 
 .btn:active {
   transform: scale(0.98);
-}
-
-.btn-primary {
-  background: linear-gradient(120deg, var(--blue-1), var(--blue-2));
-  color: #fff;
-  width: 100%;
-}
-
-.btn-primary:hover {
-  opacity: 0.92;
 }
 
 .btn-ghost {
@@ -2574,10 +2551,6 @@ fieldset:disabled .proc-btn {
   grid-template-columns: repeat(3, 1fr);
 }
 
-.grid-2 {
-  grid-template-columns: repeat(2, 1fr);
-}
-
 @media (max-width: 900px) {
   .grid-3 {
     grid-template-columns: repeat(2, 1fr);
@@ -2654,33 +2627,6 @@ tr:last-child td {
 
 .table-wrap {
   overflow-x: auto;
-}
-
-.calc-box {
-  background: var(--surface-2);
-  border: 1px dashed var(--border);
-  border-radius: 12px;
-  padding: 14px 16px;
-  font-size: 13.5px;
-  margin-top: 6px;
-}
-
-.calc-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 4px 0;
-  color: var(--text-muted);
-}
-
-.calc-row b {
-  color: var(--text);
-  font-weight: 700;
-}
-
-.calc-row.total {
-  border-top: 1px solid var(--border);
-  margin-top: 6px;
-  padding-top: 8px;
 }
 
 .modal-actions {
