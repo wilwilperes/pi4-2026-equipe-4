@@ -946,7 +946,7 @@ html:has(.shell) {
   padding: 0 22px;
   border: none;
   border-radius: 12px;
-  background: var(--brand-sky);
+  background: #1b20c4;
   color: #fff;
   font-family: inherit;
   font-size: 17px;
@@ -958,8 +958,8 @@ html:has(.shell) {
 }
 
 .proc-btn:hover {
-  background: #3fb3f3;
-  box-shadow: 0 10px 22px -10px rgba(63, 179, 243, 0.8);
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
 }
 
 .proc-btn:focus-visible {
@@ -1103,9 +1103,9 @@ fieldset:disabled .proc-btn {
   border: none;
   border-radius: 50%;
   background: var(--brand-sky);
-  color: #fff;
+  color: #1b20c4;
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s, opacity 0.15s;
+  transition: background 0.15s, color 0.15s, transform 0.1s, opacity 0.15s;
 }
 
 .icon-btn-md {
@@ -1124,7 +1124,16 @@ fieldset:disabled .proc-btn {
 }
 
 .icon-btn:hover:not(:disabled) {
-  background: #3fb3f3;
+  background: #1b20c4;
+  color: #fff;
+}
+
+.icon-btn.perigo:hover:not(:disabled) {
+  background: #d3131f;
+}
+
+.icon-btn.sucesso:hover:not(:disabled) {
+  background: #16a34a;
 }
 
 .icon-btn:active:not(:disabled) {
@@ -1426,6 +1435,7 @@ fieldset:disabled .proc-btn {
 
 .icon-btn.active {
   background: var(--brand-indigo);
+  color: #fff;
   box-shadow: 0 0 0 3px rgba(26, 31, 194, 0.18);
 }
 
@@ -5152,21 +5162,8 @@ tr:last-child td {
 }
 
 /* ---------- Listagem de dentistas (protótipo) ---------- */
-.dentistas-lista .proc-btn {
-  background: #1b20c4;
-}
-
-.dentistas-lista .proc-btn:hover {
-  background: #15199e;
-  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
-}
-
 .dentistas-lista .proc-row-name {
   font-weight: 600;
-}
-
-.dentistas-lista .icon-btn {
-  color: #1b20c4;
 }
 
 .dentistas-lista .badge-off {
@@ -5251,10 +5248,6 @@ tr:last-child td {
 .dd-relatorio:disabled {
   cursor: not-allowed;
   opacity: 0.45;
-}
-
-.dentista-detalhe .icon-btn {
-  color: #1b20c4;
 }
 
 .dd-cartao {
@@ -5398,10 +5391,6 @@ tr:last-child td {
 .dentista-cadastro .proc-form-sub {
   margin-top: 2px;
   font-size: clamp(15px, 1.2vw, 20px);
-}
-
-.dentista-cadastro .icon-btn {
-  color: #1b20c4;
 }
 
 .dentista-cadastro .proc-card {
@@ -5592,15 +5581,6 @@ tr:last-child td {
 
 .dc-item-campos .proc-field input::placeholder {
   color: #555b67;
-}
-
-.dc-btn-link {
-  background: #1b20c4;
-}
-
-.dc-btn-link:hover {
-  background: #15199e;
-  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
 }
 
 @media (max-width: 760px) {
