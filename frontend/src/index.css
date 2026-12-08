@@ -4947,71 +4947,168 @@ tr:last-child td {
 
 /* ---------- Envio de relatório: seleção de dentistas (RF010 / FA01) ---------- */
 .envio-dentistas {
-  margin: 18px 0 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
+  margin-top: 16px;
+  max-width: 796px;
 }
 
-.envio-dentistas legend {
-  margin-bottom: 6px;
-  font-size: 14.5px;
-  font-weight: 600;
-  color: #171a20;
-}
-
-.envio-dentistas-vazio {
-  margin: 6px 0 0;
-  color: #5d6370;
-  font-size: 14px;
-}
-
-.envio-dentistas-todos {
-  padding-bottom: 4px;
-  font-weight: 600;
-}
-
-.envio-dentistas-lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 6px 16px;
-  max-height: 320px;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.envio-dentistas-lista .checkbox-row {
+.envio-dentistas-dica {
+  display: flex;
   flex-wrap: wrap;
-  padding: 8px 10px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.envio-dentistas-lista li.sem-email .checkbox-row {
-  background: var(--warn-bg);
-}
-
-.envio-dentista-nome {
-  font-weight: 500;
-}
-
-.envio-dentista-email {
+  align-items: center;
+  gap: 4px 12px;
+  margin: 2px 0 0;
   color: #5d6370;
   font-size: 13px;
 }
 
-.envio-dentista-sem-email {
+.dentista-seletor {
+  position: relative;
+}
+
+.dentista-seletor-campo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid #c9ccd3;
+  border-radius: 8px;
+  background: #efefef;
+  cursor: text;
+}
+
+.dentista-seletor-campo:focus-within {
+  border-color: var(--blue-2);
+  box-shadow: 0 0 0 3px rgba(30, 99, 201, 0.15);
+}
+
+.dentista-seletor.desabilitado .dentista-seletor-campo {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dentista-seletor-icone {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: #8a909c;
+}
+
+.report-field .dentista-seletor-campo input {
+  flex: 1 1 160px;
+  min-width: 120px;
+  min-height: 30px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.report-field .dentista-seletor-campo input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.dentista-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: #e3e8fb;
+  color: #1a1fc2;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dentista-chip.sem-email {
+  background: var(--warn-bg);
+  color: #7a4c0c;
+}
+
+.dentista-chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dentista-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dentista-chip button:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.dentista-seletor-lista {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid #d5d8df;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+
+.dentista-seletor-lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dentista-seletor-lista li.ativo {
+  background: #eef1fd;
+}
+
+.dentista-seletor-lista li.dentista-seletor-vazio {
+  color: #5d6370;
+  cursor: default;
+}
+
+.dentista-seletor-nome {
+  color: #171a20;
+  font-weight: 500;
+}
+
+.dentista-seletor-email {
+  color: #5d6370;
+  font-size: 12.5px;
+}
+
+.dentista-seletor-sem-email {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   color: var(--warn);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
-.envio-dentista-sem-email svg {
+.dentista-seletor-sem-email svg {
   width: 14px;
   height: 14px;
 }

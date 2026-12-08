@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import DentistaSeletor from '../components/DentistaSeletor';
 import { Link } from 'react-router-dom';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { AlertaErro } from '../components/EstadosTela';
@@ -55,7 +56,7 @@ export default function EnvioRelatorio() {
 
   const [inicio, setInicio] = useState(periodoPadrao.inicio);
   const [fim, setFim] = useState(periodoPadrao.fim);
-  const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
+  const [selecionados, setSelecionados] = useState<string[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -82,7 +83,6 @@ export default function EnvioRelatorio() {
         if (!ativo) return;
         const ordenada = [...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
         setDentistas(ordenada);
-        setSelecionados(new Set(ordenada.filter((d) => temEmailValido(d.email)).map((d) => d.id)));
       } catch (e) {
         if (ativo) setErroDentistas(e instanceof ApiError ? e.message : 'Não foi possível carregar a lista de dentistas.');
       } finally {
@@ -109,29 +109,14 @@ export default function EnvioRelatorio() {
     };
   }, [tentativa]);
 
+  // Sem nenhum dentista escolhido, o relatório vai para todos os dentistas ativos.
+  const enviarParaTodos = selecionados.length === 0;
   const selecionadosLista = useMemo(
-    () => dentistas.filter((d) => selecionados.has(d.id)),
+    () => (selecionados.length === 0 ? dentistas : dentistas.filter((d) => selecionados.includes(d.id))),
     [dentistas, selecionados],
   );
   const selecionadosSemEmail = selecionadosLista.filter((d) => !temEmailValido(d.email));
   const selecionadosComEmail = selecionadosLista.length - selecionadosSemEmail.length;
-  const todosMarcados = dentistas.length > 0 && selecionados.size === dentistas.length;
-
-  function alternar(id: string) {
-    setSelecionados((atual) => {
-      const novo = new Set(atual);
-      if (novo.has(id)) novo.delete(id);
-      else novo.add(id);
-      return novo;
-    });
-    setAviso(null);
-  }
-
-  function alternarTodos() {
-    setSelecionados(todosMarcados ? new Set() : new Set(dentistas.map((d) => d.id)));
-    setAviso(null);
-  }
-
   function solicitarEnvio(e: FormEvent) {
     e.preventDefault();
     if (!inicio || !fim) {
@@ -143,7 +128,7 @@ export default function EnvioRelatorio() {
       return;
     }
     if (selecionadosLista.length === 0) {
-      setAviso('Selecione ao menos um dentista ativo para enviar o relatório.');
+      setAviso('Não há dentistas ativos para enviar o relatório.');
       return;
     }
     setAviso(null);
@@ -156,7 +141,7 @@ export default function EnvioRelatorio() {
       const resultado = await enviarRelatoriosDentistas({
         inicio: dataBr(inicio),
         fim: dataBr(fim),
-        profissionalIds: selecionadosLista.map((d) => d.id),
+        ...(enviarParaTodos ? {} : { profissionalIds: selecionados }),
       });
       setResumo(resultado);
       if (resultado.enviadosComSucesso > 0) {
@@ -221,51 +206,34 @@ export default function EnvioRelatorio() {
             </label>
           </div>
 
-          <fieldset className="envio-dentistas" disabled={carregandoDentistas || enviando}>
-            <legend>
-              Dentistas ativos ({selecionadosLista.length} de {dentistas.length} selecionados)
-            </legend>
-
-            {carregandoDentistas && <p className="envio-dentistas-vazio">Carregando dentistas…</p>}
-
-            {!carregandoDentistas && dentistas.length === 0 && !erroDentistas && (
-              <p className="envio-dentistas-vazio">Nenhum dentista ativo cadastrado.</p>
-            )}
-
-            {dentistas.length > 0 && (
-              <>
-                <label className="checkbox-row envio-dentistas-todos">
-                  <input type="checkbox" checked={todosMarcados} onChange={alternarTodos} />
-                  Selecionar todos
-                </label>
-                <ul className="envio-dentistas-lista">
-                  {dentistas.map((d) => {
-                    const semEmail = !temEmailValido(d.email);
-                    return (
-                      <li key={d.id} className={semEmail ? 'sem-email' : undefined}>
-                        <label className="checkbox-row">
-                          <input
-                            type="checkbox"
-                            checked={selecionados.has(d.id)}
-                            onChange={() => alternar(d.id)}
-                            aria-describedby={semEmail ? `sem-email-${d.id}` : undefined}
-                          />
-                          <span className="envio-dentista-nome">{d.nome}</span>
-                          {semEmail ? (
-                            <span id={`sem-email-${d.id}`} className="envio-dentista-sem-email">
-                              <AlertIcon /> Sem e-mail cadastrado
-                            </span>
-                          ) : (
-                            <span className="envio-dentista-email">{d.email}</span>
-                          )}
-                        </label>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            )}
-          </fieldset>
+          <div className="report-field envio-dentistas">
+            <label htmlFor="envio-dentistas-busca">
+              <span>Dentistas</span>
+            </label>
+            <DentistaSeletor
+              id="envio-dentistas-busca"
+              dentistas={dentistas}
+              selecionados={selecionados}
+              carregando={carregandoDentistas}
+              desabilitado={enviando}
+              onChange={(ids) => {
+                setSelecionados(ids);
+                setAviso(null);
+              }}
+            />
+            <p className="envio-dentistas-dica">
+              {carregandoDentistas
+                ? 'Carregando dentistas ativos…'
+                : enviarParaTodos
+                  ? `Nenhum dentista escolhido: o relatório será enviado para todos os ${dentistas.length} dentistas ativos.`
+                  : `${selecionados.length} dentista(s) selecionado(s).`}
+              {!carregandoDentistas && !enviarParaTodos && (
+                <button type="button" className="proc-link-btn" onClick={() => setSelecionados([])}>
+                  Limpar seleção
+                </button>
+              )}
+            </p>
+          </div>
 
           {selecionadosSemEmail.length > 0 && (
             <div className="envio-aviso-sem-email" role="alert">
@@ -277,7 +245,7 @@ export default function EnvioRelatorio() {
                   </p>
                 ) : (
                   <p>
-                    <b>{selecionadosSemEmail.length} dentistas selecionados</b> não possuem e-mail cadastrado. O envio
+                    <b>{selecionadosSemEmail.length} dentistas {enviarParaTodos ? 'ativos' : 'selecionados'}</b> não possuem e-mail cadastrado. O envio
                     para eles será bloqueado e as pendências ficarão registradas para o Administrador.
                   </p>
                 )}
@@ -414,7 +382,11 @@ export default function EnvioRelatorio() {
         onCancelar={() => setConfirmar(false)}
       >
         <p>
-          {selecionadosComEmail === 1 ? '1 dentista selecionado receberá' : `${selecionadosComEmail} dentistas selecionados receberão`}{' '}
+          {enviarParaTodos
+            ? `Todos os dentistas ativos com e-mail (${selecionadosComEmail}) receberão`
+            : selecionadosComEmail === 1
+              ? '1 dentista selecionado receberá'
+              : `${selecionadosComEmail} dentistas selecionados receberão`}{' '}
           por e-mail o resumo dos atendimentos e repasses de <b>{dataBr(inicio)}</b> a <b>{dataBr(fim)}</b>, se houver
           serviços no período.
         </p>
