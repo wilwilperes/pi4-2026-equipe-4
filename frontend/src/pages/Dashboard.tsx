@@ -173,7 +173,7 @@ export default function Dashboard() {
       valor: ehAdmin ? movimentacaoMensal : null,
     },
     {
-      titulo: 'Repasses Mensal',
+      titulo: 'Repasses Mensais',
       desc: ehAdmin
         ? 'Valor destinado aos colaboradores'
         : 'Disponível somente para administradores',
