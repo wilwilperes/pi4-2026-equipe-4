@@ -51,6 +51,15 @@ export default function App() {
             />
 
             <Route
+              path="/registrar-servico/:id"
+              element={
+                <ProtectedRoute>
+                  <ServicoDetalhe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
               path="/repasses-pendentes"
               element={
                 <ProtectedRoute>

@@ -29,6 +29,7 @@ function paginaDeOrigem(
 ): { rota: string; rotulo: string } {
   if (dentistaId) return { rota: `/dentistas/${dentistaId}`, rotulo: 'Voltar para o dentista' };
   if (pacienteId) return { rota: `/pacientes/${pacienteId}`, rotulo: 'Voltar para o paciente' };
+  if (caminho.startsWith('/registrar-servico')) return { rota: '/registrar-servico', rotulo: 'Registrar outro serviço' };
   if (caminho.startsWith('/relatorio-periodo')) return { rota: '/relatorio-periodo', rotulo: 'Voltar para o relatório' };
   if (caminho.startsWith('/historico-servicos')) return { rota: '/historico-servicos', rotulo: 'Voltar para o histórico' };
   return { rota: '/repasses-pendentes', rotulo: 'Voltar para repasses' };
