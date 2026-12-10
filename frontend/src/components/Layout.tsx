@@ -41,6 +41,7 @@ const NAV_GROUPS: { titulo: string; itens: NavItem[] }[] = [
   {
     titulo: 'Sistema',
     itens: [
+      { to: '/gerenciamento-dados', label: 'Gerenciamento de dados', somenteAdmin: true },
       { to: '/auditoria', label: 'Auditoria', somenteAdmin: true },
       { to: '/solicitacoes-lgpd', label: 'Solicitações LGPD', somenteAdmin: true },
     ],
