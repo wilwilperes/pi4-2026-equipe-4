@@ -24,6 +24,7 @@ import EnvioRelatorio from './pages/EnvioRelatorio';
 import PacientesLista from './pages/pacientes/PacientesLista';
 import PacienteCadastro from './pages/pacientes/PacienteCadastro';
 import PacienteDetalhe from './pages/pacientes/PacienteDetalhe';
+import GerenciamentoDadosLgpd from './pages/GerenciamentoDadosLgpd';
 import SolicitacoesLgpd from './pages/SolicitacoesLgpd';
 
 export default function App() {
@@ -143,6 +144,14 @@ export default function App() {
               element={
                 <ProtectedRoute somenteAdmin>
                   <SolicitacoesLgpd />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/gerenciamento-dados"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <GerenciamentoDadosLgpd />
                 </ProtectedRoute>
               }
             />
