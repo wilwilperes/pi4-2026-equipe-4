@@ -28,6 +28,7 @@ function descricao(acao: AcaoServico, servico: ServicoAtendimento) {
 
 interface AlterarStatusServicoDialogProps {
   servico: ServicoAtendimento;
+  repasseId?: string;
   aberto: boolean;
   onFechar: () => void;
   onConcluido: (servico: ServicoAtendimento, mensagem: string) => void;
@@ -35,6 +36,7 @@ interface AlterarStatusServicoDialogProps {
 
 export default function AlterarStatusServicoDialog({
   servico,
+  repasseId,
   aberto,
   onFechar,
   onConcluido,
@@ -89,7 +91,7 @@ export default function AlterarStatusServicoDialog({
         await cancelarServico(servico.id);
         atualizado = { ...servico, cancelado: true };
       } else if (acao === 'pagar') {
-        atualizado = await pagarRepasse(servico.id);
+        atualizado = await pagarRepasse(repasseId ?? servico.id);
       } else {
         atualizado = await estornarRepasse(servico.id, motivo.trim());
       }

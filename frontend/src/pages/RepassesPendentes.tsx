@@ -8,13 +8,11 @@ import { listarProcedimentos } from '../services/procedimentos';
 import {
   formatarMoeda as moeda,
   listarRepassesPendentes,
-  ROTULO_FORMA_PAGAMENTO_CURTO,
-  ROTULO_TIPO_PACIENTE,
-  type ServicoAtendimento,
+  type RepassePendenteItem,
 } from '../services/servicos';
 import type { Procedimento, Profissional } from '../types';
 
-const COLUNAS = 11;
+const COLUNAS = 9;
 
 const FILTROS_INICIAIS = { profissionalId: '', procedimentoId: '', dataInicio: '', dataFim: '' };
 
@@ -38,7 +36,7 @@ export default function RepassesPendentes() {
 
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
-  const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
+  const [repasses, setRepasses] = useState<RepassePendenteItem[]>([]);
 
   const [profissionalId, setProfissionalId] = useState('');
   const [procedimentoId, setProcedimentoId] = useState('');
@@ -112,18 +110,17 @@ export default function RepassesPendentes() {
 
         if (!ativo) return;
 
-        setServicos(
-          resultado.servicos.filter(
-            (servico) =>
-              servico.statusRepasse === 'PENDENTE' &&
-              !servico.cancelado &&
-              (!filtrosAplicados.procedimentoId || servico.procedure.id === filtrosAplicados.procedimentoId),
+        setRepasses(
+          resultado.repasses.filter(
+            (repasse) =>
+              repasse.status === 'PENDENTE' &&
+              (!filtrosAplicados.procedimentoId || repasse.procedure.id === filtrosAplicados.procedimentoId),
           ),
         );
       } catch (erroConsulta) {
         if (!ativo) return;
 
-        setServicos([]);
+        setRepasses([]);
         setErroServicos(
           erroConsulta instanceof Error ? erroConsulta.message : 'Não foi possível consultar os repasses pendentes.',
         );
@@ -140,7 +137,7 @@ export default function RepassesPendentes() {
   }, [filtrosAplicados, intervaloInvalido, tentativaServicos]);
 
   const carregandoTabela = carregandoServicos && !intervaloInvalido;
-  const servicosVisiveis = intervaloInvalido || erroServicos ? [] : servicos;
+  const repassesVisiveis = intervaloInvalido || erroServicos ? [] : repasses;
 
   function limparFiltros() {
     setProfissionalId('');
@@ -154,14 +151,14 @@ export default function RepassesPendentes() {
     setFiltrosAplicados({ profissionalId, procedimentoId, dataInicio, dataFim });
   }
 
-  function abrir(servico: ServicoAtendimento) {
-    navigate(`/repasses-pendentes/${servico.id}`, { state: { servico } });
+  function abrir(repasse: RepassePendenteItem) {
+    navigate(`/repasses-pendentes/${repasse.servicoRealizadoId}`, { state: { repasseId: repasse.id } });
   }
 
-  function abrirPeloTeclado(event: KeyboardEvent<HTMLTableRowElement>, servico: ServicoAtendimento) {
+  function abrirPeloTeclado(event: KeyboardEvent<HTMLTableRowElement>, repasse: RepassePendenteItem) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      abrir(servico);
+      abrir(repasse);
     }
   }
 
@@ -256,13 +253,11 @@ export default function RepassesPendentes() {
                 <th>Dentista</th>
                 <th>Procedimento</th>
                 <th>Paciente</th>
-                <th>Tipo</th>
-                <th>Pagamento</th>
-                <th>Valor</th>
-                <th>Taxa</th>
-                <th>Desconto</th>
+                <th>Base recebida</th>
+                <th>Percentual</th>
                 <th>Repasse</th>
-                <th>Data</th>
+                <th>Atendimento</th>
+                <th>Gerado em</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -271,32 +266,30 @@ export default function RepassesPendentes() {
               {carregandoTabela && <LinhasCarregando colunas={COLUNAS} />}
 
               {!carregandoTabela &&
-                servicosVisiveis.map((servico) => (
+                repassesVisiveis.map((repasse) => (
                   <tr
-                    key={servico.id}
+                    key={repasse.id}
                     className="repasses-row"
                     tabIndex={0}
-                    onClick={() => abrir(servico)}
-                    onKeyDown={(event) => abrirPeloTeclado(event, servico)}
-                    aria-label={`Abrir repasse de ${servico.professional.nome} para ${servico.pacienteNome} em ${dataBr(servico.dataAtendimento)}`}
+                    onClick={() => abrir(repasse)}
+                    onKeyDown={(event) => abrirPeloTeclado(event, repasse)}
+                    aria-label={`Abrir repasse de ${repasse.professional.nome} para ${repasse.pacienteNome} em ${dataBr(repasse.dataAtendimento)}`}
                   >
-                    <td title={servico.professional.nome}>{servico.professional.nome}</td>
-                    <td title={servico.procedure.nome}>{servico.procedure.nome}</td>
-                    <td title={servico.pacienteNome}>{servico.pacienteNome}</td>
-                    <td>{ROTULO_TIPO_PACIENTE[servico.pacienteTipo] ?? servico.pacienteTipo}</td>
-                    <td>{ROTULO_FORMA_PAGAMENTO_CURTO[servico.formaPagamento] ?? servico.formaPagamento}</td>
-                    <td>{moeda(servico.valorBruto)}</td>
-                    <td>{servico.taxaDesconto.toLocaleString('pt-BR')}%</td>
-                    <td>{moeda(servico.valorBruto - servico.valorLiquido)}</td>
-                    <td>{moeda(servico.valorProfissional)}</td>
-                    <td>{dataBr(servico.dataAtendimento)}</td>
+                    <td title={repasse.professional.nome}>{repasse.professional.nome}</td>
+                    <td title={repasse.procedure.nome}>{repasse.procedure.nome}</td>
+                    <td title={repasse.pacienteNome}>{repasse.pacienteNome}</td>
+                    <td>{moeda(repasse.valorBaseRecebido)}</td>
+                    <td>{repasse.percentualAplicado.toLocaleString('pt-BR')}%</td>
+                    <td>{moeda(repasse.valorProfissional)}</td>
+                    <td>{dataBr(repasse.dataAtendimento)}</td>
+                    <td>{dataBr(repasse.dataGeracao)}</td>
                     <td>
                       <span className="report-status pendente">Pendente</span>
                     </td>
                   </tr>
                 ))}
 
-              {!carregandoTabela && !erroServicos && servicosVisiveis.length === 0 && (
+              {!carregandoTabela && !erroServicos && repassesVisiveis.length === 0 && (
                 <tr>
                   <td colSpan={COLUNAS} className="report-empty">
                     {intervaloInvalido

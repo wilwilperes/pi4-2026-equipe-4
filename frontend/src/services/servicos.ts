@@ -1,6 +1,6 @@
 
 import { api } from './api';
-import type { RepasseAtendimento, StatusPagamento, StatusRepasse } from '../types';
+import type { FormaPagamento, RepasseAtendimento, StatusPagamento, StatusRepasse } from '../types';
 
 export interface ServicoAtendimento {
   id: string;
@@ -17,7 +17,7 @@ export interface ServicoAtendimento {
   pacienteNome: string;
   pacienteCpf: string;
   pacienteTipo: string;
-  formaPagamento: string;
+  formaPagamento: FormaPagamento;
   valorBruto: number;
   taxaDesconto: number;
   valorLiquido: number;
@@ -34,7 +34,6 @@ export interface ServicoAtendimento {
   repasses?: RepasseAtendimento[];
 }
 
-// Adaptado para suportar o novo formato do backend onde repasses pendentes vêm na lista 'repasses'
 export interface RepassePendenteItem {
   id: string;
   servicoRealizadoId: string;
@@ -56,7 +55,12 @@ export type RepasseItem = RepasseAtendimento;
 export interface ListaServicos {
   total: number;
   servicos: ServicoAtendimento[];
-  repasses?: RepassePendenteItem[];
+  mensagem?: string;
+}
+
+export interface ListaRepassesPendentes {
+  total: number;
+  repasses: RepassePendenteItem[];
   mensagem?: string;
 }
 
@@ -87,52 +91,12 @@ export function listarServicos(
   return api.get<ListaServicos>(`/servicos${montarQuery(filtros)}`);
 }
 
-// Adaptado: no backend novo, a rota de repasses pendentes retorna a lista de repasses
-// individuais em 'repasses'. Fazemos a conversão aqui para manter compatibilidade com
-// as telas existentes sem precisar reescrever componentes visuais.
-export async function listarRepassesPendentes(
+export function listarRepassesPendentes(
   filtros?: Pick<FiltrosServicos, 'inicio' | 'fim' | 'profissionalId'>,
-): Promise<ListaServicos> {
-  const resposta = await api.get<ListaServicos>(
+): Promise<ListaRepassesPendentes> {
+  return api.get<ListaRepassesPendentes>(
     `/repasses/pendentes${montarQuery(filtros)}`,
   );
-
-  if (Array.isArray(resposta.repasses)) {
-    const convertidos: ServicoAtendimento[] = resposta.repasses.map((r) => ({
-      id: r.id,
-      dataAtendimento: r.dataAtendimento,
-      professional: r.professional,
-      procedure: r.procedure,
-      pacienteId: '',
-      pacienteNome: r.pacienteNome,
-      pacienteCpf: '',
-      pacienteTipo: 'PARTICULAR',
-      formaPagamento: 'PIX',
-      valorBruto: r.valorBaseRecebido,
-      taxaDesconto: 0,
-      valorLiquido: r.valorBaseRecebido,
-      valorPago: r.valorBaseRecebido,
-      statusPagamento: 'PAGO',
-      clienteQuitou: true,
-      insumosClinica: false,
-      percentualAplicado: r.percentualAplicado,
-      valorProfissional: r.valorProfissional,
-      valorClinica: r.valorClinica,
-      statusRepasse: r.status,
-      dataRepasse: r.dataPagamento,
-      cancelado: false,
-    }));
-
-    return {
-      total: resposta.total,
-      servicos: convertidos,
-      repasses: resposta.repasses,
-      mensagem: resposta.mensagem,
-    };
-  }
-
-  // Garante que 'servicos' nunca seja undefined mesmo em respostas inesperadas
-  return { ...resposta, servicos: resposta.servicos ?? [] };
 }
 
 export function buscarServico(id: string): Promise<ServicoAtendimento> {
@@ -145,6 +109,19 @@ export function cancelarServico(id: string): Promise<{ id: string; cancelado: bo
 
 export function pagarRepasse(id: string): Promise<ServicoAtendimento> {
   return api.patch<ServicoAtendimento>(`/repasses/pay-repasse/${id}`);
+}
+
+export interface DadosPagamentoPaciente {
+  valorPago: number;
+  formaPagamento: FormaPagamento;
+  dataPagamento?: string;
+}
+
+export function registrarPagamentoPaciente(
+  id: string,
+  dados: DadosPagamentoPaciente,
+): Promise<ServicoAtendimento> {
+  return api.post<ServicoAtendimento>(`/appointments/register-service-payment/${id}`, dados);
 }
 
 export function estornarRepasse(id: string, motivo: string): Promise<ServicoAtendimento> {
@@ -164,6 +141,12 @@ export const ROTULO_STATUS_REPASSE: Record<ServicoAtendimento['statusRepasse'], 
   PENDENTE: 'Pendente',
   PAGO: 'Pago',
   ESTORNADO: 'Estornado',
+};
+
+export const ROTULO_STATUS_PAGAMENTO: Record<StatusPagamento, string> = {
+  PENDENTE: 'Pendente',
+  PARCIAL: 'Parcial',
+  PAGO: 'Pago',
 };
 
 export const ROTULO_FORMA_PAGAMENTO: Record<string, string> = {
