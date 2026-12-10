@@ -3314,7 +3314,22 @@ tr:last-child td {
   color: #624900;
 }
 
+.report-status.parcial {
+  background: #dceaff;
+  color: #173a72;
+}
+
 .report-status.estornado {
+  background: #fbd5d8;
+  color: #6b1f27;
+}
+
+.report-status.concluida {
+  background: #d7f4df;
+  color: #18552a;
+}
+
+.report-status.indeferida {
   background: #fbd5d8;
   color: #6b1f27;
 }
@@ -4148,6 +4163,23 @@ tr:last-child td {
   border-radius: 4px;
 }
 
+.servico-registrar-pagamento {
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #1b20c4;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.servico-registrar-pagamento:hover {
+  background: #12169b;
+}
+
 .servico-detalhe-valores {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4278,6 +4310,116 @@ tr:last-child td {
   font-size: 16px;
 }
 
+.pagamento-modal-saldo {
+  margin: 0 0 18px;
+  color: #505664;
+}
+
+.pagamento-modal-campo {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+  color: #353945;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pagamento-modal-campo input,
+.pagamento-modal-campo select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #cfd3dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #171a20;
+  font: inherit;
+  font-weight: 400;
+}
+
+.lgpd-filter-card {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.lgpd-filter-card h2 {
+  margin: 0 0 4px;
+}
+
+.lgpd-filter-card .report-field {
+  min-width: min(100%, 260px);
+}
+
+.lgpd-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lgpd-acoes button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lgpd-link {
+  margin-top: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1b20c4;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lgpd-detalhe-modal {
+  max-width: 640px;
+  max-height: min(90vh, 760px);
+  overflow: auto;
+}
+
+.lgpd-titular-dados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.lgpd-titular-dados dt {
+  color: #5a5d65;
+  font-size: 13px;
+}
+
+.lgpd-titular-dados dd {
+  margin: 4px 0 0;
+  color: #171a20;
+  overflow-wrap: anywhere;
+}
+
+.lgpd-titular-dados .lgpd-resultado {
+  grid-column: 1 / -1;
+}
+
+.lgpd-resultado pre {
+  max-height: 240px;
+  margin: 8px 0 0;
+  padding: 12px;
+  overflow: auto;
+  border-radius: 8px;
+  background: #f2f4f8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
 @media (max-width: 900px) {
   .servico-detalhe-valores {
     grid-template-columns: 1fr;
@@ -4289,6 +4431,17 @@ tr:last-child td {
 
   .servico-detalhe-info dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .lgpd-filter-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lgpd-titular-dados {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -4633,8 +4786,11 @@ tr:last-child td {
 
 .profile-photo-field.readonly {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  gap: 0;
+  text-align: center;
 }
 
 .profile-photo-editor {
@@ -4646,6 +4802,10 @@ tr:last-child td {
   margin-bottom: 6px;
   color: #687080;
   font-size: 13px;
+}
+
+.profile-photo-editor > .profile-photo-field-label {
+  text-align: center;
 }
 
 .profile-photo-dropzone {

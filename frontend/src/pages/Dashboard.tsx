@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   listarServicos,
   listarRepassesPendentes,
+  type RepassePendenteItem,
   type ServicoAtendimento,
 } from '../services/servicos';
 
@@ -66,7 +67,7 @@ export default function Dashboard() {
   const { user } = useAuth();
 
   const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
-  const [repasses, setRepasses] = useState<ServicoAtendimento[]>([]);
+  const [repasses, setRepasses] = useState<RepassePendenteItem[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const [tentativa, setTentativa] = useState(0);
@@ -92,7 +93,7 @@ export default function Dashboard() {
         if (!ativo) return;
 
         setServicos(resultados[0]?.servicos ?? []);
-        setRepasses(resultados[1]?.servicos ?? []);
+        setRepasses(resultados[1]?.repasses ?? []);
       } catch (error) {
         if (!ativo) return;
 
@@ -139,12 +140,10 @@ export default function Dashboard() {
     .filter((s) => s.statusPagamento !== 'PAGO')
     .reduce((acc, s) => acc + Math.max(s.valorLiquido - (s.valorPago ?? 0), 0), 0);
 
-  const pendentes = repasses.filter(
-    (s) => !s.cancelado && s.statusRepasse === 'PENDENTE',
-  );
+  const pendentes = repasses.filter((repasse) => repasse.status === 'PENDENTE');
 
   const totalPendente = pendentes.reduce(
-    (acc, s) => acc + s.valorProfissional,
+    (acc, repasse) => acc + repasse.valorProfissional,
     0,
   );
 
