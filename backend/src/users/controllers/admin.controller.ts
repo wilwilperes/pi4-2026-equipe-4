@@ -26,6 +26,7 @@ import type { UploadedFileDto } from '../../commons/utils/uploaded-file.dto.js';
 import { AdminGuard } from '../guards/admin.guard.js';
 import { CreateUserDto } from '../DTOs/create-user.dto.js';
 import { DeactivateUserParamsDto } from '../DTOs/deactivate-user.params.dto.js';
+import { ReactivateUserParamsDto } from '../DTOs/reactivate-user.params.dto.js';
 import { UpdateUserDto } from '../DTOs/update-user.dto.js';
 import { UserResponse } from '../DTOs/user-response.dto.js';
 import { ADMIN_SERVICE_TOKEN } from '../interfaces/admin.service.interface.js';
@@ -85,6 +86,18 @@ export class AdminController {
     @Param() params: DeactivateUserParamsDto,
   ): Promise<Response<UserResponse>> {
     return this.adminService.deactivateUser(params.id);
+  }
+
+  @Patch('reactivate-user/:id')
+  @ApiParam({ name: 'id', description: 'ObjectId do usuário' })
+  @ApiResponse({ status: 200, description: 'Usuário reativado com sucesso.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+  @ApiResponse({ status: 403, description: 'Somente administradores podem reativar usuários.' })
+  @ApiResponse({ status: 404, description: 'Usuário não encontrado.' })
+  async reactivateUser(
+    @Param() params: ReactivateUserParamsDto,
+  ): Promise<Response<UserResponse>> {
+    return this.adminService.reactivateUser(params.id);
   }
 
   @Post('upload-user-photo/:id')

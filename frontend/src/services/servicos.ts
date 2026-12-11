@@ -32,6 +32,8 @@ export interface ServicoAtendimento {
   dataRepasse: string | null;
   cancelado: boolean;
   repasses?: RepasseAtendimento[];
+  /** Presente nos itens da lista de repasses pendentes: id do serviço ao qual o repasse pertence. */
+  servicoRealizadoId?: string;
 }
 
 export interface RepassePendenteItem {
@@ -48,6 +50,11 @@ export interface RepassePendenteItem {
   valorClinica: number;
   status: 'PENDENTE' | 'PAGO' | 'ESTORNADO';
   dataPagamento: string | null;
+  pacienteTipo?: string;
+  formaPagamento?: string;
+  valorBruto?: number;
+  taxaDesconto?: number;
+  valorLiquido?: number;
 }
 
 export type RepasseItem = RepasseAtendimento;
@@ -97,6 +104,44 @@ export function listarRepassesPendentes(
   return api.get<ListaRepassesPendentes>(
     `/repasses/pendentes${montarQuery(filtros)}`,
   );
+
+  if (Array.isArray(resposta.repasses)) {
+    const convertidos: ServicoAtendimento[] = resposta.repasses.map((r) => ({
+      id: r.id,
+      servicoRealizadoId: r.servicoRealizadoId,
+      dataAtendimento: r.dataAtendimento,
+      professional: r.professional,
+      procedure: r.procedure,
+      pacienteId: '',
+      pacienteNome: r.pacienteNome,
+      pacienteCpf: '',
+      pacienteTipo: (r.pacienteTipo ?? 'PARTICULAR') as ServicoAtendimento['pacienteTipo'],
+      formaPagamento: (r.formaPagamento ?? 'PIX') as ServicoAtendimento['formaPagamento'],
+      valorBruto: r.valorBruto ?? r.valorBaseRecebido,
+      taxaDesconto: r.taxaDesconto ?? 0,
+      valorLiquido: r.valorLiquido ?? r.valorBaseRecebido,
+      valorPago: r.valorBaseRecebido,
+      statusPagamento: 'PAGO',
+      clienteQuitou: true,
+      insumosClinica: false,
+      percentualAplicado: r.percentualAplicado,
+      valorProfissional: r.valorProfissional,
+      valorClinica: r.valorClinica,
+      statusRepasse: r.status,
+      dataRepasse: r.dataPagamento,
+      cancelado: false,
+    }));
+
+    return {
+      total: resposta.total,
+      servicos: convertidos,
+      repasses: resposta.repasses,
+      mensagem: resposta.mensagem,
+    };
+  }
+
+  // Garante que 'servicos' nunca seja undefined mesmo em respostas inesperadas
+  return { ...resposta, servicos: resposta.servicos ?? [] };
 }
 
 export function buscarServico(id: string): Promise<ServicoAtendimento> {

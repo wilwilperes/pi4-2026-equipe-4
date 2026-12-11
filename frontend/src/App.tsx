@@ -20,6 +20,7 @@ import DentistaDetalhe from './pages/dentistas/DentistaDetalhe';
 import RelatorioPeriodo from './pages/RelatorioPeriodo';
 import Auditoria from './pages/Auditoria';
 import RecuperarSenha from './pages/RecuperarSenha';
+import FechamentoDiario from './pages/FechamentoDiario';
 import EnvioRelatorio from './pages/EnvioRelatorio';
 import PacientesLista from './pages/pacientes/PacientesLista';
 import PacienteCadastro from './pages/pacientes/PacienteCadastro';
@@ -123,6 +124,14 @@ export default function App() {
               }
             />
 
+            <Route
+              path="/fechamento-diario"
+              element={
+                <ProtectedRoute>
+                  <FechamentoDiario />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/relatorio-periodo/:id"
               element={

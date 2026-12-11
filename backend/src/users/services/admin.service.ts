@@ -101,6 +101,18 @@ export class AdminService implements IAdminService {
     );
   }
 
+  async reactivateUser(id: string): Promise<Response<UserResponse>> {
+    const existente = await this.userRepository.findById(id);
+    if (!existente) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+    const user = await this.userRepository.updateActive(id, true);
+    return Response.Ok<UserResponse>(
+      UserResponse.fromUser(user),
+      'Usuário reativado com sucesso.',
+    );
+  }
+
   async updatePhoto(
     id: string,
     file?: UploadedFileDto,

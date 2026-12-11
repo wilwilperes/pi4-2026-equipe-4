@@ -13,4 +13,5 @@ export interface IAdminService {
   updatePhoto(id: string, file?: UploadedFileDto): Promise<Response<UserResponse>>;
   deletePhoto(id: string): Promise<Response<UserResponse>>;
   deactivateUser(id: string): Promise<Response<UserResponse>>;
+  reactivateUser(id: string): Promise<Response<UserResponse>>;
 }

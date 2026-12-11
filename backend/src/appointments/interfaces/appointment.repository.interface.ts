@@ -83,6 +83,7 @@ export type RepasseWithRelations = Prisma.RepasseGetPayload<{
         dataAtendimento: true;
         pacienteSnapshot: true;
         procedimentoSnapshot: true;
+        pagamento: true;
       };
     };
   };

@@ -6137,3 +6137,366 @@ tr:last-child td {
     width: 100%;
   }
 }
+
+/* ---------- Envio de relatório: aviso FA01 e resultado (RF010) ---------- */
+.dentista-multi {
+  position: relative;
+}
+
+.report-field .dentista-multi input {
+  padding-right: 30px;
+  text-overflow: ellipsis;
+}
+
+.report-field .dentista-multi input::placeholder {
+  color: #171a20;
+  opacity: 1;
+}
+
+.dentista-multi-seta {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid #343943;
+  border-bottom: 2px solid #343943;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.dentista-multi-lista {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  width: max(100%, 340px);
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid #d5d8df;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+
+.dentista-multi-lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dentista-multi-lista li.ativo {
+  background: #eef1fd;
+}
+
+.dentista-multi-lista li.dentista-multi-vazio {
+  color: #5d6370;
+  cursor: default;
+}
+
+.dentista-multi-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #9aa0ad;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.dentista-multi-lista li.marcado .dentista-multi-check {
+  border-color: #1a1fc2;
+  background: #1a1fc2;
+}
+
+.dentista-multi-nome {
+  color: #171a20;
+  font-weight: 500;
+}
+
+.dentista-multi-email {
+  margin-left: auto;
+  color: #5d6370;
+  font-size: 12.5px;
+}
+
+.dentista-multi-sem-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--warn);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dentista-multi-sem-email svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dentista-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 12px;
+}
+
+.dentista-chips .proc-link-btn {
+  margin-left: 4px;
+}
+
+.dentista-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: #e3e8fb;
+  color: #1a1fc2;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dentista-chip.sem-email {
+  background: var(--warn-bg);
+  color: #7a4c0c;
+}
+
+.dentista-chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dentista-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dentista-chip button:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.envio-enviados {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #eef8f1;
+  color: #173b23;
+}
+
+.envio-enviados h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.envio-enviados h3 svg {
+  width: 18px;
+  height: 18px;
+}
+
+.envio-enviados ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.envio-enviados li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 14.5px;
+}
+
+.envio-pendencias li a {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+/* Fechamento diário por dentista (RF009) */
+.fechamento-acoes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.fechamento-acoes small {
+  color: var(--muted, #6b7280);
+}
+
+.fechamento-resultado {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px 24px;
+}
+
+.fechamento-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.fechamento-cabecalho h2 {
+  margin: 0;
+}
+
+.fechamento-clinica {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.fechamento-cabecalho dl {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+}
+
+.fechamento-cabecalho dt {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.fechamento-cabecalho dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.fechamento-vazio {
+  margin: 16px 0 0;
+}
+
+.fechamento-rodape {
+  margin: 16px 0 0;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    height: auto !important;
+    background: #fff !important;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .side,
+  .side-backdrop,
+  .hero,
+  .fechamento-filtro,
+  .fechamento-nao-imprimir {
+    display: none !important;
+  }
+
+  .shell,
+  .shell-content,
+  .main,
+  .report-page {
+    display: block !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .fechamento-resultado {
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    font-size: 12px;
+  }
+
+  .fechamento-cabecalho {
+    border-bottom: 2px solid #1a1fc2;
+    padding-bottom: 10px;
+  }
+
+  .fechamento-resultado .report-summary {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 14px;
+  }
+
+  .fechamento-resultado .report-total {
+    border: 1px solid #c9ccd3;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .fechamento-resultado .report-table-wrap {
+    overflow: visible !important;
+    border: 1px solid #c9ccd3;
+  }
+
+  .fechamento-tabela {
+    min-width: 0 !important;
+    width: 100% !important;
+    table-layout: auto;
+    font-size: 12px;
+  }
+
+  .fechamento-tabela th,
+  .fechamento-tabela td {
+    white-space: normal !important;
+    padding: 6px 8px !important;
+    word-break: break-word;
+  }
+
+  .fechamento-tabela thead {
+    display: table-header-group;
+  }
+
+  .fechamento-tabela tr {
+    break-inside: avoid;
+  }
+}
+
+.fechamento-lista {
+  margin-top: 16px;
+}

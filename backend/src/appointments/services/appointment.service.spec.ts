@@ -53,6 +53,7 @@ describe('AppointmentService - registerPayment', () => {
       markRepasseAsPaid: vi.fn(),
       findRepasseById: vi.fn(),
       findPendingRepasses: vi.fn().mockResolvedValue([]),
+      findPending: vi.fn().mockResolvedValue([]),
     };
     professionalRepository = {};
     procedureRepository = {};
@@ -234,5 +235,179 @@ describe('AppointmentService - registerPayment', () => {
       valorPago: 50,
       formaPagamento: 'PIX',
     })).rejects.toThrow(NotFoundException);
+  });
+
+  describe('payRepasse — persistência do status', () => {
+    it('marca o serviço como PAGO mesmo sem parcelas registradas e sem pagamento do paciente', async () => {
+      const record = mockServiceRecord();
+      vi.mocked(appointmentRepository.findRepasseById!).mockResolvedValue(null);
+      vi.mocked(appointmentRepository.findById!).mockResolvedValue(record as any);
+      vi.mocked(appointmentRepository.findRepassesByServico!).mockResolvedValue([]);
+
+      const res = await service.payRepasse(record.id);
+
+      expect(appointmentRepository.markAsPaid).toHaveBeenCalledWith(record.id, expect.any(Date));
+      expect(res.data?.statusRepasse).toBe(StatusRepasse.PAGO);
+    });
+
+    it('ao pagar a última parcela pendente, marca o serviço como PAGO mesmo com pagamento PARCIAL', async () => {
+      const record = mockServiceRecord({
+        pagamento: { forma: 'PIX', valorBruto: 500, taxaDesconto: 0, status: StatusPagamento.PARCIAL, valorPago: 200, parcelas: [] },
+      });
+      const parcela = { id: 'rep1', servicoRealizadoId: record.id, status: StatusRepasse.PENDENTE, dataGeracao: new Date() };
+      vi.mocked(appointmentRepository.findRepasseById!).mockResolvedValue(parcela as any);
+      vi.mocked(appointmentRepository.findById!).mockResolvedValue(record as any);
+      vi.mocked(appointmentRepository.findRepassesByServico!).mockResolvedValue([parcela] as any);
+
+      const res = await service.payRepasse('rep1');
+
+      expect(appointmentRepository.markRepasseAsPaid).toHaveBeenCalledWith('rep1', expect.any(Date));
+      expect(appointmentRepository.markAsPaid).toHaveBeenCalledWith(record.id, expect.any(Date));
+      expect(res.data?.statusRepasse).toBe(StatusRepasse.PAGO);
+    });
+
+    it('mantém o serviço PENDENTE quando ainda há outra parcela pendente', async () => {
+      const record = mockServiceRecord();
+      const rep1 = { id: 'rep1', servicoRealizadoId: record.id, status: StatusRepasse.PENDENTE, dataGeracao: new Date() };
+      const rep2 = { id: 'rep2', servicoRealizadoId: record.id, status: StatusRepasse.PENDENTE, dataGeracao: new Date() };
+      vi.mocked(appointmentRepository.findRepasseById!).mockResolvedValue(rep1 as any);
+      vi.mocked(appointmentRepository.findById!).mockResolvedValue(record as any);
+      vi.mocked(appointmentRepository.findRepassesByServico!).mockResolvedValue([rep1, rep2] as any);
+
+      const res = await service.payRepasse('rep1');
+
+      expect(appointmentRepository.markRepasseAsPaid).toHaveBeenCalledTimes(1);
+      expect(appointmentRepository.markAsPaid).not.toHaveBeenCalled();
+      expect(res.data?.statusRepasse).toBe(StatusRepasse.PENDENTE);
+    });
+
+    it('rejeita pagar serviço cujo repasse já está PAGO', async () => {
+      const record = mockServiceRecord({ statusRepasse: StatusRepasse.PAGO });
+      vi.mocked(appointmentRepository.findRepasseById!).mockResolvedValue(null);
+      vi.mocked(appointmentRepository.findById!).mockResolvedValue(record as any);
+      vi.mocked(appointmentRepository.findRepassesByServico!).mockResolvedValue([]);
+
+      await expect(service.payRepasse(record.id)).rejects.toThrow(UnprocessableEntityException);
+      expect(appointmentRepository.markAsPaid).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getPendingRepasse — lista de repasses pendentes', () => {
+    it('inclui serviços pendentes que ainda não têm parcelas na collection de repasses', async () => {
+      const semParcela = mockServiceRecord({
+        id: '507f1f77bcf86cd799439020',
+        financeiroCalculado: { valorProfissional: 250, valorClinica: 250 },
+        repasses: [],
+      });
+      const comParcela = mockServiceRecord({ id: '507f1f77bcf86cd799439021', repasses: [{ id: 'repX' }] });
+      vi.mocked(appointmentRepository.findPending!).mockResolvedValue([semParcela, comParcela] as any);
+
+      const res = await service.getPendingRepasse({} as any);
+
+      expect(res.data?.total).toBe(1);
+      expect(res.data?.repasses[0]).toMatchObject({
+        id: semParcela.id,
+        servicoRealizadoId: semParcela.id,
+        valorProfissional: 250,
+        status: StatusRepasse.PENDENTE,
+      });
+    });
+  });
+});
+
+describe('AppointmentService - getDailyClosing (RF009, fechamento diário)', () => {
+  const PROFISSIONAL_ID = '507f1f77bcf86cd799439012';
+  let findMany: ReturnType<typeof vi.fn>;
+  let service: AppointmentService;
+
+  const servico = (id: string, valorBruto: number, valorProfissional: number, statusRepasse: StatusRepasse) => ({
+    id,
+    dataAtendimento: new Date('2026-11-10T12:00:00Z'),
+    profissionalId: PROFISSIONAL_ID,
+    procedimentoId: '507f1f77bcf86cd799439013',
+    procedimentoSnapshot: { nome: 'Extração' },
+    pacienteId: '507f1f77bcf86cd799439011',
+    pacienteSnapshot: { nome: 'Carlos', cpf: '12345678900', tipo: 'PARTICULAR' as const },
+    pagamento: { forma: 'PIX' as const, valorBruto, taxaDesconto: 0, status: StatusPagamento.PAGO, valorPago: valorBruto, parcelas: [] },
+    regraAplicada: { usouInsumosClinica: false, porcentagemProfissional: 50 },
+    financeiroCalculado: { valorProfissional, valorClinica: valorBruto - valorProfissional },
+    statusRepasse,
+    dataRepasse: null,
+    cancelado: false,
+    profissional: { id: PROFISSIONAL_ID, nome: 'Dr. Jorge' },
+    procedimentoRef: { id: '507f1f77bcf86cd799439013', nome: 'Extração' },
+    repasses: [],
+  });
+
+  beforeEach(() => {
+    findMany = vi.fn();
+    service = new AppointmentService(
+      { findMany } as unknown as IAppointmentRepository,
+      {} as IProfessionalRepository,
+      {} as IProcedureRepository,
+      {} as IPatientRepository,
+    );
+  });
+
+  it('consulta somente o dia e o dentista informados', async () => {
+    findMany.mockResolvedValue([]);
+    await service.getDailyClosing({ data: '10/11/2026', profissionalId: PROFISSIONAL_ID });
+
+    const filtros = findMany.mock.calls[0][0];
+    expect(filtros.profissionalId).toBe(PROFISSIONAL_ID);
+    expect(filtros.inicio.toISOString()).toBe('2026-11-10T00:00:00.000Z');
+    expect(filtros.fim.toISOString()).toBe('2026-11-10T23:59:59.999Z');
+  });
+
+  it('cenário 1: soma atendimentos, total gerado e repasse líquido do dia', async () => {
+    findMany.mockResolvedValue([
+      servico('a1', 500, 250, StatusRepasse.PENDENTE),
+      servico('a2', 300, 150, StatusRepasse.PAGO),
+    ]);
+
+    const res = await service.getDailyClosing({ data: '10/11/2026', profissionalId: PROFISSIONAL_ID });
+
+    expect(res.data).toMatchObject({
+      data: '10/11/2026',
+      profissional: { id: PROFISSIONAL_ID, nome: 'Dr. Jorge' },
+      quantidadeAtendimentos: 2,
+      totalGerado: 800,
+      valorLiquidoRepasse: 400,
+    });
+    expect(res.data?.mensagem).toBeUndefined();
+    expect(res.data?.atendimentos).toEqual([
+      { id: 'a1', procedimento: 'Extração', paciente: 'Carlos', valorServico: 500, valorRepasse: 250, statusRepasse: 'PENDENTE' },
+      { id: 'a2', procedimento: 'Extração', paciente: 'Carlos', valorServico: 300, valorRepasse: 150, statusRepasse: 'PAGO' },
+    ]);
+  });
+
+  it('RN04: repasse estornado conta no total gerado, mas não no repasse ao dentista', async () => {
+    findMany.mockResolvedValue([
+      servico('a1', 500, 250, StatusRepasse.PENDENTE),
+      servico('a2', 300, 150, StatusRepasse.ESTORNADO),
+    ]);
+
+    const res = await service.getDailyClosing({ data: '10/11/2026', profissionalId: PROFISSIONAL_ID });
+
+    expect(res.data?.quantidadeAtendimentos).toBe(2);
+    expect(res.data?.totalGerado).toBe(800);
+    expect(res.data?.valorLiquidoRepasse).toBe(250);
+    expect(res.data?.atendimentos.map((a) => a.valorRepasse)).toEqual([250, 0]);
+  });
+
+  it('cenário 5 (FA01): dia sem atendimentos retorna resumo zerado com mensagem', async () => {
+    findMany.mockResolvedValue([]);
+
+    const res = await service.getDailyClosing({ data: '10/11/2026', profissionalId: PROFISSIONAL_ID });
+
+    expect(res.data).toMatchObject({ quantidadeAtendimentos: 0, totalGerado: 0, valorLiquidoRepasse: 0, atendimentos: [] });
+    expect(res.data?.mensagem).toBe('Não existem atendimentos deste dentista na data selecionada.');
+  });
+
+  it('rejeita data inexistente com DATA_INVALIDA', async () => {
+    await expect(
+      service.getDailyClosing({ data: '31/02/2026', profissionalId: PROFISSIONAL_ID }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(findMany).not.toHaveBeenCalled();
   });
 });
