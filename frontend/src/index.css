@@ -322,19 +322,6 @@ button {
   color: var(--warn);
 }
 
-.checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 0;
-  font-size: 13.8px;
-}
-
-.checkbox-row input {
-  width: 17px;
-  height: 17px;
-}
-
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
@@ -353,16 +340,6 @@ button {
 
 .btn:active {
   transform: scale(0.98);
-}
-
-.btn-primary {
-  background: linear-gradient(120deg, var(--blue-1), var(--blue-2));
-  color: #fff;
-  width: 100%;
-}
-
-.btn-primary:hover {
-  opacity: 0.92;
 }
 
 .btn-ghost {
@@ -969,7 +946,7 @@ html:has(.shell) {
   padding: 0 22px;
   border: none;
   border-radius: 12px;
-  background: var(--brand-sky);
+  background: #1b20c4;
   color: #fff;
   font-family: inherit;
   font-size: 17px;
@@ -981,8 +958,8 @@ html:has(.shell) {
 }
 
 .proc-btn:hover {
-  background: #3fb3f3;
-  box-shadow: 0 10px 22px -10px rgba(63, 179, 243, 0.8);
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
 }
 
 .proc-btn:focus-visible {
@@ -1126,9 +1103,9 @@ fieldset:disabled .proc-btn {
   border: none;
   border-radius: 50%;
   background: var(--brand-sky);
-  color: #fff;
+  color: #1b20c4;
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s, opacity 0.15s;
+  transition: background 0.15s, color 0.15s, transform 0.1s, opacity 0.15s;
 }
 
 .icon-btn-md {
@@ -1147,7 +1124,16 @@ fieldset:disabled .proc-btn {
 }
 
 .icon-btn:hover:not(:disabled) {
-  background: #3fb3f3;
+  background: #1b20c4;
+  color: #fff;
+}
+
+.icon-btn.perigo:hover:not(:disabled) {
+  background: #d3131f;
+}
+
+.icon-btn.sucesso:hover:not(:disabled) {
+  background: #16a34a;
 }
 
 .icon-btn:active:not(:disabled) {
@@ -1326,9 +1312,9 @@ fieldset:disabled .proc-btn {
   width: 100%;
   min-height: 56px;
   padding: 14px 16px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background: #efefef;
+  background: #fff;
   color: #111;
   font-family: inherit;
   font-size: 18px;
@@ -1365,8 +1351,8 @@ fieldset:disabled .proc-btn {
 }
 
 .proc-field [readonly]:focus {
-  border-color: #c9ccd3;
-  background: #efefef;
+  border-color: #b9bcc4;
+  background: #fff;
   box-shadow: none;
 }
 
@@ -1449,6 +1435,7 @@ fieldset:disabled .proc-btn {
 
 .icon-btn.active {
   background: var(--brand-indigo);
+  color: #fff;
   box-shadow: 0 0 0 3px rgba(26, 31, 194, 0.18);
 }
 
@@ -1460,11 +1447,6 @@ fieldset:disabled .proc-btn {
   background: #e8f4fd;
   color: #1d3a5c;
   font-size: 14.5px;
-}
-
-.proc-card.editavel .proc-field input:not([readonly]),
-.proc-card.editavel .proc-field textarea:not([readonly]) {
-  background: #fff;
 }
 
 .modal-backdrop {
@@ -2375,9 +2357,9 @@ fieldset:disabled .proc-btn {
   width: 100%;
   min-height: 56px;
   padding: 14px 48px 14px 16px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background-color: #efefef;
+  background-color: #fff;
   color: #111;
   font-family: inherit;
   font-size: 18px;
@@ -2400,10 +2382,6 @@ fieldset:disabled .proc-btn {
   border-color: var(--brand-sky);
   background-color: #fff;
   box-shadow: 0 0 0 4px rgba(90, 194, 249, 0.22);
-}
-
-.proc-card.editavel .proc-field select {
-  background-color: #fff;
 }
 
 .proc-field select,
@@ -2574,10 +2552,6 @@ fieldset:disabled .proc-btn {
   grid-template-columns: repeat(3, 1fr);
 }
 
-.grid-2 {
-  grid-template-columns: repeat(2, 1fr);
-}
-
 @media (max-width: 900px) {
   .grid-3 {
     grid-template-columns: repeat(2, 1fr);
@@ -2585,8 +2559,7 @@ fieldset:disabled .proc-btn {
 }
 
 @media (max-width: 560px) {
-  .grid-3,
-  .grid-2 {
+  .grid-3 {
     grid-template-columns: 1fr;
   }
 }
@@ -2655,33 +2628,6 @@ tr:last-child td {
 
 .table-wrap {
   overflow-x: auto;
-}
-
-.calc-box {
-  background: var(--surface-2);
-  border: 1px dashed var(--border);
-  border-radius: 12px;
-  padding: 14px 16px;
-  font-size: 13.5px;
-  margin-top: 6px;
-}
-
-.calc-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 4px 0;
-  color: var(--text-muted);
-}
-
-.calc-row b {
-  color: var(--text);
-  font-weight: 700;
-}
-
-.calc-row.total {
-  border-top: 1px solid var(--border);
-  margin-top: 6px;
-  padding-top: 8px;
 }
 
 .modal-actions {
@@ -2806,11 +2752,6 @@ tr:last-child td {
 }
 
 /* ---------- Cirurgiões dentistas ---------- */
-.dentist-page {
-  max-width: 1120px;
-  margin: 0 auto;
-}
-
 .dentist-local-notice {
   margin: 0 0 16px;
   padding: 12px 16px;
@@ -3064,64 +3005,12 @@ tr:last-child td {
   min-width: 180px;
 }
 
-.dentist-row-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.dentist-row-info > span:last-child {
-  color: #687080;
-  font-size: 13px;
-}
-
-.dentist-list {
-  gap: 0;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04), 0 8px 24px -14px rgba(15, 25, 70, 0.22);
-}
-
-.dentist-list li + li .proc-row {
-  border-top: 0;
-  border-radius: 0;
-}
-
-.dentist-list .proc-row {
-  min-height: 62px;
-  border-radius: 12px;
-  box-shadow: none;
-}
-
-.dentist-list .proc-row:hover {
-  background: #fbfcff;
-}
-
 .dentist-detail-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin: 10px 0 16px;
-}
-
-.dentist-detail-card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: clamp(20px, 3vw, 32px);
-  border: 1px solid #e3e5ea;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04), 0 8px 24px -14px rgba(15, 25, 70, 0.22);
-}
-
-.dentist-profile {
-  display: flex;
-  align-items: center;
-  gap: 20px;
 }
 
 .dentist-avatar {
@@ -3144,41 +3033,6 @@ tr:last-child td {
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
-}
-
-.dentist-profile-main {
-  min-width: 0;
-  flex: 1;
-}
-
-.dentist-profile-main h2 {
-  margin: 0 0 6px;
-  color: #171a20;
-  font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.dentist-profile-main p {
-  margin: 2px 0;
-  color: #353941;
-  font-size: 15px;
-}
-
-.dentist-repass {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  min-width: 90px;
-  color: #555b67;
-  font-size: 13px;
-}
-
-.dentist-repass strong {
-  color: #111;
-  font-size: 28px;
-  font-weight: 500;
 }
 
 .dentist-detail-field {
@@ -3323,9 +3177,9 @@ tr:last-child td {
   width: 100%;
   min-height: 40px;
   padding: 0 10px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background: #efefef;
+  background: #fff;
   color: #171a20;
   font-family: inherit;
   font-size: 14px;
@@ -3460,7 +3314,22 @@ tr:last-child td {
   color: #624900;
 }
 
+.report-status.parcial {
+  background: #dceaff;
+  color: #173a72;
+}
+
 .report-status.estornado {
+  background: #fbd5d8;
+  color: #6b1f27;
+}
+
+.report-status.concluida {
+  background: #d7f4df;
+  color: #18552a;
+}
+
+.report-status.indeferida {
   background: #fbd5d8;
   color: #6b1f27;
 }
@@ -3515,11 +3384,6 @@ tr:last-child td {
     align-items: flex-start;
   }
 
-  .dentist-profile {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
   .dentist-avatar {
     width: 76px;
     height: 76px;
@@ -3529,14 +3393,6 @@ tr:last-child td {
   .dentist-photo-actions {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .dentist-profile-main {
-    flex-basis: calc(100% - 100px);
-  }
-
-  .dentist-repass {
-    margin-left: auto;
   }
 
   .dentist-form-actions {
@@ -3589,9 +3445,9 @@ tr:last-child td {
   min-width: 0;
   height: 40px;
   padding: 0 10px;
-  border: 1px solid #c9ccd3;
+  border: 1px solid #b9bcc4;
   border-radius: 8px;
-  background: #efefef;
+  background: #fff;
   color: #171a20;
   font-family: inherit;
   font-size: 14px;
@@ -3720,9 +3576,9 @@ tr:last-child td {
   min-width: 0;
   height: 32px;
   padding: 0 8px;
-  border: 1px solid #d5d5d5;
+  border: 1px solid #b9bcc4;
   border-radius: 6px;
-  background-color: #efefef;
+  background-color: #fff;
   color: #222;
   font-size: 12px;
 }
@@ -4307,6 +4163,23 @@ tr:last-child td {
   border-radius: 4px;
 }
 
+.servico-registrar-pagamento {
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #1b20c4;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.servico-registrar-pagamento:hover {
+  background: #12169b;
+}
+
 .servico-detalhe-valores {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4437,6 +4310,494 @@ tr:last-child td {
   font-size: 16px;
 }
 
+.pagamento-modal-saldo {
+  margin: 0 0 18px;
+  color: #505664;
+}
+
+.pagamento-modal-campo {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+  color: #353945;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pagamento-modal-campo input,
+.pagamento-modal-campo select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #cfd3dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #171a20;
+  font: inherit;
+  font-weight: 400;
+}
+
+.lgpd-filter-card {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.lgpd-filter-card h2 {
+  margin: 0 0 4px;
+}
+
+.lgpd-filter-card .report-field {
+  min-width: min(100%, 260px);
+}
+
+.lgpd-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lgpd-acoes button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lgpd-link {
+  margin-top: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1b20c4;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lgpd-detalhe-modal {
+  max-width: 640px;
+  max-height: min(90vh, 760px);
+  overflow: auto;
+}
+
+.lgpd-titular-dados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.lgpd-titular-dados dt {
+  color: #5a5d65;
+  font-size: 13px;
+}
+
+.lgpd-titular-dados dd {
+  margin: 4px 0 0;
+  color: #171a20;
+  overflow-wrap: anywhere;
+}
+
+.lgpd-titular-dados .lgpd-resultado {
+  grid-column: 1 / -1;
+}
+
+.lgpd-resultado pre {
+  max-height: 240px;
+  margin: 8px 0 0;
+  padding: 12px;
+  overflow: auto;
+  border-radius: 8px;
+  background: #f2f4f8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.lgpd-gerenciamento {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+}
+
+.lgpd-localizar-card,
+.lgpd-resultados,
+.lgpd-titular-card,
+.lgpd-titular-selecionado,
+.lgpd-acoes-section {
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid #e3e5ea;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04), 0 8px 24px -14px rgba(15, 25, 70, 0.2);
+}
+
+.lgpd-localizar-card h2,
+.lgpd-resultados h2,
+.lgpd-titular-card h2,
+.lgpd-titular-selecionado h2,
+.lgpd-acoes-section h2 {
+  margin: 0;
+  color: #171a20;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.lgpd-tabs {
+  display: flex;
+  width: min(100%, 360px);
+  margin-top: 16px;
+  padding: 4px;
+  border-radius: 9px;
+  background: #f0f1f5;
+}
+
+.lgpd-tabs button {
+  flex: 1;
+  min-height: 38px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #1b20c4;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.lgpd-tabs button.active {
+  background: #1b20c4;
+  color: #fff;
+}
+
+.lgpd-busca-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.lgpd-busca-form input {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 14px;
+  border: 1px solid #cfd3dd;
+  border-radius: 8px;
+  color: #171a20;
+  font: inherit;
+}
+
+.lgpd-busca-form input:focus {
+  outline: 3px solid rgba(26, 31, 194, 0.16);
+  border-color: #1b20c4;
+}
+
+.lgpd-buscar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 160px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #1b20c4;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lgpd-buscar-btn:hover:not(:disabled) {
+  background: #12169b;
+}
+
+.lgpd-buscar-btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.lgpd-buscar-btn svg,
+.lgpd-busca-vazia svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lgpd-aviso {
+  margin: 14px 0 0;
+  color: #687080;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lgpd-resultados,
+.lgpd-titular-card,
+.lgpd-titular-selecionado {
+  margin-top: 18px;
+}
+
+.lgpd-resultados h2 span {
+  color: #687080;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.lgpd-resultados-lista {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.lgpd-resultado-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e1e4eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #171a20;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lgpd-resultado-item:hover,
+.lgpd-resultado-item[aria-pressed='true'] {
+  border-color: #1b20c4;
+  background: #f5f6ff;
+}
+
+.lgpd-resultado-item:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.lgpd-resultado-item > span:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+.lgpd-resultado-item small {
+  color: #687080;
+}
+
+.lgpd-resultado-abrir {
+  color: #1b20c4;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lgpd-busca-vazia {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 12px;
+  color: #687080;
+  text-align: center;
+}
+
+.lgpd-busca-vazia svg {
+  color: #7d8492;
+}
+
+.lgpd-busca-vazia strong {
+  color: #303642;
+}
+
+.lgpd-carregando-titular {
+  margin-top: 18px;
+  padding: 24px;
+  border-radius: 12px;
+  background: #fff;
+  color: #687080;
+  text-align: center;
+}
+
+.lgpd-titular-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.lgpd-kicker {
+  margin: 0 0 5px;
+  color: #687080;
+  font-size: 12px;
+}
+
+.lgpd-tipo-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #d7f4df;
+  color: #18552a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lgpd-tipo-pill.anonimizado {
+  background: #ffe8c2;
+  color: #74420b;
+}
+
+.lgpd-titular-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #e8eaf0;
+}
+
+.lgpd-titular-info dt {
+  color: #687080;
+  font-size: 12px;
+}
+
+.lgpd-titular-info dd {
+  margin: 5px 0 0;
+  color: #171a20;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.lgpd-acoes-titulo {
+  margin: 24px 0 12px;
+  color: #303642;
+  font-size: 15px;
+}
+
+.lgpd-acoes-section {
+  margin-top: 12px;
+}
+
+.lgpd-acoes-section h2 {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8eaf0;
+}
+
+.lgpd-acoes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.lgpd-acao-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lgpd-acao-card p {
+  flex: 1;
+  margin: 0;
+  color: #697180;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.lgpd-acao-card button {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #1b20c4;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lgpd-acao-card button:hover {
+  background: #12169b;
+}
+
+.lgpd-acao-card.anonimizacao button {
+  border-color: #e9cb8b;
+  background: #fff3d8;
+  color: #714a06;
+}
+
+.lgpd-acao-card.anonimizacao button:hover {
+  background: #ffe9b7;
+}
+
+.lgpd-acao-card.eliminacao button {
+  border-color: #f0b5b8;
+  background: #ffd9da;
+  color: #941b23;
+}
+
+.lgpd-acao-card.eliminacao button:hover {
+  background: #ffc6c8;
+}
+
+.lgpd-acoes-nota {
+  margin: 10px 0 0;
+  color: #687080;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.lgpd-solicitacao-sucesso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #e7f7eb;
+  color: #18552a;
+  font-size: 14px;
+}
+
+.lgpd-solicitacao-sucesso a {
+  color: #18552a;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+  .lgpd-busca-form {
+    grid-template-columns: 1fr;
+  }
+
+  .lgpd-buscar-btn {
+    width: 100%;
+  }
+
+  .lgpd-titular-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .lgpd-acoes-grid,
+  .lgpd-titular-info {
+    grid-template-columns: 1fr;
+  }
+
+  .lgpd-titular-card-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 @media (max-width: 900px) {
   .servico-detalhe-valores {
     grid-template-columns: 1fr;
@@ -4448,6 +4809,17 @@ tr:last-child td {
 
   .servico-detalhe-info dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .lgpd-filter-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lgpd-titular-dados {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -4786,29 +5158,17 @@ tr:last-child td {
   min-width: 0;
 }
 
-.dentist-row-info.profile-list-primary {
-  flex-direction: row;
-}
-
-.dentist-row-info.profile-list-primary > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.dentist-row-info.profile-list-primary > div > span:last-child {
-  color: #687080;
-  font-size: 13px;
-}
-
 .profile-photo-field {
   margin-bottom: 20px;
 }
 
 .profile-photo-field.readonly {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  gap: 0;
+  text-align: center;
 }
 
 .profile-photo-editor {
@@ -4820,6 +5180,10 @@ tr:last-child td {
   margin-bottom: 6px;
   color: #687080;
   font-size: 13px;
+}
+
+.profile-photo-editor > .profile-photo-field-label {
+  text-align: center;
 }
 
 .profile-photo-dropzone {
@@ -4942,6 +5306,835 @@ tr:last-child td {
     flex-direction: column;
     gap: 4px;
     padding-top: 8px;
+  }
+}
+
+/* ---------- Painel financeiro (protótipo) ---------- */
+.dash-stat,
+.dash-action,
+.dash-table-card {
+  border-color: #e3e5ea;
+  border-radius: 12px;
+}
+
+.dash-stat {
+  padding: 28px 20px 24px;
+}
+
+.dash-stat-title {
+  margin-bottom: 26px;
+  color: #111;
+  font-size: clamp(18px, 1.5vw, 24px);
+  font-weight: 500;
+}
+
+.dash-stat-desc {
+  margin: 0;
+  color: #5a5d65;
+  font-size: 14px;
+}
+
+.dash-stat-value {
+  margin-top: 6px;
+  color: #1b20c4;
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.dash-action {
+  gap: clamp(16px, 2vw, 26px);
+  padding: 44px clamp(20px, 2vw, 26px);
+}
+
+.dash-action.featured {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(180deg, var(--brand-sky), #1b20c4) border-box;
+}
+
+.dash-action-icon {
+  align-items: center;
+  justify-content: center;
+  width: clamp(72px, 7vw, 100px);
+  height: clamp(72px, 7vw, 100px);
+  padding: clamp(12px, 1.2vw, 18px);
+  border-radius: 16px;
+  background: #f1f2f5;
+}
+
+.dash-action-body {
+  align-items: flex-start;
+  gap: 14px;
+  text-align: left;
+}
+
+.dash-action-title {
+  font-size: clamp(18px, 1.6vw, 25px);
+}
+
+.dash-btn {
+  width: clamp(180px, 16vw, 230px);
+  max-width: 100%;
+  height: 50px;
+  border-radius: 10px;
+  background: #1b20c4;
+}
+
+.dash-btn:hover {
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
+}
+
+.dash-table-card {
+  padding-bottom: 30px;
+}
+
+.dash-table-head {
+  padding: 30px 24px 22px;
+}
+
+.dash-table-title {
+  font-size: clamp(20px, 1.8vw, 25px);
+  font-weight: 600;
+}
+
+.dash-table-desc {
+  margin-top: 8px;
+  color: #5a5d65;
+  font-size: 14px;
+}
+
+.dash-table th {
+  padding: 15px 24px;
+  border-bottom: 1px solid #a9d6f2;
+  background: #c9eafc;
+  color: #1d2533;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dash-table td {
+  padding: 15px 24px;
+  border-bottom: 1px solid #e3e5ea;
+  font-size: 15px;
+}
+
+.dash-table tbody tr:hover td {
+  background: transparent;
+}
+
+@media (max-width: 520px) {
+  .dash-action {
+    align-items: flex-start;
+    padding: 24px 20px;
+  }
+
+  .dash-btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Registrar serviço (protótipo) ---------- */
+.reg-card {
+  width: 100%;
+  max-width: 1320px;
+  padding: 26px 24px 26px;
+  border: 1px solid #e3e5ea;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 25, 70, 0.04), 0 8px 24px -14px rgba(15, 25, 70, 0.2);
+}
+
+.reg-titulo {
+  margin: 0 0 22px;
+  color: #5f6168;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 400;
+}
+
+.reg-alerta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 16px 18px;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: #fdd3d5;
+  color: #1d1f24;
+  font-size: 14px;
+}
+
+.reg-alerta svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #d3131f;
+  color: #fff;
+}
+
+.reg-secao {
+  min-width: 0;
+  margin: 0 0 26px;
+  padding: 0 16px;
+  border: 0;
+}
+
+.reg-secao legend {
+  margin: 0 0 10px;
+  padding: 0;
+  color: #111;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.reg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.reg-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: #5a5d65;
+  font-size: 14px;
+}
+
+.reg-campo.reg-largo {
+  grid-column: 1 / -1;
+}
+
+.reg-campo small {
+  color: #6b717c;
+  font-size: 12.5px;
+}
+
+.reg-campo > input,
+.reg-campo > select,
+.reg-adorno {
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  border: 1px solid #b9bcc4;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  font-family: inherit;
+  font-size: 19px;
+}
+
+.reg-campo > input,
+.reg-campo > select {
+  padding: 0 16px;
+}
+
+.reg-campo > input[readonly] {
+  background: #f6f7f9;
+  color: #3a3d44;
+}
+
+.reg-campo > input::placeholder,
+.reg-adorno input::placeholder {
+  color: #9a9ea8;
+  font-size: 15px;
+}
+
+.reg-adorno {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+}
+
+.reg-adorno input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.reg-adorno.sufixo input {
+  flex: 0 1 auto;
+  width: 100%;
+}
+
+.reg-campo > input:focus,
+.reg-campo > select:focus,
+.reg-adorno:focus-within {
+  border-color: #1b20c4;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 32, 196, 0.15);
+}
+
+.reg-campo > [aria-invalid='true'],
+.reg-adorno:has(input[aria-invalid='true']) {
+  border-color: #d3131f;
+}
+
+.reg-dica {
+  margin: 8px 0 0;
+  color: #6b717c;
+  font-size: 12.5px;
+}
+
+.reg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 16px 0;
+  color: #5a5d65;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.reg-check input {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  accent-color: #1b20c4;
+  cursor: pointer;
+}
+
+.reg-acoes {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 36px;
+}
+
+.reg-btn {
+  min-width: 230px;
+  height: 50px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 10px;
+  background: #1b20c4;
+  color: #fff;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.reg-btn:hover:not(:disabled) {
+  background: #15199e;
+}
+
+.reg-btn:focus-visible {
+  outline: 3px solid rgba(26, 31, 194, 0.35);
+  outline-offset: 2px;
+}
+
+.reg-btn:disabled {
+  background: #a9acdf;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .reg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .reg-card {
+    padding: 20px 14px;
+  }
+
+  .reg-secao {
+    padding: 0;
+  }
+
+  .reg-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reg-campo > input,
+  .reg-campo > select,
+  .reg-adorno {
+    height: 48px;
+    font-size: 16px;
+  }
+
+  .reg-check {
+    margin: 0;
+  }
+
+  .reg-btn {
+    width: 100%;
+  }
+}
+
+.reg-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1b20c4;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.reg-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Listagem de dentistas (protótipo) ---------- */
+.dentistas-lista .proc-row-name {
+  font-weight: 600;
+}
+
+.dentistas-lista .badge-off {
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+/* ---------- Detalhe do dentista (protótipo) ---------- */
+.dentista-detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dd-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.profile-photo.dentist-avatar.dd-foto {
+  width: clamp(120px, 11vw, 208px);
+  height: clamp(120px, 11vw, 208px);
+  font-size: clamp(44px, 4vw, 72px);
+}
+
+.dd-conteudo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.dd-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.dd-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.dd-relatorio-moldura {
+  padding: 5px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 2px 10px -4px rgba(15, 25, 70, 0.25);
+}
+
+.dd-relatorio {
+  min-width: 210px;
+  height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 99px;
+  background: #1b20c4;
+  color: #fff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.dd-relatorio:hover:not(:disabled) {
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
+}
+
+.dd-relatorio:focus-visible {
+  outline: 3px solid rgba(26, 31, 194, 0.45);
+  outline-offset: 2px;
+}
+
+.dd-relatorio:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.dd-cartao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px clamp(20px, 3vw, 50px);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 12px -6px rgba(15, 25, 70, 0.3);
+}
+
+.dd-identificacao {
+  min-width: 0;
+}
+
+.dd-identificacao h2 {
+  margin: 0 0 4px;
+  color: #111;
+  font-size: clamp(24px, 2.4vw, 36px);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.dd-identificacao p {
+  margin: 0;
+  color: #111;
+  font-size: clamp(15px, 1.2vw, 20px);
+}
+
+.dd-repasse {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-width: 140px;
+  color: #555b67;
+  font-size: 14px;
+}
+
+.dd-repasse strong {
+  color: #111;
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 400;
+}
+
+.dentista-detalhe .dentist-detail-field > span {
+  padding-left: 12px;
+  color: #555b67;
+  font-size: 14px;
+}
+
+.dentista-detalhe .dentist-detail-field > p,
+.dentista-detalhe .dentist-detail-procedures {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px -6px rgba(15, 25, 70, 0.3);
+}
+
+.dentista-detalhe .dentist-detail-field > p {
+  padding: 18px clamp(20px, 3vw, 50px);
+  font-size: 19px;
+}
+
+.dd-bancarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+}
+
+.dentista-detalhe .dentist-detail-procedures li {
+  min-height: 63px;
+  padding: 12px clamp(20px, 3vw, 50px);
+}
+
+.dentista-detalhe .dentist-detail-procedures li + li {
+  border-top-color: #b9bcc4;
+}
+
+.dd-procedimento {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dd-procedimento-nome {
+  color: #111;
+  font-size: 19px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.dd-procedimento small {
+  color: #687080;
+  font-size: 12.5px;
+}
+
+.dentista-detalhe .dentist-procedure-count {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .dd-topo {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dd-conteudo {
+    width: 100%;
+  }
+
+  .dd-cartao {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dd-repasse {
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .dd-relatorio {
+    min-width: 0;
+  }
+}
+
+/* ---------- Cadastro de dentista (protótipo) ---------- */
+.dentista-cadastro .proc-form-head {
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.dentista-cadastro .proc-form-title {
+  font-size: clamp(26px, 2.4vw, 36px);
+}
+
+.dentista-cadastro .proc-form-sub {
+  margin-top: 2px;
+  font-size: clamp(15px, 1.2vw, 20px);
+}
+
+.dentista-cadastro .proc-card {
+  padding: 24px 32px;
+  border-radius: 12px;
+}
+
+.dentista-cadastro .dentist-subheading {
+  margin-bottom: 18px;
+  color: #111;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.dentista-cadastro .proc-field label,
+.dentista-cadastro .profile-photo-field-label {
+  margin-bottom: 4px;
+  color: #3d424b;
+  font-size: 14px;
+}
+
+.dentista-cadastro .proc-field small {
+  display: block;
+  margin-top: 4px;
+  color: #6b717c;
+  font-size: 12.5px;
+}
+
+.dentista-cadastro .proc-field input {
+  min-height: 56px;
+  padding: 0 16px;
+  border-color: #b9bcc4;
+  background: #fff;
+  font-size: 19px;
+}
+
+.dentista-cadastro .dentist-form .proc-field input::placeholder {
+  color: #111;
+}
+
+.dentista-cadastro .dentist-form .proc-field input:focus::placeholder {
+  color: #9a9ea8;
+}
+
+.dentista-cadastro .profile-photo-dropzone {
+  min-height: 160px;
+  border-width: 1px;
+  border-color: #9a9ea8;
+}
+
+.dentista-cadastro .profile-photo-camera {
+  width: 48px;
+  height: 48px;
+}
+
+.dentista-cadastro .profile-photo-prompt-text strong {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.dentista-cadastro .profile-photo-prompt-text small {
+  font-size: 13px;
+}
+
+.dc-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.dc-rodape small {
+  color: #555b67;
+  font-size: 14px;
+}
+
+.dc-btn {
+  min-width: 218px;
+  height: 50px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 10px;
+  background: #1b20c4;
+  color: #fff;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.dc-btn:hover:not(:disabled) {
+  background: #15199e;
+  box-shadow: 0 10px 22px -10px rgba(27, 32, 196, 0.7);
+}
+
+.dc-btn:focus-visible {
+  outline: 3px solid rgba(26, 31, 194, 0.45);
+  outline-offset: 2px;
+}
+
+.dc-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.dc-acoes {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.dc-moldura {
+  padding: 5px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 2px 10px -4px rgba(15, 25, 70, 0.25);
+}
+
+.dc-moldura .dc-btn {
+  border-radius: 99px;
+}
+
+.dc-alerta {
+  min-height: 42px;
+  padding: 8px 26px;
+}
+
+.dc-alerta .proc-alert-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.dc-item {
+  border: 1px solid #e3e5ea;
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.dc-item:hover {
+  border-color: #b9def6;
+}
+
+.dc-item.selecionado {
+  border: 4px solid var(--brand-sky);
+}
+
+.dc-item-nome {
+  display: block;
+  width: 100%;
+  min-height: 70px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: #1a1d24;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dc-item.selecionado .dc-item-nome {
+  min-height: 0;
+  padding: 18px 20px 8px;
+}
+
+.dc-item-nome:focus-visible {
+  outline: 3px solid rgba(26, 31, 194, 0.45);
+  outline-offset: -3px;
+}
+
+.dc-item-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 400px));
+  gap: 16px 26px;
+  padding: 4px 20px 20px;
+}
+
+.dc-item-campos .proc-field + .proc-field {
+  margin-top: 0;
+}
+
+.dc-item-campos .proc-field input::placeholder {
+  color: #555b67;
+}
+
+@media (max-width: 760px) {
+  .dentista-cadastro .proc-form-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dc-acoes {
+    justify-content: space-between;
+  }
+
+  .dc-item-campos {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .dentista-cadastro .proc-card {
+    padding: 20px 16px;
+  }
+
+  .dc-btn {
+    min-width: 0;
+    width: 100%;
   }
 }
 

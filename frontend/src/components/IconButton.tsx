@@ -7,13 +7,22 @@ interface IconButtonProps {
   indisponivel?: string;
   size?: 'md' | 'lg';
   ativo?: boolean;
+  variante?: 'perigo' | 'sucesso';
 }
 
-export default function IconButton({ label, children, onClick, indisponivel, size = 'md', ativo }: IconButtonProps) {
+export default function IconButton({
+  label,
+  children,
+  onClick,
+  indisponivel,
+  size = 'md',
+  ativo,
+  variante,
+}: IconButtonProps) {
   return (
     <button
       type="button"
-      className={`icon-btn icon-btn-${size}` + (ativo ? ' active' : '')}
+      className={`icon-btn icon-btn-${size}` + (ativo ? ' active' : '') + (variante ? ` ${variante}` : '')}
       aria-pressed={ativo}
       onClick={(e) => {
         e.stopPropagation();

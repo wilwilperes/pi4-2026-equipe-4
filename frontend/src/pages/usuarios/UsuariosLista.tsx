@@ -4,7 +4,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import Layout from '../../components/Layout';
 import IconButton from '../../components/IconButton';
 import ProfilePhoto from '../../components/ProfilePhoto';
-import { PencilIcon, PlusIcon, PowerIcon, SearchIcon, TrashIcon, UserIcon } from '../../components/icons';
+import { PencilIcon, PlusIcon, PowerIcon, SearchIcon, UserIcon, UserOffIcon } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ApiError } from '../../services/api';
@@ -167,13 +167,14 @@ export default function UsuariosLista() {
                             {u.ativo ? (
                               <IconButton
                                 label={`Desativar ${u.nome}`}
+                                variante="perigo"
                                 onClick={() => setParaDesativar(u)}
                                 indisponivel={souEu ? PROPRIA_CONTA : undefined}
                               >
-                                <TrashIcon />
+                                <UserOffIcon />
                               </IconButton>
                             ) : (
-                              <IconButton label="Reativar" indisponivel={SEM_ROTA_REATIVAR}>
+                              <IconButton label="Reativar" variante="sucesso" indisponivel={SEM_ROTA_REATIVAR}>
                                 <PowerIcon />
                               </IconButton>
                             )}

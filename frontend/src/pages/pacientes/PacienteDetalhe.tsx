@@ -19,6 +19,7 @@ import {
 import {
   formatarMoeda as moeda,
   ROTULO_FORMA_PAGAMENTO as FORMAS_PAGAMENTO,
+  ROTULO_STATUS_PAGAMENTO,
   ROTULO_STATUS_REPASSE as STATUS_REPASSE,
   type ServicoAtendimento,
 } from '../../services/servicos';
@@ -163,7 +164,7 @@ export default function PacienteDetalhe() {
                 >
                   <PencilIcon />
                 </IconButton>
-                <IconButton label="Excluir paciente" size="lg" onClick={() => setConfirmarExclusao(true)}>
+                <IconButton label="Excluir paciente" size="lg" variante="perigo" onClick={() => setConfirmarExclusao(true)}>
                   <TrashIcon />
                 </IconButton>
               </>
@@ -225,11 +226,13 @@ export default function PacienteDetalhe() {
                     <th>Procedimento</th>
                     <th>Pagamento</th>
                     <th>Valor</th>
+                    <th>Status do pagamento</th>
+                    <th>Saldo devedor</th>
                     <th>Repasse</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {carregandoAtendimentos && <LinhasCarregando colunas={6} linhas={3} />}
+                  {carregandoAtendimentos && <LinhasCarregando colunas={8} linhas={3} />}
 
                   {!carregandoAtendimentos && !erroAtendimentos && atendimentos.map((s) => (
                     <tr
@@ -251,6 +254,12 @@ export default function PacienteDetalhe() {
                       <td>{FORMAS_PAGAMENTO[s.formaPagamento] ?? s.formaPagamento}</td>
                       <td>{moeda(s.valorBruto)}</td>
                       <td>
+                        <span className={`report-status ${s.statusPagamento.toLowerCase()}`}>
+                          {ROTULO_STATUS_PAGAMENTO[s.statusPagamento]}
+                        </span>
+                      </td>
+                      <td>{moeda(Math.max(s.valorLiquido - s.valorPago, 0))}</td>
+                      <td>
                         <span className={`report-status ${s.statusRepasse.toLowerCase()}`}>
                           {STATUS_REPASSE[s.statusRepasse]}
                         </span>
@@ -260,7 +269,7 @@ export default function PacienteDetalhe() {
 
                   {!carregandoAtendimentos && !erroAtendimentos && atendimentos.length === 0 && (
                     <LinhaVazia
-                      colunas={6}
+                      colunas={8}
                       icone={<ToothIcon />}
                       titulo="Nenhum atendimento registrado"
                       descricao="Os serviços registrados para este paciente aparecerão aqui."
@@ -269,7 +278,7 @@ export default function PacienteDetalhe() {
 
                   {!carregandoAtendimentos && erroAtendimentos && (
                     <LinhaErro
-                      colunas={6}
+                      colunas={8}
                       titulo="Não foi possível carregar os atendimentos"
                       mensagem={erroAtendimentos}
                       onTentarNovamente={() => setTentativaAtendimentos((n) => n + 1)}

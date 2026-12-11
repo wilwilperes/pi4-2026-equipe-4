@@ -92,6 +92,16 @@ export default function PacienteForm({
 
       <form className={'proc-card' + (somenteLeitura ? '' : ' editavel')} onSubmit={handleSubmit} noValidate>
         <fieldset disabled={enviando}>
+          <ProfilePhotoField
+            nome={nome}
+            fotoUrl={inicial?.fotoUrl}
+            arquivo={arquivoFoto}
+            removerFoto={removerFoto}
+            somenteLeitura={somenteLeitura}
+            onArquivoChange={setArquivoFoto}
+            onRemoverFotoChange={setRemoverFoto}
+          />
+
           <div className="proc-field">
             <label htmlFor="paciente-nome">Nome completo {obrigatorio}</label>
             <input
@@ -126,16 +136,6 @@ export default function PacienteForm({
               aria-required={!somenteLeitura}
             />
           </div>
-
-          <ProfilePhotoField
-            nome={nome}
-            fotoUrl={inicial?.fotoUrl}
-            arquivo={arquivoFoto}
-            removerFoto={removerFoto}
-            somenteLeitura={somenteLeitura}
-            onArquivoChange={setArquivoFoto}
-            onRemoverFotoChange={setRemoverFoto}
-          />
 
           {!somenteLeitura && (
             <div className="proc-form-actions">

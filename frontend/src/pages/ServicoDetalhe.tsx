@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AlterarStatusServicoDialog from '../components/AlterarStatusServicoDialog';
+import RegistrarPagamentoDialog from '../components/RegistrarPagamentoDialog';
 import IconButton from '../components/IconButton';
 import { ChevronLeftIcon, PencilIcon } from '../components/icons';
 import Layout from '../components/Layout';
@@ -12,6 +13,7 @@ import {
   buscarServico,
   formatarMoeda,
   ROTULO_FORMA_PAGAMENTO,
+  ROTULO_STATUS_PAGAMENTO,
   ROTULO_STATUS_REPASSE,
   ROTULO_TIPO_PACIENTE,
   type ServicoAtendimento,
@@ -22,6 +24,10 @@ function servicoDoEstado(estado: unknown, id: string): ServicoAtendimento | null
   return servico?.id === id ? servico : null;
 }
 
+function repasseDoEstado(estado: unknown): string | undefined {
+  return (estado as { repasseId?: string } | null)?.repasseId;
+}
+
 function paginaDeOrigem(
   caminho: string,
   pacienteId?: string,
@@ -29,6 +35,7 @@ function paginaDeOrigem(
 ): { rota: string; rotulo: string } {
   if (dentistaId) return { rota: `/dentistas/${dentistaId}`, rotulo: 'Voltar para o dentista' };
   if (pacienteId) return { rota: `/pacientes/${pacienteId}`, rotulo: 'Voltar para o paciente' };
+  if (caminho.startsWith('/registrar-servico')) return { rota: '/registrar-servico', rotulo: 'Registrar outro serviço' };
   if (caminho.startsWith('/relatorio-periodo')) return { rota: '/relatorio-periodo', rotulo: 'Voltar para o relatório' };
   if (caminho.startsWith('/historico-servicos')) return { rota: '/historico-servicos', rotulo: 'Voltar para o histórico' };
   return { rota: '/repasses-pendentes', rotulo: 'Voltar para repasses' };
@@ -41,11 +48,15 @@ export default function ServicoDetalhe() {
   const toast = useToast();
   const { user } = useAuth();
   const isAdmin = user?.funcoes.includes('ADMIN') ?? false;
+  const podeRegistrarPagamento =
+    isAdmin || (user?.funcoes.includes('ATENDENTE') ?? false);
 
   const [servico, setServico] = useState<ServicoAtendimento | null>(() => servicoDoEstado(location.state, id));
+  const repasseId = repasseDoEstado(location.state);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [alterandoStatus, setAlterandoStatus] = useState(false);
+  const [registrandoPagamento, setRegistrandoPagamento] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -84,6 +95,7 @@ export default function ServicoDetalhe() {
   const status = servico?.cancelado ? 'cancelado' : servico?.statusRepasse.toLowerCase();
   const rotuloStatus = servico?.cancelado ? 'Cancelado' : servico ? ROTULO_STATUS_REPASSE[servico.statusRepasse] : '';
   const podeAlterarStatus = isAdmin && servico !== null && acoesDisponiveis(servico).length > 0;
+  const saldoDevedor = servico ? Math.max(servico.valorLiquido - servico.valorPago, 0) : 0;
 
   const campos: { rotulo: string; valor: string; largo?: boolean }[] = servico
     ? [
@@ -150,6 +162,20 @@ export default function ServicoDetalhe() {
 
         {servico && (
           <>
+            <div className="servico-detalhe-toolbar">
+              <span className={`report-status ${servico.statusPagamento.toLowerCase()}`}>
+                Pagamento do paciente: {ROTULO_STATUS_PAGAMENTO[servico.statusPagamento]}
+              </span>
+              {podeRegistrarPagamento && !servico.cancelado && saldoDevedor > 0 && (
+                <button
+                  type="button"
+                  className="servico-registrar-pagamento"
+                  onClick={() => setRegistrandoPagamento(true)}
+                >
+                  Registrar pagamento
+                </button>
+              )}
+            </div>
             <div className="servico-detalhe-valores">
               <div className="servico-valor-card">
                 <span>Valor do procedimento com desconto</span>
@@ -162,6 +188,14 @@ export default function ServicoDetalhe() {
               <div className="servico-valor-card">
                 <span>Valor destinado a clínica</span>
                 <strong>{formatarMoeda(servico.valorClinica)}</strong>
+              </div>
+              <div className="servico-valor-card">
+                <span>Valor pago pelo paciente</span>
+                <strong>{formatarMoeda(servico.valorPago)}</strong>
+              </div>
+              <div className="servico-valor-card">
+                <span>Saldo devedor do paciente</span>
+                <strong>{formatarMoeda(saldoDevedor)}</strong>
               </div>
             </div>
 
@@ -180,12 +214,29 @@ export default function ServicoDetalhe() {
             {alterandoStatus && (
               <AlterarStatusServicoDialog
                 servico={servico}
+                repasseId={repasseId}
                 aberto
                 onFechar={() => setAlterandoStatus(false)}
                 onConcluido={(atualizado, mensagem) => {
+                  toast.sucesso(mensagem);
+                  if (repasseId) {
+                    navigate('/repasses-pendentes', { replace: true });
+                    return;
+                  }
                   setServico(atualizado);
                   setAlterandoStatus(false);
-                  toast.sucesso(mensagem);
+                }}
+              />
+            )}
+            {registrandoPagamento && (
+              <RegistrarPagamentoDialog
+                servico={servico}
+                aberto
+                onFechar={() => setRegistrandoPagamento(false)}
+                onConcluido={(atualizado) => {
+                  setServico(atualizado);
+                  setRegistrandoPagamento(false);
+                  toast.sucesso('Pagamento do paciente registrado com sucesso.');
                 }}
               />
             )}

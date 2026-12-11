@@ -25,6 +25,8 @@ import EnvioRelatorio from './pages/EnvioRelatorio';
 import PacientesLista from './pages/pacientes/PacientesLista';
 import PacienteCadastro from './pages/pacientes/PacienteCadastro';
 import PacienteDetalhe from './pages/pacientes/PacienteDetalhe';
+import GerenciamentoDadosLgpd from './pages/GerenciamentoDadosLgpd';
+import SolicitacoesLgpd from './pages/SolicitacoesLgpd';
 
 export default function App() {
   return (
@@ -47,6 +49,15 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <RegistrarServico />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/registrar-servico/:id"
+              element={
+                <ProtectedRoute>
+                  <ServicoDetalhe />
                 </ProtectedRoute>
               }
             />
@@ -134,6 +145,22 @@ export default function App() {
               element={
                 <ProtectedRoute somenteAdmin>
                   <Auditoria />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/solicitacoes-lgpd"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <SolicitacoesLgpd />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/gerenciamento-dados"
+              element={
+                <ProtectedRoute somenteAdmin>
+                  <GerenciamentoDadosLgpd />
                 </ProtectedRoute>
               }
             />

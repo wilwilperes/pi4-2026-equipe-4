@@ -39,7 +39,7 @@ export default function RepassesPendentes() {
 
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
-  const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
+  const [repasses, setRepasses] = useState<RepassePendenteItem[]>([]);
 
   const [profissionalId, setProfissionalId] = useState('');
   const [procedimentoId, setProcedimentoId] = useState('');
@@ -113,18 +113,17 @@ export default function RepassesPendentes() {
 
         if (!ativo) return;
 
-        setServicos(
-          resultado.servicos.filter(
-            (servico) =>
-              servico.statusRepasse === 'PENDENTE' &&
-              !servico.cancelado &&
-              (!filtrosAplicados.procedimentoId || servico.procedure.id === filtrosAplicados.procedimentoId),
+        setRepasses(
+          resultado.repasses.filter(
+            (repasse) =>
+              repasse.status === 'PENDENTE' &&
+              (!filtrosAplicados.procedimentoId || repasse.procedure.id === filtrosAplicados.procedimentoId),
           ),
         );
       } catch (erroConsulta) {
         if (!ativo) return;
 
-        setServicos([]);
+        setRepasses([]);
         setErroServicos(
           erroConsulta instanceof Error ? erroConsulta.message : 'Não foi possível consultar os repasses pendentes.',
         );
@@ -141,7 +140,7 @@ export default function RepassesPendentes() {
   }, [filtrosAplicados, intervaloInvalido, tentativaServicos]);
 
   const carregandoTabela = carregandoServicos && !intervaloInvalido;
-  const servicosVisiveis = intervaloInvalido || erroServicos ? [] : servicos;
+  const repassesVisiveis = intervaloInvalido || erroServicos ? [] : repasses;
 
   function limparFiltros() {
     setProfissionalId('');
@@ -161,10 +160,10 @@ export default function RepassesPendentes() {
     navigate(`/repasses-pendentes/${servicoId}`, { state: { servico: { ...servico, id: servicoId } } });
   }
 
-  function abrirPeloTeclado(event: KeyboardEvent<HTMLTableRowElement>, servico: ServicoAtendimento) {
+  function abrirPeloTeclado(event: KeyboardEvent<HTMLTableRowElement>, repasse: RepassePendenteItem) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      abrir(servico);
+      abrir(repasse);
     }
   }
 

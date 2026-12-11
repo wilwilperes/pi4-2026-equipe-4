@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   listarServicos,
   listarRepassesPendentes,
+  type RepassePendenteItem,
   type ServicoAtendimento,
 } from '../services/servicos';
 
@@ -28,19 +29,36 @@ function formatDate(data: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
-function HistoryIcon() {
+function DocumentoIcon() {
   return (
-    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9.5 24A14.5 14.5 0 1 0 14 13.5" />
-      <path d="M8 8v8h8" />
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M17 8h27a6 6 0 0 1 6 6v36H23a6 6 0 0 1-6-6Z" fill="#bfe3fd" />
+      <path d="M44 8a6 6 0 0 1 6 6v4h-8v-6a4 4 0 0 1 2-4Z" fill="#2f86eb" />
+      <path d="M9 46h33a6 6 0 0 0 6 6H15a6 6 0 0 1-6-6Z" fill="#7cc2f8" />
+      <path d="M24 20h18M24 27h18M24 34h18M24 41h11" stroke="#2f86eb" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
 
-function ToothIcon() {
+function CalculadoraIcon() {
   return (
-    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
-      <path d="M24 9.5c-3-2.5-7.5-3.6-11-1.6-4.3 2.5-4.6 8.6-3 13.4 1 3 2.5 5.3 3.3 8.6.9 3.8 1 8.3 2.6 11.4.9 1.7 2.9 1.6 3.6-.2 1.3-3.2 1.4-8.3 4.5-8.3s3.2 5.1 4.5 8.3c.7 1.8 2.7 1.9 3.6.2 1.6-3.1 1.7-7.6 2.6-11.4.8-3.3 2.3-5.6 3.3-8.6 1.6-4.8 1.3-10.9-3-13.4-3.5-2-8-.9-11 1.6Z" />
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="13" y="6" width="38" height="52" rx="6" fill="#2f86eb" />
+      <rect x="18" y="12" width="28" height="11" rx="2" fill="#dff1ff" />
+      <path d="M36 17.5h2M40 17.5h2" stroke="#2f86eb" strokeWidth="2" strokeLinecap="round" />
+      {[0, 1, 2, 3].map((linha) =>
+        [0, 1, 2, 3].map((coluna) => (
+          <rect
+            key={`${linha}-${coluna}`}
+            x={18 + coluna * 7.4}
+            y={28 + linha * 7}
+            width="5"
+            height="4.6"
+            rx="1"
+            fill={linha === 3 && coluna === 3 ? '#0b3f8f' : '#bfe3fd'}
+          />
+        )),
+      )}
     </svg>
   );
 }
@@ -49,7 +67,7 @@ export default function Dashboard() {
   const { user } = useAuth();
 
   const [servicos, setServicos] = useState<ServicoAtendimento[]>([]);
-  const [repasses, setRepasses] = useState<ServicoAtendimento[]>([]);
+  const [repasses, setRepasses] = useState<RepassePendenteItem[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const [tentativa, setTentativa] = useState(0);
@@ -75,7 +93,7 @@ export default function Dashboard() {
         if (!ativo) return;
 
         setServicos(resultados[0]?.servicos ?? []);
-        setRepasses(resultados[1]?.servicos ?? []);
+        setRepasses(resultados[1]?.repasses ?? []);
       } catch (error) {
         if (!ativo) return;
 
@@ -118,14 +136,14 @@ export default function Dashboard() {
     0,
   );
 
-  const valoresAReceber = null;
+  const valoresAReceber = servicosValidos
+    .filter((s) => s.statusPagamento !== 'PAGO')
+    .reduce((acc, s) => acc + Math.max(s.valorLiquido - (s.valorPago ?? 0), 0), 0);
 
-  const pendentes = repasses.filter(
-    (s) => !s.cancelado && s.statusRepasse === 'PENDENTE',
-  );
+  const pendentes = repasses.filter((repasse) => repasse.status === 'PENDENTE');
 
   const totalPendente = pendentes.reduce(
-    (acc, s) => acc + s.valorProfissional,
+    (acc, repasse) => acc + repasse.valorProfissional,
     0,
   );
 
@@ -171,7 +189,7 @@ export default function Dashboard() {
       valor: ehAdmin ? movimentacaoMensal : null,
     },
     {
-      titulo: 'Repasses Mensal',
+      titulo: 'Repasses Mensais',
       desc: ehAdmin
         ? 'Valor destinado aos colaboradores'
         : 'Disponível somente para administradores',
@@ -179,8 +197,8 @@ export default function Dashboard() {
     },
     {
       titulo: 'Valores a receber',
-      desc: 'Não disponível na API atual',
-      valor: valoresAReceber,
+      desc: ehAdmin ? 'Valor a receber de pacientes' : 'Disponível somente para administradores',
+      valor: ehAdmin ? valoresAReceber : null,
     },
     {
       titulo: 'Repasses pendentes',
@@ -218,7 +236,7 @@ export default function Dashboard() {
       <section className="dash-actions" aria-label="Atalhos">
         <article className="dash-action">
           <span className="dash-action-icon">
-            <HistoryIcon />
+            <DocumentoIcon />
           </span>
           <div className="dash-action-body">
             <h2 className="dash-action-title">Histórico de procedimentos</h2>
@@ -230,7 +248,7 @@ export default function Dashboard() {
 
         <article className="dash-action featured">
           <span className="dash-action-icon">
-            <ToothIcon />
+            <CalculadoraIcon />
           </span>
           <div className="dash-action-body">
             <h2 className="dash-action-title">Calcular repasse do procedimento</h2>
