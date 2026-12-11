@@ -75,3 +75,27 @@ export function listarPendenciasEmail(): Promise<PendenciaEmailDentista[]> {
 export function temEmailValido(email?: string | null): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email?.trim() ?? '');
 }
+
+export interface AtendimentoFechamento {
+  id: string;
+  procedimento: string;
+  paciente: string;
+  valorServico: number;
+  valorRepasse: number;
+  statusRepasse: 'PENDENTE' | 'PAGO' | 'ESTORNADO';
+}
+
+export interface FechamentoDiario {
+  data: string;
+  profissional: { id: string; nome: string | null };
+  quantidadeAtendimentos: number;
+  totalGerado: number;
+  valorLiquidoRepasse: number;
+  atendimentos: AtendimentoFechamento[];
+  mensagem?: string;
+}
+
+export function consultarFechamentoDiario(data: string, profissionalId: string): Promise<FechamentoDiario> {
+  const params = new URLSearchParams({ data, profissionalId });
+  return api.get<FechamentoDiario>(`/relatorios/get-daily-closing?${params.toString()}`);
+}

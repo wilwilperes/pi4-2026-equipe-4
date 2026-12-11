@@ -6,9 +6,10 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { StatusPagamento, StatusRepasse } from '@prisma/client';
+import type { DailyClosingQueryDto } from '../DTOs/daily-closing-query.dto.js';
 import type { FinancialReportQueryDto } from '../DTOs/financial-report-query.dto.js';
 import type { RegisterServicePaymentDto } from '../DTOs/register-service-payment.dto.js';
-import type { FinancialReportResult } from '../interfaces/appointment.service.interface.js';
+import type { DailyClosingResult, FinancialReportResult } from '../interfaces/appointment.service.interface.js';
 import { parseDateBr, formatDateBr } from '../../commons/date/date-br.js';
 import type { AppointmentHistoryQueryDto } from '../DTOs/appointment-history-query.dto.js';
 import type { PatientAppointmentsQueryDto } from '../DTOs/patient-appointments-query.dto.js';
@@ -488,6 +489,36 @@ export class AppointmentService implements IAppointmentService {
     };
 
     return Response.Ok<FinancialReportResult>(resultado, 'Relatório financeiro gerado com sucesso.');
+  }
+
+  async getDailyClosing(query: DailyClosingQueryDto): Promise<Response<DailyClosingResult>> {
+    const relatorio = (
+      await this.getFinancialReport({ inicio: query.data, fim: query.data, profissionalId: query.profissionalId })
+    ).data as FinancialReportResult;
+
+    const resultado: DailyClosingResult = {
+      data: query.data,
+      profissional: {
+        id: query.profissionalId,
+        nome: relatorio.servicos[0]?.professional.nome ?? null,
+      },
+      quantidadeAtendimentos: relatorio.quantidadeServicos,
+      totalGerado: relatorio.totalLiquido,
+      valorLiquidoRepasse: relatorio.totalProfissionais,
+      atendimentos: relatorio.servicos.map((s) => ({
+        id: s.id,
+        procedimento: s.procedure.nome,
+        paciente: s.pacienteNome,
+        valorServico: s.valorLiquido,
+        valorRepasse: s.statusRepasse === StatusRepasse.ESTORNADO ? 0 : s.valorProfissional,
+        statusRepasse: s.statusRepasse,
+      })),
+      ...(relatorio.quantidadeServicos === 0
+        ? { mensagem: 'Não existem atendimentos deste dentista na data selecionada.' }
+        : {}),
+    };
+
+    return Response.Ok<DailyClosingResult>(resultado, 'Fechamento diário gerado com sucesso.');
   }
 
   async registerPayment(

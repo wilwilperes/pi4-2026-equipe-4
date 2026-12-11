@@ -26,6 +26,7 @@ const NAV_GROUPS: { titulo: string; itens: NavItem[] }[] = [
       { to: '/repasses-pendentes', label: 'Repasses pendentes' },
       { to: '/historico-servicos', label: 'Histórico de serviços' },
       { to: '/relatorio-periodo', label: 'Relatório por período' },
+      { to: '/fechamento-diario', label: 'Fechamento diário' },
       { to: '/envio-relatorio', label: 'Envio de relatório por e-mail', somenteAdmin: true },
     ],
   },

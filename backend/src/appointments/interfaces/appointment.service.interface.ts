@@ -5,6 +5,7 @@ import type { AppointmentHistoryQueryDto } from '../DTOs/appointment-history-que
 import type { PatientAppointmentsQueryDto } from '../DTOs/patient-appointments-query.dto.js';
 import type { RevertPayoutDto } from '../DTOs/revert-payout.dto.js';
 import type { FinancialReportQueryDto } from '../DTOs/financial-report-query.dto.js';
+import type { DailyClosingQueryDto } from '../DTOs/daily-closing-query.dto.js';
 import type { RegisterServicePaymentDto } from '../DTOs/register-service-payment.dto.js';
 
 export const APPOINTMENT_SERVICE_TOKEN = Symbol('IAppointmentService');
@@ -24,6 +25,25 @@ export interface FinancialReportResult {
   totalRepassesPagos: number;
   totalRepassesPendentes: number;
   servicos: AppointmentResponse[];
+  mensagem?: string;
+}
+
+export interface DailyClosingItem {
+  id: string;
+  procedimento: string;
+  paciente: string;
+  valorServico: number;
+  valorRepasse: number;
+  statusRepasse: string;
+}
+
+export interface DailyClosingResult {
+  data: string;
+  profissional: { id: string; nome: string | null };
+  quantidadeAtendimentos: number;
+  totalGerado: number;
+  valorLiquidoRepasse: number;
+  atendimentos: DailyClosingItem[];
   mensagem?: string;
 }
 
@@ -48,6 +68,7 @@ export interface IAppointmentService {
     userId: string,
   ): Promise<Response<AppointmentResponse>>;
   getFinancialReport(query: FinancialReportQueryDto): Promise<Response<FinancialReportResult>>;
+  getDailyClosing(query: DailyClosingQueryDto): Promise<Response<DailyClosingResult>>;
   registerPayment(
     id: string,
     dto: RegisterServicePaymentDto,
