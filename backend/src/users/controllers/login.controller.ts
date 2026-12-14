@@ -1,5 +1,7 @@
-import { Body, Controller, HttpCode, Inject, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Inject, Post, Req } from '@nestjs/common';
+import type { Request } from 'express';
 import type { Response } from '../../commons/response/response.js';
+import { extractClientIp } from '../../commons/utils/request-ip.util.js';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { LoginDto } from '../DTOs/login.dto.js';
 import { LoginResponse } from '../DTOs/login-response.dto.js';
@@ -20,7 +22,10 @@ export class LoginController {
   @ApiResponse({ status: 401, description: 'E-mail ou senha incorretos.' })
   @ApiResponse({ status: 403, description: 'Usuário inativo.' })
   @ApiResponse({ status: 429, description: 'Conta temporariamente bloqueada por excesso de tentativas.' })
-  async login(@Body() dto: LoginDto): Promise<Response<LoginResponse>> {
-    return this.loginService.login(dto);
+  async login(
+    @Body() dto: LoginDto,
+    @Req() request: Request,
+  ): Promise<Response<LoginResponse>> {
+    return this.loginService.login(dto, extractClientIp(request));
   }
 }

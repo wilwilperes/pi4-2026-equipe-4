@@ -12,6 +12,7 @@ import { PatientsModule } from './patients/modules/patients.module.js';
 import { AppointmentsModule } from './appointments/modules/appointments.module.js';
 import { EmailModule } from './email/modules/email.module.js';
 import { LgpdModule } from './lgpd/modules/lgpd.module.js';
+import { AuditModule } from './audit/modules/audit.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { LgpdModule } from './lgpd/modules/lgpd.module.js';
     PrismaModule,
     RedisModule,
     BullmqModule,
+    AuditModule,
     UsersModule,
     ProceduresModule,
     ProfessionalsModule,

@@ -4,6 +4,7 @@ import {
   HttpStatus,
   Inject,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -11,6 +12,10 @@ import { JwtService } from '@nestjs/jwt';
 import { compare } from 'bcrypt';
 import type { Redis } from 'ioredis';
 import { randomUUID } from 'node:crypto';
+import {
+  AUDIT_SERVICE_TOKEN,
+  type IAuditService,
+} from '../../audit/interfaces/audit.service.interface.js';
 import { Response } from '../../commons/response/response.js';
 import { LoginResponse } from '../DTOs/login-response.dto.js';
 import { UserResponse } from '../DTOs/user-response.dto.js';
@@ -35,6 +40,9 @@ export class LoginService implements ILoginService {
     @Inject('REDIS_CLIENT')
     private readonly redis: Redis,
     private readonly configService: ConfigService,
+    @Optional()
+    @Inject(AUDIT_SERVICE_TOKEN)
+    private readonly auditService?: IAuditService,
   ) {
     this.maxAttempts = Number(
       this.configService.get<string>('LOGIN_MAX_ATTEMPTS', '5'),
@@ -44,7 +52,7 @@ export class LoginService implements ILoginService {
     );
   }
 
-  async login(dto: LoginDto): Promise<Response<LoginResponse>> {
+  async login(dto: LoginDto, ip?: string): Promise<Response<LoginResponse>> {
     const emailKey = dto.email.trim().toLowerCase();
     const lockKey = `${LOGIN_LOCK_PREFIX}${emailKey}`;
     const attemptsKey = `${LOGIN_ATTEMPTS_PREFIX}${emailKey}`;
@@ -52,6 +60,13 @@ export class LoginService implements ILoginService {
     const remainingLockSeconds = await this.redis.ttl(lockKey);
     if (remainingLockSeconds > 0) {
       const remainingMinutes = Math.ceil(remainingLockSeconds / 60);
+      await this.auditService?.register({
+        email: emailKey,
+        ip,
+        acao: 'LOGIN',
+        resultado: 'FALHA',
+        detalhes: 'conta bloqueada temporariamente',
+      });
       throw new HttpException(
         {
           codigo: 'CONTA_BLOQUEADA_TEMPORARIAMENTE',
@@ -71,6 +86,15 @@ export class LoginService implements ILoginService {
       if (attempts >= this.maxAttempts) {
         await this.redis.set(lockKey, '1', 'EX', this.lockoutSeconds);
         await this.redis.del(attemptsKey);
+        await this.auditService?.register({
+          usuarioId: user?.id,
+          usuarioNome: user?.nome,
+          email: user?.email ?? emailKey,
+          ip,
+          acao: 'LOGIN',
+          resultado: 'FALHA',
+          detalhes: user ? 'senha inválida (conta bloqueada)' : 'e-mail não cadastrado (bloqueado)',
+        });
         throw new HttpException(
           {
             codigo: 'CONTA_BLOQUEADA_TEMPORARIAMENTE',
@@ -81,6 +105,16 @@ export class LoginService implements ILoginService {
         );
       }
 
+      await this.auditService?.register({
+        usuarioId: user?.id,
+        usuarioNome: user?.nome,
+        email: user?.email ?? emailKey,
+        ip,
+        acao: 'LOGIN',
+        resultado: 'FALHA',
+        detalhes: user ? 'senha inválida' : 'e-mail não cadastrado',
+      });
+
       throw new UnauthorizedException({
         codigo: 'CREDENCIAIS_INVALIDAS',
         mensagem: 'E-mail ou senha inválidos',
@@ -88,6 +122,15 @@ export class LoginService implements ILoginService {
     }
 
     if (!user.ativo) {
+      await this.auditService?.register({
+        usuarioId: user.id,
+        usuarioNome: user.nome,
+        email: user.email,
+        ip,
+        acao: 'LOGIN',
+        resultado: 'FALHA',
+        detalhes: 'usuário inativo',
+      });
       throw new ForbiddenException('Usuário sem acesso ao sistema');
     }
 
@@ -100,6 +143,16 @@ export class LoginService implements ILoginService {
       jti: randomUUID(),
     };
     const token = await this.jwtService.signAsync(payload);
+
+    await this.auditService?.register({
+      usuarioId: user.id,
+      usuarioNome: user.nome,
+      email: user.email,
+      ip,
+      acao: 'LOGIN',
+      resultado: 'SUCESSO',
+    });
+
     return Response.Ok<LoginResponse>(
       { token, user: UserResponse.fromUser(user) },
       'Login realizado com sucesso.',

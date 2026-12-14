@@ -255,14 +255,21 @@ model SolicitacaoLgpd {
 
 model LogAuditoria {
   id           String   @id @default(auto()) @map("_id") @db.ObjectId
-  usuarioId    String   @map("usuario_id") @db.ObjectId
-  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  usuarioId    String?  @map("usuario_id") @db.ObjectId
+  usuario      Usuario? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  usuarioNome  String?  @map("usuario_nome")
+  email        String?
+  ip           String?
   acao         String
+  resultado    String   @default("SUCESSO")
   registroTipo String?  @map("registro_tipo")
   registroId   String?  @map("registro_id")
   detalhes     String?
   criadoEm     DateTime @map("criado_em")
 
+  @@index([criadoEm])
   @@index([usuarioId, criadoEm])
+  @@index([acao, criadoEm])
+  @@index([resultado, criadoEm])
   @@map("logs_auditoria")
 }

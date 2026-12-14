@@ -1902,7 +1902,7 @@ fieldset:disabled .proc-btn {
 .audit-filter-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   margin-top: 20px;
   padding-top: 17px;
@@ -2003,18 +2003,19 @@ fieldset:disabled .proc-btn {
 }
 
 .audit-table-scroll {
+  container-type: inline-size;
   overflow-x: auto;
 }
 
 .audit-table {
   width: 100%;
-  min-width: 790px;
+  min-width: 0;
   border-collapse: collapse;
   text-align: left;
 }
 
 .audit-table th {
-  padding: 12px 18px;
+  padding: 12px 14px;
   border-top: 1px solid #edf0f6;
   border-bottom: 1px solid #e4e8f1;
   background: #f8f9fd;
@@ -2027,11 +2028,21 @@ fieldset:disabled .proc-btn {
 }
 
 .audit-table td {
-  padding: 14px 18px;
+  padding: 12px 14px;
   border-bottom: 1px solid #edf0f6;
   color: #363e54;
   font-size: 13px;
+  word-break: break-word;
+}
+
+.audit-table td.audit-col-nowrap {
   white-space: nowrap;
+  word-break: normal;
+}
+
+.audit-table .table-empty-row td {
+  padding: 0;
+  white-space: normal;
 }
 
 .audit-table tbody tr:last-child td {

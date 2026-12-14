@@ -1,51 +1,26 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { LinhaErro, LinhasCarregando } from '../components/EstadosTela';
 import Layout from '../components/Layout';
-
-type Resultado = 'SUCESSO' | 'FALHA';
-type EventoTipo = 'LOGIN' | 'LOGOUT' | 'ACESSO_NEGADO';
-type EventoFiltro = 'TODOS' | EventoTipo;
-type ResultadoFiltro = 'TODOS' | Resultado;
-
-interface RegistroAuditoria {
-  id: number;
-  usuario: string;
-  email: string;
-  dataHora: string;
-  ip: string;
-  evento: EventoTipo;
-  detalhe?: string;
-  resultado: Resultado;
-}
+import {
+  listarLogsAuditoria,
+  type EventoAuditoriaFiltro,
+  type RegistroAuditoria,
+  type ResultadoAuditoriaFiltro,
+} from '../services/auditoria';
+import { mensagemErro } from '../services/comum';
+import { listarUsuarios } from '../services/usuarios';
+import type { Usuario } from '../types';
 
 interface Filtros {
-  busca: string;
+  usuarioId: string;
   dataInicial: string;
   dataFinal: string;
-  evento: EventoFiltro;
-  resultado: ResultadoFiltro;
+  evento: EventoAuditoriaFiltro;
+  resultado: ResultadoAuditoriaFiltro;
 }
 
-const REGISTROS: RegistroAuditoria[] = [
-  { id: 1, usuario: 'Mariana Costa', email: 'mariana@integrare.com', dataHora: '2026-10-20T09:42:18', ip: '192.168.1.12', evento: 'LOGIN', resultado: 'SUCESSO' },
-  { id: 2, usuario: 'Rafael Almeida', email: 'rafael@integrare.com', dataHora: '2026-10-20T09:38:52', ip: '192.168.1.24', evento: 'LOGIN', resultado: 'SUCESSO' },
-  { id: 3, usuario: 'Camila Oliveira', email: 'camila@integrare.com', dataHora: '2026-10-20T09:35:07', ip: '192.168.1.18', evento: 'LOGIN', detalhe: 'senha inválida', resultado: 'FALHA' },
-  { id: 4, usuario: 'Camila Oliveira', email: 'camila@integrare.com', dataHora: '2026-10-20T09:34:41', ip: '192.168.1.18', evento: 'LOGIN', detalhe: 'senha inválida', resultado: 'FALHA' },
-  { id: 5, usuario: 'Fernanda Lima', email: 'fernanda@integrare.com', dataHora: '2026-10-20T09:30:15', ip: '192.168.1.15', evento: 'LOGOUT', resultado: 'SUCESSO' },
-  { id: 6, usuario: 'Lucas Santos', email: 'lucas@integrare.com', dataHora: '2026-10-20T09:26:33', ip: '192.168.1.21', evento: 'LOGIN', resultado: 'SUCESSO' },
-  { id: 7, usuario: 'Paulo Rodrigues', email: 'paulo@integrare.com', dataHora: '2026-10-20T09:21:09', ip: '203.0.113.42', evento: 'LOGIN', detalhe: 'usuário inativo', resultado: 'FALHA' },
-  { id: 8, usuario: 'Beatriz Souza', email: 'beatriz@integrare.com', dataHora: '2026-10-20T09:17:46', ip: '192.168.1.10', evento: 'LOGIN', resultado: 'SUCESSO' },
-  { id: 9, usuario: 'Mariana Costa', email: 'mariana@integrare.com', dataHora: '2026-10-19T17:52:03', ip: '192.168.1.12', evento: 'LOGOUT', resultado: 'SUCESSO' },
-  { id: 10, usuario: 'Rafael Almeida', email: 'rafael@integrare.com', dataHora: '2026-10-19T16:41:29', ip: '192.168.1.24', evento: 'LOGIN', resultado: 'SUCESSO' },
-  { id: 11, usuario: 'Ana Martins', email: 'ana@integrare.com', dataHora: '2026-10-19T15:23:11', ip: '192.168.1.33', evento: 'LOGIN', detalhe: 'senha inválida', resultado: 'FALHA' },
-  { id: 12, usuario: 'Lucas Santos', email: 'lucas@integrare.com', dataHora: '2026-10-19T14:08:56', ip: '192.168.1.21', evento: 'LOGOUT', resultado: 'SUCESSO' },
-  { id: 13, usuario: 'Beatriz Souza', email: 'beatriz@integrare.com', dataHora: '2026-10-18T11:17:06', ip: '192.168.1.10', evento: 'LOGIN', resultado: 'SUCESSO' },
-  { id: 14, usuario: 'Paulo Rodrigues', email: 'paulo@integrare.com', dataHora: '2026-10-18T10:04:37', ip: '203.0.113.42', evento: 'ACESSO_NEGADO', detalhe: 'usuário inativo', resultado: 'FALHA' },
-  { id: 15, usuario: 'Fernanda Lima', email: 'fernanda@integrare.com', dataHora: '2026-10-17T18:35:22', ip: '192.168.1.15', evento: 'LOGOUT', resultado: 'SUCESSO' },
-  { id: 16, usuario: 'Camila Oliveira', email: 'camila@integrare.com', dataHora: '2026-10-14T08:12:14', ip: '192.168.1.18', evento: 'LOGIN', resultado: 'SUCESSO' },
-];
-
 const FILTROS_INICIAIS: Filtros = {
-  busca: '',
+  usuarioId: 'TODOS',
   dataInicial: '',
   dataFinal: '',
   evento: 'TODOS',
@@ -54,22 +29,55 @@ const FILTROS_INICIAIS: Filtros = {
 
 const TAMANHOS_PAGINA = [8, 16, 32];
 
+const ROTULOS_EVENTOS: Record<string, string> = {
+  LOGIN: 'Login',
+  LOGOUT: 'Logout',
+  ACESSO_NEGADO: 'Acesso negado',
+  LGPD_EXPORTACAO: 'LGPD · Exportação',
+  LGPD_CORRECAO: 'LGPD · Correção',
+  LGPD_ELIMINACAO: 'LGPD · Eliminação',
+  LGPD_ANONIMIZACAO: 'LGPD · Anonimização',
+  LGPD_INDEFERIMENTO: 'LGPD · Indeferimento',
+  ENVIO_RELATORIO: 'Envio de relatório',
+  PENDENCIA_SEM_EMAIL: 'Pendência de e-mail',
+};
+
+const FORMATADOR_DATA_HORA_BRASILIA = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
 function formatarDataHora(valor: string): string {
-  const [data, hora] = valor.split('T');
-  const [ano, mes, dia] = data.split('-');
-  return `${dia}/${mes}/${ano} · ${hora}`;
+  const data = new Date(valor);
+  if (Number.isNaN(data.getTime())) return valor;
+
+  const partes = Object.fromEntries(
+    FORMATADOR_DATA_HORA_BRASILIA.formatToParts(data).map((parte) => [parte.type, parte.value]),
+  );
+  return `${partes.day}/${partes.month}/${partes.year} · ${partes.hour}:${partes.minute}:${partes.second}`;
 }
 
 function rotuloEvento(registro: RegistroAuditoria): string {
-  if (registro.evento === 'LOGOUT') return 'Logout';
-  if (registro.evento === 'ACESSO_NEGADO') return `Acesso negado · ${registro.detalhe ?? ''}`;
-  return registro.detalhe ? `Login · ${registro.detalhe}` : 'Login';
+  const base = ROTULOS_EVENTOS[registro.evento] ?? registro.evento;
+  return registro.detalhe ? `${base} · ${registro.detalhe}` : base;
 }
 
-function formatarDataExtenso(data: string): string {
-  if (!data) return '';
-  const [ano, mes, dia] = data.split('-');
-  return `${dia}/${mes}/${ano}`;
+function gerarPaginasVisiveis(paginaAtual: number, totalPaginas: number): number[] {
+  const maxBotoes = 7;
+  if (totalPaginas <= maxBotoes) {
+    return Array.from({ length: totalPaginas }, (_, index) => index + 1);
+  }
+  const metade = Math.floor(maxBotoes / 2);
+  let inicio = Math.max(1, paginaAtual - metade);
+  const fim = Math.min(totalPaginas, inicio + maxBotoes - 1);
+  inicio = Math.max(1, fim - maxBotoes + 1);
+  return Array.from({ length: fim - inicio + 1 }, (_, index) => inicio + index);
 }
 
 export default function Auditoria() {
@@ -78,33 +86,69 @@ export default function Auditoria() {
   const [pagina, setPagina] = useState(1);
   const [tamanhoPagina, setTamanhoPagina] = useState(8);
 
-  const registrosFiltrados = useMemo(() => {
-    const termo = filtrosAplicados.busca.trim().toLocaleLowerCase('pt-BR');
-    return REGISTROS
-      .filter((registro) => {
-        const data = registro.dataHora.slice(0, 10);
-        const buscaCorresponde =
-          !termo ||
-          `${registro.usuario} ${registro.email} ${registro.ip}`.toLocaleLowerCase('pt-BR').includes(termo);
-        const inicioCorresponde = !filtrosAplicados.dataInicial || data >= filtrosAplicados.dataInicial;
-        const fimCorresponde = !filtrosAplicados.dataFinal || data <= filtrosAplicados.dataFinal;
-        const eventoCorresponde =
-          filtrosAplicados.evento === 'TODOS' || registro.evento === filtrosAplicados.evento;
-        const resultadoCorresponde =
-          filtrosAplicados.resultado === 'TODOS' || registro.resultado === filtrosAplicados.resultado;
-        return buscaCorresponde && inicioCorresponde && fimCorresponde && eventoCorresponde && resultadoCorresponde;
-      })
-      .sort((a, b) => b.dataHora.localeCompare(a.dataHora));
-  }, [filtrosAplicados]);
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+  const [registros, setRegistros] = useState<RegistroAuditoria[]>([]);
+  const [totalRegistros, setTotalRegistros] = useState(0);
+  const [totalPaginas, setTotalPaginas] = useState(1);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
+  const [tentativa, setTentativa] = useState(0);
 
-  const totalPaginas = Math.max(1, Math.ceil(registrosFiltrados.length / tamanhoPagina));
+  useEffect(() => {
+    let ativo = true;
+
+    async function carregarUsuarios() {
+      try {
+        const lista = await listarUsuarios();
+        if (ativo) setUsuarios(lista);
+      } catch {
+        if (ativo) setUsuarios([]);
+      }
+    }
+
+    void carregarUsuarios();
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let ativo = true;
+
+    async function carregar() {
+      setCarregando(true);
+      setErro(null);
+      try {
+        const resposta = await listarLogsAuditoria({
+          ...filtrosAplicados,
+          pagina,
+          tamanhoPagina,
+        });
+        if (!ativo) return;
+        setRegistros(resposta.registros);
+        setTotalRegistros(resposta.total);
+        setTotalPaginas(Math.max(1, resposta.totalPaginas));
+      } catch (e) {
+        if (!ativo) return;
+        setRegistros([]);
+        setTotalRegistros(0);
+        setTotalPaginas(1);
+        setErro(mensagemErro(e, 'carregar o histórico de auditoria'));
+      } finally {
+        if (ativo) setCarregando(false);
+      }
+    }
+
+    void carregar();
+    return () => {
+      ativo = false;
+    };
+  }, [filtrosAplicados, pagina, tamanhoPagina, tentativa]);
+
   const paginaAtual = Math.min(pagina, totalPaginas);
-  const registrosPagina = registrosFiltrados.slice(
-    (paginaAtual - 1) * tamanhoPagina,
-    paginaAtual * tamanhoPagina,
-  );
-  const primeiroRegistro = registrosFiltrados.length === 0 ? 0 : (paginaAtual - 1) * tamanhoPagina + 1;
-  const ultimoRegistro = Math.min(paginaAtual * tamanhoPagina, registrosFiltrados.length);
+  const paginasVisiveis = gerarPaginasVisiveis(paginaAtual, totalPaginas);
+  const primeiroRegistro = totalRegistros === 0 ? 0 : (paginaAtual - 1) * tamanhoPagina + 1;
+  const ultimoRegistro = Math.min(paginaAtual * tamanhoPagina, totalRegistros);
   const intervaloValido =
     !rascunho.dataInicial || !rascunho.dataFinal || rascunho.dataInicial <= rascunho.dataFinal;
 
@@ -120,7 +164,13 @@ export default function Auditoria() {
   }
 
   function limparFiltros() {
-    const limpos: Filtros = { busca: '', dataInicial: '', dataFinal: '', evento: 'TODOS', resultado: 'TODOS' };
+    const limpos: Filtros = {
+      usuarioId: 'TODOS',
+      dataInicial: '',
+      dataFinal: '',
+      evento: 'TODOS',
+      resultado: 'TODOS',
+    };
     setRascunho(limpos);
     setFiltrosAplicados(limpos);
     setPagina(1);
@@ -134,13 +184,18 @@ export default function Auditoria() {
           <form onSubmit={aplicarFiltros}>
             <div className="audit-filter-grid">
               <label className="audit-field audit-search-field">
-                <span>Usuário ou endereço IP</span>
-                <input
-                  type="search"
-                  value={rascunho.busca}
-                  onChange={(event) => atualizarRascunho('busca', event.target.value)}
-                  placeholder="Nome, e-mail ou IP"
-                />
+                <span>Usuário</span>
+                <select
+                  value={rascunho.usuarioId}
+                  onChange={(event) => atualizarRascunho('usuarioId', event.target.value)}
+                >
+                  <option value="TODOS">Todos os usuários</option>
+                  {usuarios.map((usuario) => (
+                    <option key={usuario.id} value={usuario.id}>
+                      {usuario.nome} ({usuario.email})
+                    </option>
+                  ))}
+                </select>
               </label>
               <label className="audit-field">
                 <span>Data inicial</span>
@@ -166,7 +221,9 @@ export default function Auditoria() {
                 <span>Evento</span>
                 <select
                   value={rascunho.evento}
-                  onChange={(event) => atualizarRascunho('evento', event.target.value as EventoFiltro)}
+                  onChange={(event) =>
+                    atualizarRascunho('evento', event.target.value as EventoAuditoriaFiltro)
+                  }
                 >
                   <option value="TODOS">Todos os eventos</option>
                   <option value="LOGIN">Login</option>
@@ -178,7 +235,9 @@ export default function Auditoria() {
                 <span>Resultado</span>
                 <select
                   value={rascunho.resultado}
-                  onChange={(event) => atualizarRascunho('resultado', event.target.value as ResultadoFiltro)}
+                  onChange={(event) =>
+                    atualizarRascunho('resultado', event.target.value as ResultadoAuditoriaFiltro)
+                  }
                 >
                   <option value="TODOS">Todos os resultados</option>
                   <option value="SUCESSO">Sucesso</option>
@@ -187,12 +246,11 @@ export default function Auditoria() {
               </label>
             </div>
             <div className="audit-filter-footer">
-              <p>Consulte por usuário, período, origem ou resultado do acesso.</p>
               <div className="audit-filter-actions">
                 <button type="button" className="audit-clear-button" onClick={limparFiltros}>
                   Limpar filtros
                 </button>
-                <button type="submit" className="audit-apply-button" disabled={!intervaloValido}>
+                <button type="submit" className="audit-apply-button" disabled={!intervaloValido || carregando}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <circle cx="10.8" cy="10.8" r="6.3" />
                     <path d="m16 16 4.5 4.5" />
@@ -213,14 +271,10 @@ export default function Auditoria() {
           <header className="audit-history-header">
             <div className="audit-heading-line">
               <h2 id="audit-history-title">Histórico de acessos</h2>
-              <span className="audit-record-count">{registrosFiltrados.length} registros de demonstração</span>
+              <span className="audit-record-count">
+                {totalRegistros} {totalRegistros === 1 ? 'registro' : 'registros'}
+              </span>
             </div>
-            <p>
-              {filtrosAplicados.dataInicial || filtrosAplicados.dataFinal
-                ? `${filtrosAplicados.dataInicial ? formatarDataExtenso(filtrosAplicados.dataInicial) : 'Início'} a ${filtrosAplicados.dataFinal ? formatarDataExtenso(filtrosAplicados.dataFinal) : 'hoje'}`
-                : 'Todo o período'}{' '}
-              · Mais recentes primeiro
-            </p>
           </header>
 
           <div className="audit-table-scroll">
@@ -235,23 +289,33 @@ export default function Auditoria() {
                 </tr>
               </thead>
               <tbody>
-                {registrosPagina.map((registro) => (
-                  <tr key={registro.id}>
-                    <td>
-                      <span className="audit-user-name">{registro.usuario}</span>
-                      <span className="audit-user-email">{registro.email}</span>
-                    </td>
-                    <td>{formatarDataHora(registro.dataHora)}</td>
-                    <td>{registro.ip}</td>
-                    <td>{rotuloEvento(registro)}</td>
-                    <td>
-                      <span className={`audit-result ${registro.resultado.toLowerCase()}`}>
-                        {registro.resultado === 'SUCESSO' ? 'Sucesso' : 'Falha'}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-                {registrosPagina.length === 0 && (
+                {carregando ? (
+                  <LinhasCarregando colunas={5} linhas={tamanhoPagina} />
+                ) : erro ? (
+                  <LinhaErro
+                    colunas={5}
+                    titulo="Erro ao carregar histórico de auditoria"
+                    mensagem={erro}
+                    onTentarNovamente={() => setTentativa((valor) => valor + 1)}
+                  />
+                ) : registros.length > 0 ? (
+                  registros.map((registro) => (
+                    <tr key={registro.id}>
+                      <td>
+                        <span className="audit-user-name">{registro.usuario}</span>
+                        <span className="audit-user-email">{registro.email}</span>
+                      </td>
+                      <td className="audit-col-nowrap">{formatarDataHora(registro.dataHora)}</td>
+                      <td className="audit-col-nowrap">{registro.ip}</td>
+                      <td>{rotuloEvento(registro)}</td>
+                      <td className="audit-col-nowrap">
+                        <span className={`audit-result ${registro.resultado.toLowerCase()}`}>
+                          {registro.resultado === 'SUCESSO' ? 'Sucesso' : 'Falha'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
                   <tr>
                     <td colSpan={5} className="audit-empty">
                       Nenhum acesso encontrado com os filtros selecionados.
@@ -265,7 +329,7 @@ export default function Auditoria() {
           <footer className="audit-table-footer">
             <div className="audit-page-size">
               <span>
-                Exibindo {primeiroRegistro}–{ultimoRegistro} de {registrosFiltrados.length} registros
+                Exibindo {primeiroRegistro}–{ultimoRegistro} de {totalRegistros} registros
               </span>
               <label>
                 <span className="sr-only">Registros por página</span>
@@ -283,16 +347,21 @@ export default function Auditoria() {
               </label>
             </div>
             <nav className="audit-pagination" aria-label="Paginação do histórico de acessos">
-              <button type="button" onClick={() => setPagina((atual) => Math.max(1, atual - 1))} disabled={paginaAtual <= 1}>
+              <button
+                type="button"
+                onClick={() => setPagina((atual) => Math.max(1, atual - 1))}
+                disabled={carregando || paginaAtual <= 1}
+              >
                 Anterior
               </button>
-              {Array.from({ length: totalPaginas }, (_, index) => index + 1).map((numero) => (
+              {paginasVisiveis.map((numero) => (
                 <button
                   type="button"
                   key={numero}
                   className={numero === paginaAtual ? 'active' : ''}
                   aria-current={numero === paginaAtual ? 'page' : undefined}
                   aria-label={`Página ${numero}`}
+                  disabled={carregando}
                   onClick={() => setPagina(numero)}
                 >
                   {numero}
@@ -301,20 +370,13 @@ export default function Auditoria() {
               <button
                 type="button"
                 onClick={() => setPagina((atual) => Math.min(totalPaginas, atual + 1))}
-                disabled={paginaAtual >= totalPaginas}
+                disabled={carregando || paginaAtual >= totalPaginas}
               >
                 Próxima
               </button>
             </nav>
           </footer>
-          <p className="audit-disclaimer">
-            Registros somente para consulta. Horários apresentados no fuso de Brasília (UTC−3).
-          </p>
         </section>
-
-        <p className="audit-demo-notice" role="note">
-          Esta tela usa registros fictícios de demonstração. A API atual não disponibiliza consulta do histórico de auditoria.
-        </p>
       </div>
     </Layout>
   );
