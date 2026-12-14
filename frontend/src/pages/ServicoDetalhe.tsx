@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AlterarStatusServicoDialog from '../components/AlterarStatusServicoDialog';
-import RegistrarPagamentoDialog from '../components/RegistrarPagamentoDialog';
 import IconButton from '../components/IconButton';
 import { ChevronLeftIcon, PencilIcon } from '../components/icons';
 import Layout from '../components/Layout';
@@ -13,7 +12,6 @@ import {
   buscarServico,
   formatarMoeda,
   ROTULO_FORMA_PAGAMENTO,
-  ROTULO_STATUS_PAGAMENTO,
   ROTULO_STATUS_REPASSE,
   ROTULO_TIPO_PACIENTE,
   type ServicoAtendimento,
@@ -48,15 +46,12 @@ export default function ServicoDetalhe() {
   const toast = useToast();
   const { user } = useAuth();
   const isAdmin = user?.funcoes.includes('ADMIN') ?? false;
-  const podeRegistrarPagamento =
-    isAdmin || (user?.funcoes.includes('ATENDENTE') ?? false);
 
   const [servico, setServico] = useState<ServicoAtendimento | null>(() => servicoDoEstado(location.state, id));
   const repasseId = repasseDoEstado(location.state);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [alterandoStatus, setAlterandoStatus] = useState(false);
-  const [registrandoPagamento, setRegistrandoPagamento] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -95,7 +90,6 @@ export default function ServicoDetalhe() {
   const status = servico?.cancelado ? 'cancelado' : servico?.statusRepasse.toLowerCase();
   const rotuloStatus = servico?.cancelado ? 'Cancelado' : servico ? ROTULO_STATUS_REPASSE[servico.statusRepasse] : '';
   const podeAlterarStatus = isAdmin && servico !== null && acoesDisponiveis(servico).length > 0;
-  const saldoDevedor = servico ? Math.max(servico.valorLiquido - servico.valorPago, 0) : 0;
 
   const campos: { rotulo: string; valor: string; largo?: boolean }[] = servico
     ? [
@@ -162,20 +156,6 @@ export default function ServicoDetalhe() {
 
         {servico && (
           <>
-            <div className="servico-detalhe-toolbar">
-              <span className={`report-status ${servico.statusPagamento.toLowerCase()}`}>
-                Pagamento do paciente: {ROTULO_STATUS_PAGAMENTO[servico.statusPagamento]}
-              </span>
-              {podeRegistrarPagamento && !servico.cancelado && saldoDevedor > 0 && (
-                <button
-                  type="button"
-                  className="servico-registrar-pagamento"
-                  onClick={() => setRegistrandoPagamento(true)}
-                >
-                  Registrar pagamento
-                </button>
-              )}
-            </div>
             <div className="servico-detalhe-valores">
               <div className="servico-valor-card">
                 <span>Valor do procedimento com desconto</span>
@@ -188,14 +168,6 @@ export default function ServicoDetalhe() {
               <div className="servico-valor-card">
                 <span>Valor destinado a clínica</span>
                 <strong>{formatarMoeda(servico.valorClinica)}</strong>
-              </div>
-              <div className="servico-valor-card">
-                <span>Valor pago pelo paciente</span>
-                <strong>{formatarMoeda(servico.valorPago)}</strong>
-              </div>
-              <div className="servico-valor-card">
-                <span>Saldo devedor do paciente</span>
-                <strong>{formatarMoeda(saldoDevedor)}</strong>
               </div>
             </div>
 
@@ -225,18 +197,6 @@ export default function ServicoDetalhe() {
                   }
                   setServico(atualizado);
                   setAlterandoStatus(false);
-                }}
-              />
-            )}
-            {registrandoPagamento && (
-              <RegistrarPagamentoDialog
-                servico={servico}
-                aberto
-                onFechar={() => setRegistrandoPagamento(false)}
-                onConcluido={(atualizado) => {
-                  setServico(atualizado);
-                  setRegistrandoPagamento(false);
-                  toast.sucesso('Pagamento do paciente registrado com sucesso.');
                 }}
               />
             )}

@@ -27,16 +27,6 @@ export function editarPaciente(id: string, dados: DadosPaciente): Promise<Pacien
   return api.patch<Paciente>(ROTAS.editar(id), dados);
 }
 
-export function enviarFotoPaciente(id: string, foto: File): Promise<Paciente> {
-  const dados = new FormData();
-  dados.append('file', foto);
-  return api.upload<Paciente>(`/patients/upload-patient-photo/${id}`, dados);
-}
-
-export function removerFotoPaciente(id: string): Promise<Paciente> {
-  return api.delete<Paciente>(`/patients/remove-patient-photo/${id}`);
-}
-
 export function excluirPaciente(id: string): Promise<null> {
   return api.delete<null>(ROTAS.excluir(id));
 }

@@ -10,7 +10,6 @@ import {
   formatarMoeda as moeda,
   listarServicos,
   ROTULO_FORMA_PAGAMENTO,
-  ROTULO_STATUS_PAGAMENTO,
   ROTULO_STATUS_REPASSE,
   ROTULO_TIPO_PACIENTE,
   type ServicoAtendimento,
@@ -335,16 +334,15 @@ export default function HistoricoServicos() {
                   <th>Tipo</th>
                   <th>Pagamento</th>
                   <th>Valor</th>
-                  <th>Status do pagamento</th>
                   <th>Saldo devedor</th>
                   <th>Desconto</th>
                   <th>Repasse</th>
-                  <th>Status</th>
+                  <th>Status do repasse</th>
                 </tr>
               </thead>
 
               <tbody>
-                {carregandoTabela && <LinhasCarregando colunas={12} />}
+                {carregandoTabela && <LinhasCarregando colunas={11} />}
 
                 {!carregandoTabela && servicosVisiveis.map((servico) => (
                   <tr
@@ -369,11 +367,6 @@ export default function HistoricoServicos() {
                     <td>{ROTULO_TIPO_PACIENTE[servico.pacienteTipo] ?? servico.pacienteTipo}</td>
                     <td>{ROTULO_FORMA_PAGAMENTO[servico.formaPagamento] ?? servico.formaPagamento}</td>
                     <td>{moeda(servico.valorBruto)}</td>
-                    <td>
-                      <span className={`report-status ${servico.statusPagamento.toLowerCase()}`}>
-                        {ROTULO_STATUS_PAGAMENTO[servico.statusPagamento]}
-                      </span>
-                    </td>
                     <td>{moeda(Math.max(servico.valorLiquido - servico.valorPago, 0))}</td>
                     <td>{moeda(servico.valorBruto - servico.valorLiquido)}</td>
                     <td>{moeda(servico.valorProfissional)}</td>
@@ -389,7 +382,7 @@ export default function HistoricoServicos() {
 
                 {!carregandoTabela && !erroServicos && servicosVisiveis.length === 0 && (
                   <LinhaVazia
-                    colunas={12}
+                    colunas={11}
                     icone={<SearchIcon />}
                     titulo={intervaloInvalido ? 'Período inválido' : 'Nenhum serviço encontrado'}
                     descricao={
@@ -402,7 +395,7 @@ export default function HistoricoServicos() {
 
                 {!carregandoTabela && erroServicos && !intervaloInvalido && (
                   <LinhaErro
-                    colunas={12}
+                    colunas={11}
                     titulo="Não foi possível carregar os serviços"
                     mensagem={erroServicos}
                     onTentarNovamente={() => setTentativaServicos((n) => n + 1)}
