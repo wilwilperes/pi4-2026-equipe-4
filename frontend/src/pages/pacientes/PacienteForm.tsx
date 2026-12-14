@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { AlertIcon } from '../../components/icons';
-import ProfilePhotoField from '../../components/ProfilePhotoField';
 import { formatarCpf, somenteDigitos } from '../../services/pacientes';
 import type { DadosPaciente, Paciente } from '../../types';
 
@@ -15,7 +14,7 @@ interface PacienteFormProps {
   enviando?: boolean;
   submitLabel?: string;
   enviandoLabel?: string;
-  onSubmit?: (dados: DadosPaciente, arquivo: File | null, removerFoto: boolean) => void;
+  onSubmit?: (dados: DadosPaciente) => void;
   onCancelar?: () => void;
   autoFocus?: boolean;
 }
@@ -35,9 +34,6 @@ export default function PacienteForm({
   const [tentou, setTentou] = useState(false);
   const [invalidos, setInvalidos] = useState<Set<Campo>>(new Set());
   const [aviso, setAviso] = useState<string | null>(null);
-  const [arquivoFoto, setArquivoFoto] = useState<File | null>(null);
-  const [removerFoto, setRemoverFoto] = useState(false);
-
   function validar(): DadosPaciente | null {
     const faltando = new Set<Campo>();
     if (!nome.trim()) faltando.add('nome');
@@ -61,7 +57,7 @@ export default function PacienteForm({
     e.preventDefault();
     setTentou(true);
     const dados = validar();
-    if (dados) onSubmit?.(dados, arquivoFoto, removerFoto);
+    if (dados) onSubmit?.(dados);
   }
 
   function alterar(setter: (v: string) => void, campo: Campo, v: string) {
@@ -92,16 +88,6 @@ export default function PacienteForm({
 
       <form className={'proc-card' + (somenteLeitura ? '' : ' editavel')} onSubmit={handleSubmit} noValidate>
         <fieldset disabled={enviando}>
-          <ProfilePhotoField
-            nome={nome}
-            fotoUrl={inicial?.fotoUrl}
-            arquivo={arquivoFoto}
-            removerFoto={removerFoto}
-            somenteLeitura={somenteLeitura}
-            onArquivoChange={setArquivoFoto}
-            onRemoverFotoChange={setRemoverFoto}
-          />
-
           <div className="proc-field">
             <label htmlFor="paciente-nome">Nome completo {obrigatorio}</label>
             <input

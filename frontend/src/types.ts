@@ -74,7 +74,6 @@ export interface Paciente {
   id: string;
   nome: string;
   cpf: string;
-  fotoUrl?: string | null;
 }
 
 export interface DadosPaciente {

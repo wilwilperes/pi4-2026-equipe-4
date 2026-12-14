@@ -11,10 +11,8 @@ import { mensagemErro } from '../../services/comum';
 import {
   buscarPaciente,
   editarPaciente,
-  enviarFotoPaciente,
   excluirPaciente,
   listarAtendimentosPaciente,
-  removerFotoPaciente,
 } from '../../services/pacientes';
 import {
   formatarMoeda as moeda,
@@ -107,16 +105,12 @@ export default function PacienteDetalhe() {
     navigate(`/pacientes/${id}/atendimentos/${servico.id}`, { state: { servico } });
   }
 
-  async function salvar(dados: DadosPaciente, arquivo: File | null, removerFoto: boolean) {
+  async function salvar(dados: DadosPaciente) {
     if (!paciente) return;
     setSalvando(true);
     try {
       const resposta = await editarPaciente(paciente.id, dados);
-      let atualizado = resposta?.id ? resposta : { ...paciente, ...dados };
-      setPaciente(atualizado);
-      if (arquivo) atualizado = await enviarFotoPaciente(paciente.id, arquivo);
-      else if (removerFoto && paciente.fotoUrl) atualizado = await removerFotoPaciente(paciente.id);
-      setPaciente(atualizado);
+      setPaciente(resposta?.id ? resposta : { ...paciente, ...dados });
       setEditando(false);
       toast.sucesso('Paciente atualizado com sucesso.');
     } catch (e) {

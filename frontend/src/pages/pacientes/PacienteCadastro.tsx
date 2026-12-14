@@ -5,7 +5,7 @@ import { ChevronLeftIcon } from '../../components/icons';
 import Layout from '../../components/Layout';
 import { useToast } from '../../context/ToastContext';
 import { mensagemErro } from '../../services/comum';
-import { cadastrarPaciente, enviarFotoPaciente } from '../../services/pacientes';
+import { cadastrarPaciente } from '../../services/pacientes';
 import type { DadosPaciente } from '../../types';
 import PacienteForm from './PacienteForm';
 
@@ -14,19 +14,10 @@ export default function PacienteCadastro() {
   const toast = useToast();
   const [enviando, setEnviando] = useState(false);
 
-  async function cadastrar(dados: DadosPaciente, arquivo: File | null) {
+  async function cadastrar(dados: DadosPaciente) {
     setEnviando(true);
     try {
-      let novo = await cadastrarPaciente(dados);
-      if (arquivo) {
-        try {
-          novo = await enviarFotoPaciente(novo.id, arquivo);
-        } catch (e) {
-          toast.erro(`Paciente cadastrado, mas ${mensagemErro(e, 'enviar a foto do paciente')} Você poderá tentar novamente na edição.`);
-          navigate(`/pacientes/${novo.id}`);
-          return;
-        }
-      }
+      const novo = await cadastrarPaciente(dados);
       toast.sucesso(`Paciente “${novo.nome}” cadastrado com sucesso.`);
       navigate(`/pacientes/${novo.id}`);
     } catch (e) {

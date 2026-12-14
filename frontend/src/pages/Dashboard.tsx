@@ -136,10 +136,6 @@ export default function Dashboard() {
     0,
   );
 
-  const valoresAReceber = servicosValidos
-    .filter((s) => s.statusPagamento !== 'PAGO')
-    .reduce((acc, s) => acc + Math.max(s.valorLiquido - (s.valorPago ?? 0), 0), 0);
-
   const pendentes = repasses.filter((repasse) => repasse.status === 'PENDENTE');
 
   const totalPendente = pendentes.reduce(
@@ -194,11 +190,6 @@ export default function Dashboard() {
         ? 'Valor destinado aos colaboradores'
         : 'Disponível somente para administradores',
       valor: ehAdmin ? repassesMensal : null,
-    },
-    {
-      titulo: 'Valores a receber',
-      desc: ehAdmin ? 'Valor a receber de pacientes' : 'Disponível somente para administradores',
-      valor: ehAdmin ? valoresAReceber : null,
     },
     {
       titulo: 'Repasses pendentes',

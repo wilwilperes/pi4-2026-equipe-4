@@ -111,19 +111,6 @@ export function pagarRepasse(id: string): Promise<ServicoAtendimento> {
   return api.patch<ServicoAtendimento>(`/repasses/pay-repasse/${id}`);
 }
 
-export interface DadosPagamentoPaciente {
-  valorPago: number;
-  formaPagamento: FormaPagamento;
-  dataPagamento?: string;
-}
-
-export function registrarPagamentoPaciente(
-  id: string,
-  dados: DadosPagamentoPaciente,
-): Promise<ServicoAtendimento> {
-  return api.post<ServicoAtendimento>(`/appointments/register-service-payment/${id}`, dados);
-}
-
 export function estornarRepasse(id: string, motivo: string): Promise<ServicoAtendimento> {
   return api.patch<ServicoAtendimento>(`/repasses/revert-repasse/${id}`, { motivo });
 }

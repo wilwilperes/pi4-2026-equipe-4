@@ -685,7 +685,7 @@ html:has(.shell) {
 /* ---------- Painel financeiro ---------- */
 .dash-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -875,13 +875,13 @@ html:has(.shell) {
   font-style: italic;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 760px) {
   .dash-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 760px) {
   .dash-actions {
     grid-template-columns: 1fr;
   }
@@ -4174,23 +4174,6 @@ tr:last-child td {
   border-radius: 4px;
 }
 
-.servico-registrar-pagamento {
-  min-height: 42px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 10px;
-  background: #1b20c4;
-  color: #fff;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.servico-registrar-pagamento:hover {
-  background: #12169b;
-}
-
 .servico-detalhe-valores {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4319,33 +4302,6 @@ tr:last-child td {
   height: 48px;
   border-radius: 12px;
   font-size: 16px;
-}
-
-.pagamento-modal-saldo {
-  margin: 0 0 18px;
-  color: #505664;
-}
-
-.pagamento-modal-campo {
-  display: grid;
-  gap: 6px;
-  margin: 14px 0;
-  color: #353945;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.pagamento-modal-campo input,
-.pagamento-modal-campo select {
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 12px;
-  border: 1px solid #cfd3dd;
-  border-radius: 8px;
-  background: #fff;
-  color: #171a20;
-  font: inherit;
-  font-weight: 400;
 }
 
 .lgpd-filter-card {
@@ -5329,33 +5285,33 @@ tr:last-child td {
 }
 
 .dash-stat {
-  padding: 28px 20px 24px;
+  padding: 20px 16px 16px;
 }
 
 .dash-stat-title {
-  margin-bottom: 26px;
+  margin-bottom: 18px;
   color: #111;
-  font-size: clamp(18px, 1.5vw, 24px);
+  font-size: clamp(16px, 1.3vw, 19px);
   font-weight: 500;
 }
 
 .dash-stat-desc {
   margin: 0;
   color: #5a5d65;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .dash-stat-value {
-  margin-top: 6px;
+  margin-top: 4px;
   color: #1b20c4;
-  font-size: clamp(28px, 2.6vw, 40px);
+  font-size: clamp(23px, 2vw, 30px);
   font-weight: 600;
   line-height: 1.15;
 }
 
 .dash-action {
   gap: clamp(16px, 2vw, 26px);
-  padding: 44px clamp(20px, 2vw, 26px);
+  padding: 18px clamp(20px, 2vw, 26px);
 }
 
 .dash-action.featured {
@@ -5399,37 +5355,37 @@ tr:last-child td {
 }
 
 .dash-table-card {
-  padding-bottom: 30px;
+  padding-bottom: 16px;
 }
 
 .dash-table-head {
-  padding: 30px 24px 22px;
+  padding: 18px 16px 14px;
 }
 
 .dash-table-title {
-  font-size: clamp(20px, 1.8vw, 25px);
+  font-size: clamp(18px, 1.5vw, 21px);
   font-weight: 600;
 }
 
 .dash-table-desc {
-  margin-top: 8px;
+  margin-top: 4px;
   color: #5a5d65;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .dash-table th {
-  padding: 15px 24px;
+  padding: 10px 16px;
   border-bottom: 1px solid #a9d6f2;
   background: #c9eafc;
   color: #1d2533;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .dash-table td {
-  padding: 15px 24px;
+  padding: 10px 16px;
   border-bottom: 1px solid #e3e5ea;
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .dash-table tbody tr:hover td {
